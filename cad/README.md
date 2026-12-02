@@ -1,0 +1,91 @@
+# CAD
+
+The printable parts, written as Python scripts for FreeCAD. One command builds every part, checks that nothing collides, and writes the files to print.
+
+![The instrument with the lid off](renders/assembly_open.png)
+
+**To print:** go straight to [PRINT_LIST.md](PRINT_LIST.md). The files are in [`stl/`](stl/), already turned the way they print.
+
+## The parts
+
+| Part | What it does | Seats on |
+|---|---|---|
+| **Base** | One print that carries everything: scan chamber, partition, pad for the core block, grating wall, camera wall, lens rest, hall sensor shelf, mounting ears | The table (two slotted ears) or a tripod (1/4"-20 nut pocket) |
+| **Core block** | Holds the objective, the slit and the collimator on one bore. The only part printed at 0.1 mm layers | The pad (bottom), the front wall (side) and the partition (front) |
+| **Slit clamp** | A toe clamp with a 45° nose. One screw pushes the slit disc down onto two ramps and forward onto its seat | The top of the core block |
+| **Camera plate** | Carries the USB camera board. Turns ±4.5° and floats ±0.5 mm before it is clamped | The outside of the camera wall |
+| **Grating cartridge** | A tile that holds the grating film (or a glass grating) and drops into a slot | The slot in the grating wall |
+| **Motor plate** | Carries the NEMA 8 motor with the mirror on its shaft, and closes the top of the scan chamber | Three posts in the scan chamber |
+| **Lid** | Closes the spectrograph. Holds the filter and the cartridge down and blocks light over the grating wall | The rim of the base |
+| **Port plug** | Closes the straight-ahead port once the mirror is in | The port |
+| **Fit coupon** | Three lens threads at different clearances, to find the one your printer needs | Print first |
+| **Blade slit disc** | A stand-in for the bought slit, made with two pieces of snap-off blade | Optional |
+
+Parts that are bought or reused (lenses, slit, filter, camera, motor, mirror clamp, mirror, hall sensor) are drawn as simple stand-ins in [`parts/vendor.py`](parts/vendor.py) and [`parts/scan_head.py`](parts/scan_head.py), for the clearance check and the pictures. The mirror clamp of the previous build is reused unchanged: its STL is in [`stl/reused/`](stl/reused/).
+
+![Cut at the optical axis, seen from above](renders/section_top.png)
+
+## Details worth knowing
+
+**The slit seat.** The slit disc drops into a slot from the top. The slot's wall on the objective side is the seat. In the print it is the top of a solid layer, the flattest surface a printer makes. Two 45° ramps low on the opposite wall and the 45° nose of the clamp touch the disc's rear edge at three points and push it forward onto the seat and toward the centre at once. The disc can still be turned to set the slit upright before the clamp is tightened.
+
+![The core block cut along the axis](renders/core_block_section.png)
+
+**The lens threads.** Both M12 × 0.5 threads are modelled as real helical threads and print standing upright. A printed thread this fine depends on the printer, so the diameter has a clearance added: 0.30 mm by default. `core_block_tight.stl` (0.20) and `core_block_loose.stl` (0.40) are built as well, and the fit coupon tells you which to print.
+
+**Where the core block sits.** Its bottom rests on the pad, one side on the front wall, its front on the partition. All its edges have a 0.8 mm chamfer so that the bulge of a print's first layers cannot hold it off those faces.
+
+**The camera arm.** The grating bends the middle of the spectrum by 21.7°, so the camera wall is printed at that angle. A 300 lines/mm grating needs 13.0°, hence `base_300.stl` and `lid_300.stl`. No other part changes.
+
+**The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps. Nothing touches it, and the smallest gap is the 1.0 mm between the magnet and the hall sensor, which is meant to be that close.
+
+## Rebuilding
+
+Setup is in [tools/README.md](../tools/README.md). Then, from the repository root:
+
+```
+freecadcmd cad/build.py        # all parts, checks, STL, STEP, FCStd, PRINT_LIST.md
+python cad/render.py           # the pictures in renders/
+```
+
+| Setting | How | Effect |
+|---|---|---|
+| Grating pitch | environment variable `HSI_GRATING=300` | builds `base_300` and `lid_300` |
+| Thread clearance | environment variable `HSI_THREAD_CLEARANCE=0.35` | the clearance of `core_block.stl` |
+| Anything else | edit [`parameters.py`](../parameters.py) | every script reads it |
+
+`build.py` prints `checks passed` at the end. It stops with an error instead if any two parts overlap by more than 0.02 mm³ or if the mirror touches anything during a full turn. The results are also written to [`build_report.json`](build_report.json).
+
+## What `build.py` writes
+
+| File | What |
+|---|---|
+| `stl/*.stl` | Each printed part, turned the way it prints, centred, sitting on Z = 0 |
+| `step/*.step` | Each printed part in its place in the assembly |
+| `step/assembly.step` | Everything, printed and bought, in one file |
+| `labframe_hsi.FCStd` | The assembly as a FreeCAD document |
+| `PRINT_LIST.md` | The print table |
+| `build_report.json` | Volumes, print sizes and the clearance check results |
+
+## How the scripts are organised
+
+```
+common.py          small helpers: boxes, cylinders, prisms, cuts, the M12 thread, the camera-arm frame
+parts/
+  core_block.py    core block and slit clamp
+  base.py          base
+  camera_plate.py  camera plate
+  cartridge.py     grating cartridges (film, 12.7 mm glass, 25 mm glass)
+  lid.py           lid
+  scan_head.py     motor plate, port plug, stand-ins for the motor and mirror
+  extras.py        fit coupon and blade slit disc
+  vendor.py        stand-ins for the bought parts
+build.py           builds, checks, exports
+render.py          pictures (PyVista)
+```
+
+Everything is modelled in the assembly's own coordinates, so a part's script shows directly where it sits:
+
+- **X** runs along the main optical axis. X = 0 is the slit. Negative X is toward the objective and the scan mirror, positive X toward the grating.
+- **Y** is sideways. Positive Y is the front, where the scan window is. The camera arm swings off toward negative Y.
+- **Z** is up. Z = 0 is the optical axis, 24 mm above the floor of the base.

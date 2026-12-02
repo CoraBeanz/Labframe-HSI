@@ -1,0 +1,216 @@
+"""Base: one print that carries everything else.
+
+It prints floor down with no supports. Seen from above:
+
+    left end      scan chamber: mirror motor on top, scan window in the front wall
+    partition     wall with a hole for the objective; the core block butts against it
+    pad + fence   the core block sits on the pad, pushed against the front wall
+    grating wall  slots for the long-pass filter and the grating cartridge
+    camera wall   at the end of the camera arm; the camera plate bolts to its outside
+"""
+import Part
+from common import (P, box, cone_x, cut, cyl_x, cyl_z, fuse, hexagon_z, line_hit_y, prism_xz,
+                    teardrop_x, to_arm, check, EPS)
+from FreeCAD import Vector as V
+
+PIL = P.PILASTER
+INS_R = P.INSERT_M3_HOLE / 2
+INS_D = P.INSERT_M3_DEPTH
+
+
+# --------------------------------------------------------------------------
+# Outline
+# --------------------------------------------------------------------------
+def interior_polygon():
+    """Inside outline of the base walls, counter-clockwise, as (x, y) pairs."""
+    d, p = P.arm_vectors()
+    u_e = (P.Y_BACK - P.V_WALL_NEG * p[1]) / d[1]       # arm back wall meets the main back wall
+    e = P.arm_point(u_e, P.V_WALL_NEG)
+    dd = P.arm_point(P.U_WALL, P.V_WALL_NEG)
+    c = P.arm_point(P.U_WALL, line_hit_y(P.U_WALL, P.Y_FENCE))
+    return [(P.X_CHAMBER, P.Y_BACK), e, dd, c, (P.X_CHAMBER, P.Y_FENCE)]
+
+
+def _face(points, z):
+    pts = [V(x, y, z) for x, y in points]
+    return Part.Face(Part.makePolygon(pts + [pts[0]]))
+
+
+def interior_face(z, inset=0.0):
+    f = _face(interior_polygon(), z)
+    return f.makeOffset2D(-inset, 2) if inset else f
+
+
+def outer_face(z):
+    return _face(interior_polygon(), z).makeOffset2D(P.WALL_T, 2)
+
+
+def camera_flange(z0, z1):
+    """The camera wall as a slab, run out sideways far enough to back the
+    whole camera plate whatever the arm angle."""
+    slab = to_arm(box(P.U_WALL, P.U_PLATE, P.V_WALL_NEG - P.WALL_T, P.V_FLANGE, z0, z1))
+    y_front = P.Y_FENCE + P.WALL_T
+    if P.arm_point(P.U_PLATE, P.CAM_PLATE[0] / 2)[1] <= y_front:
+        # the camera plate ends inside the front face: trim the slab flush with it
+        slab = slab.common(box(-500, 500, -500, y_front, z0 - 1, z1 + 1))
+    return slab
+
+
+def envelope(z0=None, z1=None):
+    """Everything inside the outer faces of the walls."""
+    z0 = P.Z_BED if z0 is None else z0
+    z1 = P.WALL_TOP if z1 is None else z1
+    return fuse([outer_face(z0).extrude(V(0, 0, z1 - z0)), camera_flange(z0, z1)])
+
+
+# --------------------------------------------------------------------------
+# Feature positions shared with the lid and the motor plate
+# --------------------------------------------------------------------------
+def plate_pilasters():
+    """The three posts the motor plate rests on: (x0, x1, y0, y1)."""
+    return [(P.X_CHAMBER, P.X_CHAMBER + PIL, P.Y_BACK, P.Y_BACK + PIL),            # back left
+            (P.X_PARTITION - PIL, P.X_PARTITION, P.Y_BACK, P.Y_BACK + PIL),        # back right
+            (P.X_CHAMBER, P.X_CHAMBER + PIL, P.Y_FENCE - PIL, P.Y_FENCE)]          # front left
+
+
+def lid_pilasters():
+    """The two square lid posts: (x0, x1, y0, y1). The third lid screw is on the arm."""
+    return [(P.X_BLOCK_FRONT, P.X_BLOCK_FRONT + PIL, P.Y_BACK, P.Y_BACK + PIL),
+            (P.X_GWALL_REAR + 3.0, P.X_GWALL_REAR + 3.0 + PIL, P.Y_FENCE - PIL, P.Y_FENCE)]
+
+
+def _centre(r):
+    return (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
+
+
+def plate_screws():
+    return [_centre(r) for r in plate_pilasters()]
+
+
+def lid_screws():
+    """(x, y) of the three lid screws."""
+    pts = [_centre(r) for r in lid_pilasters()]
+    pts.append(P.arm_point(P.U_WALL - 3.5, P.V_WALL_NEG + 3.25))
+    return pts
+
+
+def _post(r, z1):
+    """A post, run 1 mm into whichever wall it stands against so it fuses."""
+    x0, x1, y0, y1 = r
+    x0 -= 1.0 if abs(x0 - P.X_CHAMBER) < 1e-6 or abs(x0 - P.X_BLOCK_FRONT) < 1e-6 else 0.0
+    x1 += 1.0 if abs(x1 - P.X_PARTITION) < 1e-6 else 0.0
+    y0 -= 1.0 if abs(y0 - P.Y_BACK) < 1e-6 else 0.0
+    y1 += 1.0 if abs(y1 - P.Y_FENCE) < 1e-6 else 0.0
+    return box(x0, x1, y0, y1, P.Z_FLOOR - 1, z1)
+
+
+def arm_pilaster_neg():
+    """Post in the back corner of the camera wall (arm coordinates: u0, u1, v0, v1).
+    It carries one camera clamp insert and one lid insert."""
+    return (P.U_WALL - 7.0, P.U_WALL, P.V_WALL_NEG, -P.CAM_CLAMP_V + 4.25)
+
+
+def arm_pilaster_pos():
+    return (P.U_WALL - 7.0, P.U_WALL, P.CAM_CLAMP_V - 4.25, P.CAM_CLAMP_V + 4.25)
+
+
+def hall_table():
+    """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs."""
+    x1 = P.HALL_X + P.HALL[1] / 2 + 0.15
+    return P.HALL_X - 5.0, x1, P.HALL_Y - 7.6, P.HALL_Y + 7.6
+
+
+# --------------------------------------------------------------------------
+# The part
+# --------------------------------------------------------------------------
+def base():
+    zf, zb, zt = P.Z_FLOOR, P.Z_BED, P.WALL_TOP
+    env = envelope()
+    shell = cut(env, [interior_face(zf).extrude(V(0, 0, zt - zf + 1))])
+
+    add = []
+    # partition between the scan chamber and the spectrograph
+    add.append(box(P.X_PARTITION, P.X_BLOCK_FRONT, P.Y_BACK - 1, P.Y_FENCE + 1, zf - 1, zt))
+    # pad under the core block
+    add.append(box(P.X_BLOCK_FRONT - 1, P.X_BLOCK_REAR, -P.BLOCK_HALF, P.Y_FENCE + 1, zf - 1, P.BLOCK_BOTTOM))
+    # grating wall
+    add.append(box(P.X_GWALL_FRONT, P.X_GWALL_REAR, -90, P.Y_FENCE + 1, zf - 1, P.GWALL_TOP).common(env))
+    # posts for the motor plate and the lid
+    for r in plate_pilasters():
+        add.append(_post(r, P.PLATE_SEAT_Z))
+    for r in lid_pilasters():
+        add.append(_post(r, zt))
+    # camera wall posts
+    u0, u1, v0, v1 = arm_pilaster_neg()
+    add.append(to_arm(box(u0, u1 + 1, v0 - 1, v1, zf - 1, zt)))
+    u0, u1, v0, v1 = arm_pilaster_pos()
+    post = to_arm(box(u0, u1 + 1, v0, v1, zb, 6.0))
+    probe = to_arm(cyl_x(P.U_PLATE - INS_D, P.U_PLATE, INS_R + 1.2, P.CAM_CLAMP_V, 0.0))
+    if probe.common(env).Volume > 0.999 * probe.Volume:
+        post = post.common(env)                 # the insert fits inside the walls: trim the post flush
+    add.append(post)
+    # lens rest: a ring on a post, with two gussets toward the camera wall
+    ru0, ru1 = P.REST_U
+    rr = P.REST_OD / 2
+    add.append(to_arm(fuse([box(ru0, ru1, -rr, rr, zf - 1, 0.0), cyl_x(ru0, ru1, rr)])))
+    for s in (-1, 1):
+        g = prism_xz([(ru1 - 0.5, zf - 1), (ru1 - 0.5, -9.0), (ru1 + 6.5, zf - 1)], -1.0, 1.0)
+        g.translate(V(0, s * (rr - 1.1), 0))
+        add.append(to_arm(g))
+    # hall sensor shelf on two ribs
+    hx0, hx1, hy0, hy1 = hall_table()
+    add.append(box(hx0, hx1, hy0 - 1.6, hy0, zf - 1, P.HALL_Z))
+    add.append(box(hx0, hx1, hy1, hy1 + 1.6, zf - 1, P.HALL_Z))
+    add.append(box(hx0, hx1, hy0 - 1.6, hy1 + 1.6, P.HALL_Z - P.HALL_SHELF_T, P.HALL_Z))
+    # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids)
+    y_out = P.Y_BACK - P.WALL_T
+    for xc in (-47.0, 3.0):
+        add.append(box(xc - 8, xc + 8, y_out - 14, y_out + 1, zb, zb + 5.0))
+
+    body = fuse([shell] + add)
+
+    cuts = []
+    # objective passes through the partition
+    cuts.append(cyl_x(P.X_PARTITION - 1, P.X_BLOCK_FRONT + 1, P.PARTITION_HOLE_D / 2))
+    # scan window in the front wall, straight-ahead port in the left wall
+    cuts.append(box(P.X_MIRROR - P.WINDOW[0] / 2, P.X_MIRROR + P.WINDOW[0] / 2,
+                    P.Y_FENCE - EPS, P.Y_FENCE + P.WALL_T + 1, -P.WINDOW[1] / 2, P.WINDOW[1] / 2))
+    cuts.append(cyl_x(P.X_CHAMBER - P.WALL_T - 1, P.X_CHAMBER + EPS, P.PORT_D / 2))
+    # grating wall: filter slot (round bottom on the axis), baffle, cartridge slot
+    fr = P.FILTER_D / 2 + 0.2
+    fx0, fx1 = P.X_FILTER_SLOT, P.X_FILTER_SLOT + P.FILTER_SLOT_W
+    cuts.append(box(fx0, fx1, -fr, fr, 0.0, P.GWALL_TOP + 1))
+    cuts.append(cyl_x(fx0, fx1, fr))
+    cx0, cx1 = P.X_CART_SLOT, P.X_CART_SLOT + P.CART_SLOT_W
+    cuts.append(box(cx0, cx1, -P.CART_W / 2 - 0.2, P.CART_W / 2 + 0.2, P.CART_BOTTOM, P.GWALL_TOP + 1))
+    cuts.append(cyl_x(P.X_GWALL_FRONT - EPS, cx0 + EPS, P.BAFFLE_D / 2))
+    cuts.append(cyl_x(cx1 - EPS, P.X_GWALL_REAR + EPS, P.BAFFLE_D / 2 + 1.0))
+    # camera wall opening, and the bore of the lens rest (lifted so the lens
+    # head resting on its floor is centred), with a lead-in from the camera side
+    cuts.append(to_arm(teardrop_x(P.U_WALL - EPS, P.U_PLATE + EPS, P.CAM_WALL_OPENING_D / 2)))
+    rb = P.REST_BORE_D / 2
+    lift = rb - P.CAM_HEAD_D / 2
+    cuts.append(to_arm(teardrop_x(ru0 - EPS, ru1 + EPS, rb, 0.0, lift)))
+    cuts.append(to_arm(cone_x(ru1 - 0.8, ru1 + EPS, rb, rb + 0.8, 0.0, lift)))
+    # heat-set insert holes: block hold-downs, motor plate, lid, camera plate
+    for x, y in P.BLOCK_SCREWS:
+        cuts.append(cyl_z(zb + 1.0, P.BLOCK_BOTTOM + EPS, INS_R, x, y))
+    for x, y in plate_screws():
+        cuts.append(cyl_z(P.PLATE_SEAT_Z - INS_D, P.PLATE_SEAT_Z + EPS, INS_R, x, y))
+    for x, y in lid_screws():
+        cuts.append(cyl_z(zt - INS_D, zt + EPS, INS_R, x, y))
+    for s in (-1, 1):
+        cuts.append(to_arm(cyl_x(P.U_PLATE - INS_D, P.U_PLATE + EPS, INS_R, s * P.CAM_CLAMP_V, 0.0)))
+    # tripod nut under the core block: 1/4"-20 hex nut dropped in from the top
+    cuts.append(hexagon_z(zb + 1.5, P.BLOCK_BOTTOM + EPS, 11.5))
+    cuts.append(cyl_z(zb - 1, zb + 2, 3.4))
+    # hall sensor pocket, open toward +X so sensor and breakout slide on together
+    cuts.append(box(P.HALL_X - P.HALL[1] / 2 - 0.15, hx1 + EPS, P.HALL_Y - P.HALL[0] / 2 - 0.2,
+                    P.HALL_Y + P.HALL[0] / 2 + 0.2, P.HALL_Z - P.HALL[2] - 0.21, P.HALL_Z + EPS))
+    # table screw slots
+    for xc in (-47.0, 3.0):
+        yc = y_out - 7.5
+        cuts.append(fuse([box(xc - 3.7, xc + 3.7, yc - 3.3, yc + 3.3, zb - 1, zb + 6),
+                          cyl_z(zb - 1, zb + 6, 3.3, xc - 3.7, yc), cyl_z(zb - 1, zb + 6, 3.3, xc + 3.7, yc)]))
+
+    return check("base", cut(body, cuts))

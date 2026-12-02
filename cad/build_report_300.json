@@ -1,0 +1,41 @@
+{
+  "grating_lpmm": 300,
+  "arm_angle_deg": 13.003,
+  "parts": {
+    "base_300": {
+      "volume_cm3": 105.7,
+      "print_size_mm": [
+        127.1,
+        66.9,
+        51.0
+      ],
+      "needed": "yes",
+      "print": "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports.",
+      "facets": 5858
+    },
+    "lid_300": {
+      "volume_cm3": 12.0,
+      "print_size_mm": [
+        91.0,
+        64.0,
+        19.8
+      ],
+      "needed": "yes",
+      "print": "Top face on the bed (upside down). 0.2 mm layers.",
+      "facets": 928
+    }
+  },
+  "checks": {
+    "clashes_mm3": [],
+    "mirror_full_turn": {
+      "max_overlap_mm3": 0.0,
+      "min_gap_mm": 1.0,
+      "closest": [
+        "base_300",
+        0
+      ]
+    },
+    "passed": true
+  },
+  "seconds": 21.3
+}

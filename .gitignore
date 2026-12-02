@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# meshes that cad/build.py leaves for cad/render.py
+cad/renders/_meshes*/
+# FreeCAD backups
+*.FCBak
+*.FCStd1

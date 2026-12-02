@@ -1,0 +1,59 @@
+{
+  "assumptions": {
+    "lamp_w": 50.0,
+    "lamp_radiant_fraction": 0.8,
+    "lamp_temp_k": 2900.0,
+    "lamp_dist_m": 0.5,
+    "lamp_beam_gain": 1.0,
+    "scene_reflectance": 0.5,
+    "exposure_s": 0.03,
+    "transmission": 0.099,
+    "qe": {
+      "500": 0.55,
+      "600": 0.6,
+      "700": 0.45,
+      "800": 0.25,
+      "900": 0.1,
+      "950": 0.06
+    }
+  },
+  "irradiance_on_scene_w_m2": 12.7,
+  "band_per_pixel_nm": 4.05,
+  "resolution_element_px": [
+    11.3,
+    10.4
+  ],
+  "by_wavelength_nm": {
+    "500": {
+      "electrons_per_pixel": 8.8,
+      "electrons_per_resolution_element": 1037,
+      "shot_noise_snr_per_element": 32.2
+    },
+    "600": {
+      "electrons_per_pixel": 24.2,
+      "electrons_per_resolution_element": 2851,
+      "shot_noise_snr_per_element": 53.4
+    },
+    "700": {
+      "electrons_per_pixel": 31.9,
+      "electrons_per_resolution_element": 3762,
+      "shot_noise_snr_per_element": 61.3
+    },
+    "800": {
+      "electrons_per_pixel": 25.2,
+      "electrons_per_resolution_element": 2974,
+      "shot_noise_snr_per_element": 54.5
+    },
+    "900": {
+      "electrons_per_pixel": 12.6,
+      "electrons_per_resolution_element": 1482,
+      "shot_noise_snr_per_element": 38.5
+    },
+    "950": {
+      "electrons_per_pixel": 8.1,
+      "electrons_per_resolution_element": 959,
+      "shot_noise_snr_per_element": 31.0
+    }
+  },
+  "note": "electrons_per_pixel is for one 3 um pixel in one exposure. A resolution element is the block of pixels that one point of the scene and one wavelength spreads over, so summing over it costs no resolution."
+}

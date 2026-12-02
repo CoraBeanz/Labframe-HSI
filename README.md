@@ -1,0 +1,92 @@
+# Labframe-HSI
+
+A small, 3D-printable hyperspectral line-scan camera that sits on the bench and looks at a robot arm (an SO-101) and the things around it. It records a spectrum from 507 to 961 nm for every point of the scene.
+
+It is built to be easy to put together. Three lenses and the slit sit in one printed bore, every part has one face it seats on, and only five things are ever adjusted. It reuses the lenses, filter, grating film, mirror, motor and controller of the [previous build](https://github.com/CoraBeanz/linescan-hyperspectral-splatting). The only part that has to be bought is a 50 µm slit.
+
+![Top view cut through the optical axis, with the light path drawn in](cad/renders/section_top.png)
+
+*The instrument cut open at the height of the optical axis, seen from above. Light comes in at the top left, turns at the scan mirror, and ends on the camera sensor at the right. Green is 517 nm, red is 740 nm and dark red is 951 nm: both ends and the middle of the range.*
+
+## Status
+
+| Step | State |
+|---|---|
+| Optical design, modelled in Optiland | done |
+| Printable parts, modelled in FreeCAD, with a clearance check | done |
+| Order list, print list, assembly and alignment notes | done |
+| Printed and assembled | not yet |
+| First light, calibration and scanning code | not yet (yours to write, step by step) |
+
+The plan and what comes next are in [docs/plan.md](docs/plan.md).
+
+## What it does
+
+| | |
+|---|---|
+| Type | push-broom imaging spectrograph with a scan mirror |
+| Wavelengths | 507 to 961 nm on the sensor, 0.36 nm per pixel |
+| Spectral resolution | about 4 nm (set by the 50 µm slit) |
+| One line of sight | 18.2° long and 0.24° thick: 320 mm by 4.2 mm at 1 m |
+| Scan | the mirror swings the line ±20°, 178 lines for a full picture |
+| Sensor | Arducam B0332 (OV9281, mono, global shutter, 1280 × 800, plain USB camera) |
+| Computer | a PC with two USB ports: one for the camera, one for the mirror controller |
+| Size | 130 × 61 × 51 mm, about 200 g of filament |
+| To buy | one slit, about $130 |
+
+## Where to start
+
+1. **Understand it.** [docs/how_it_works.md](docs/how_it_works.md) walks through the light path one part at a time, with the handful of formulas behind the numbers above.
+2. **Measure two things** before printing: [docs/measure_first.md](docs/measure_first.md).
+3. **Order the slit**: [docs/bom.md](docs/bom.md) lists what to buy and what you already own.
+4. **Print**: [cad/PRINT_LIST.md](cad/PRINT_LIST.md), starting with the small fit coupon.
+5. **Assemble**: [docs/assembly.md](docs/assembly.md).
+6. **First light, focus and scanning**: [docs/first_light.md](docs/first_light.md).
+
+The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md).
+
+![Exploded view with every part named](cad/renders/exploded.png)
+
+## What is in this repository
+
+```
+parameters.py        every dimension of the design, in one file
+optics/              the optical model (Optiland) and its results
+  model.py             ray trace: wavelengths on the sensor, resolution, smile, light along the slit
+  scan_geometry.py     does the mirror and its window pass the whole beam at every scan angle?
+  light_budget.py      how many electrons per pixel to expect
+  results/             numbers (JSON) and figures from those three scripts
+cad/                 the printable parts (FreeCAD, scripted in Python)
+  build.py             builds every part, checks clearances, writes the files below
+  parts/               one script per part
+  stl/                 print these
+  step/                the same parts as STEP, and the whole assembly
+  labframe_hsi.FCStd   the assembly, to open in FreeCAD
+  PRINT_LIST.md        what to print and how (written by build.py)
+  renders/             pictures (written by render.py)
+docs/                plan, explanation, order list, assembly, first light
+tools/               how to set up Python and FreeCAD to rebuild everything
+```
+
+Each folder has its own README: [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).
+
+## Changing something
+
+All dimensions live in [`parameters.py`](parameters.py). Each one is marked with where it came from: a vendor drawing, a caliper measurement, an estimate, or a design choice. Change a number there and rebuild:
+
+```
+python optics/model.py
+python optics/scan_geometry.py
+freecadcmd cad/build.py
+python cad/render.py
+```
+
+`build.py` stops with an error if any two parts overlap or if the scan mirror cannot turn freely. Setup instructions for Windows are in [tools/README.md](tools/README.md).
+
+## What this is not
+
+There is no acquisition or analysis software here. The mirror controller's firmware from the previous build already works from a PC and is reused as it is. Reading the camera, calibrating wavelengths and stacking lines into a data cube are left to write step by step, with pointers in [docs/first_light.md](docs/first_light.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

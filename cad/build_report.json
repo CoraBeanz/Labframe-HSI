@@ -1,0 +1,173 @@
+{
+  "grating_lpmm": 500,
+  "arm_angle_deg": 21.716,
+  "parts": {
+    "fit_coupon": {
+      "volume_cm3": 9.1,
+      "print_size_mm": [
+        28.0,
+        54.0,
+        8.0
+      ],
+      "needed": "first",
+      "print": "Print this before anything else, with the core block's settings (0.1 mm layers, 4 walls). It tells you which thread clearance your printer needs.",
+      "facets": 27734
+    },
+    "core_block": {
+      "volume_cm3": 26.1,
+      "print_size_mm": [
+        32.0,
+        34.0,
+        32.6
+      ],
+      "needed": "yes",
+      "print": "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill, no supports. Slow outer walls help the threads. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance).",
+      "facets": 28725
+    },
+    "slit_clamp": {
+      "volume_cm3": 0.7,
+      "print_size_mm": [
+        14.8,
+        8.0,
+        10.0
+      ],
+      "needed": "yes",
+      "print": "On its side, as oriented. 0.2 mm layers, 100% infill.",
+      "facets": 288
+    },
+    "base": {
+      "volume_cm3": 105.3,
+      "print_size_mm": [
+        130.4,
+        61.0,
+        51.0
+      ],
+      "needed": "yes",
+      "print": "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports.",
+      "facets": 5838
+    },
+    "camera_plate": {
+      "volume_cm3": 8.3,
+      "print_size_mm": [
+        45.0,
+        60.0,
+        7.6
+      ],
+      "needed": "yes",
+      "print": "Flat face on the bed. 0.2 mm layers, 4 walls.",
+      "facets": 2816
+    },
+    "grating_cartridge_film": {
+      "volume_cm3": 4.1,
+      "print_size_mm": [
+        38.0,
+        30.0,
+        4.0
+      ],
+      "needed": "yes",
+      "print": "Film recess up. 0.2 mm layers.",
+      "facets": 324
+    },
+    "lid": {
+      "volume_cm3": 12.0,
+      "print_size_mm": [
+        94.3,
+        59.8,
+        19.8
+      ],
+      "needed": "yes",
+      "print": "Top face on the bed (upside down). 0.2 mm layers.",
+      "facets": 920
+    },
+    "motor_plate": {
+      "volume_cm3": 3.9,
+      "print_size_mm": [
+        32.5,
+        40.4,
+        4.0
+      ],
+      "needed": "yes",
+      "print": "Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls.",
+      "facets": 3108
+    },
+    "port_plug": {
+      "volume_cm3": 1.0,
+      "print_size_mm": [
+        26.0,
+        26.0,
+        4.6
+      ],
+      "needed": "yes",
+      "print": "Flange on the bed. 0.2 mm layers.",
+      "facets": 876
+    },
+    "core_block_tight": {
+      "volume_cm3": 26.2,
+      "print_size_mm": [
+        32.0,
+        34.0,
+        32.6
+      ],
+      "needed": "optional",
+      "print": "In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best.",
+      "facets": 28863
+    },
+    "core_block_loose": {
+      "volume_cm3": 26.1,
+      "print_size_mm": [
+        32.0,
+        34.0,
+        32.6
+      ],
+      "needed": "optional",
+      "print": "In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best.",
+      "facets": 28670
+    },
+    "blade_slit_disc": {
+      "volume_cm3": 1.1,
+      "print_size_mm": [
+        25.3,
+        25.3,
+        2.5
+      ],
+      "needed": "optional",
+      "print": "Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill.",
+      "facets": 356
+    },
+    "grating_cartridge_glass13": {
+      "volume_cm3": 3.9,
+      "print_size_mm": [
+        38.0,
+        30.0,
+        4.0
+      ],
+      "needed": "optional",
+      "print": "Only for a 12.7 mm square glass grating. Pocket up.",
+      "facets": 292
+    },
+    "grating_cartridge_glass25": {
+      "volume_cm3": 2.5,
+      "print_size_mm": [
+        38.0,
+        30.0,
+        4.0
+      ],
+      "needed": "optional",
+      "print": "Only for a 25 mm square glass grating. Pocket up.",
+      "facets": 292
+    }
+  },
+  "checks": {
+    "clashes_mm3": [],
+    "mirror_full_turn": {
+      "max_overlap_mm3": 0.0,
+      "min_gap_mm": 1.0,
+      "closest": [
+        "base",
+        0
+      ]
+    },
+    "passed": true
+  },
+  "seconds": 60.5
+}

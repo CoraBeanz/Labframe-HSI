@@ -1,0 +1,317 @@
+"""Every number in the Labframe-HSI design lives in this file.
+
+The optics model (optics/), the CAD build (cad/) and the docs all read from
+here, so a caliper measurement only ever has to be typed in once.
+
+Units: millimetres and degrees unless a name says otherwise.
+
+Each value carries a note on where it came from:
+    [drawing]   vendor drawing or datasheet, read on 2026-12-01
+    [listing]   vendor listing text
+    [measured]  the builder's calipers, 2026-12-01 (rough: "about 9 mm")
+    [estimate]  not published and not yet measured (docs/measure_first.md)
+    [design]    a choice made in this design
+
+Only the standard library is used, so the same file imports in plain Python
+and in FreeCAD's Python.
+"""
+import math
+import os
+
+# --------------------------------------------------------------------------
+# Build option: grating pitch in lines/mm
+# --------------------------------------------------------------------------
+# 500 is the film on hand (default). 300 is the optional glass upgrade.
+# The camera arm angle is printed into the base, so each pitch has its own
+# base. Select with the environment variable HSI_GRATING=300.
+GRATING_LPMM = int(os.environ.get("HSI_GRATING", "500"))
+
+# --------------------------------------------------------------------------
+# Sensor: Arducam B0332 USB camera (board UC-844: OV9281, mono, global shutter)
+# --------------------------------------------------------------------------
+PIXEL = 0.003                      # [drawing] 3 um pixels
+SENSOR_PX_DISP = 1280              # [listing] pixels along the dispersion axis
+SENSOR_PX_SLIT = 800               # [listing] pixels along the slit axis
+SENSOR_W = SENSOR_PX_DISP * PIXEL  # 3.84 mm, the spectrum runs along this
+SENSOR_H = SENSOR_PX_SLIT * PIXEL  # 2.40 mm, the slit image runs along this
+
+CAM_BOARD = 38.0                   # [listing] square board edge
+CAM_HOLE_PITCH = 34.0              # [listing] mounting holes, 34 x 34 (28 x 28 also fits)
+CAM_PCB_T = 1.6                    # [estimate]
+CAM_SENSOR_ABOVE_PCB = 1.0         # [estimate] image plane above the PCB face
+CAM_HOLDER_W = 13.0                # [measured] lens holder width
+CAM_HOLDER_H = 9.0                 # [measured] lens holder height above the PCB
+
+# --------------------------------------------------------------------------
+# Lenses (all M12 x 0.5, all owned)
+# --------------------------------------------------------------------------
+# Objective: Commonlands CIL122-F2.0-M12ANIR
+OBJ_F = 12.0                       # [listing]
+OBJ_FNUM = 2.0                     # [listing]
+OBJ_MTTL = 24.2                    # [drawing] front of lens to image plane, +/-0.3
+OBJ_REAR_TO_IMAGE = 4.0            # [drawing] rear of barrel to image plane, +/-0.3
+OBJ_THREAD_LEN = 13.7              # [drawing] +/-0.3
+OBJ_HEAD_D = 15.0                  # [drawing]
+OBJ_HEAD_LEN = OBJ_MTTL - OBJ_REAR_TO_IMAGE - OBJ_THREAD_LEN   # 6.5
+OBJ_CRA_DEG = 6.0                  # [listing] chief ray angle at full image height
+OBJ_IMAGE_HALF_HEIGHT = 4.65       # [estimate] image height the chief ray angle is quoted at
+OBJ_EXIT_PUPIL_DIST = OBJ_IMAGE_HALF_HEIGHT / math.tan(math.radians(OBJ_CRA_DEG))  # ~44 mm before the image
+OBJ_EP_DEPTH = 7.0                 # [estimate] entrance pupil behind the front vertex
+
+# Collimator: Arducam LN016 (M2025ZH01), threaded end toward the slit
+COLL_F = 25.0                      # [listing]
+COLL_FNUM = 2.0                    # [listing] 12.5 mm aperture
+COLL_LEN = 21.0                    # [listing] overall length
+COLL_HEAD_D = 17.0                 # [listing]
+COLL_BFL = 9.0                     # [measured] rear of barrel to focus
+COLL_THREAD_LEN = 9.0              # [measured]
+
+# Camera lens: Commonlands CIL161-F2.0-M12ANIR, in the B0332's own holder
+CAM_F = 15.6                       # [listing]
+CAM_FNUM = 2.0                     # [listing] 7.8 mm entrance pupil: the system stop
+CAM_MTTL = 21.3                    # [drawing] +/-0.3
+CAM_REAR_TO_IMAGE = 5.3            # [drawing] +/-0.3
+CAM_THREAD_LEN = 11.6              # [drawing] +/-0.3
+CAM_HEAD_D = 14.0                  # [drawing]
+CAM_HEAD_LEN = CAM_MTTL - CAM_REAR_TO_IMAGE - CAM_THREAD_LEN   # 4.4
+CAM_EP_DEPTH = 5.0                 # [estimate] entrance pupil behind the front vertex
+CAM_CRA_DEG = 17.0                 # [listing] the reason this lens is not the objective
+
+M12_MAJOR = 12.0
+M12_PITCH = 0.5
+
+# --------------------------------------------------------------------------
+# Slit: Thorlabs S50LK (to order)
+# --------------------------------------------------------------------------
+SLIT_W = 0.050                     # [drawing] 50 +/- 3 um
+SLIT_LEN = 10.0                    # [drawing]
+SLIT_DISC_D = 25.4                 # [drawing] 1 inch housing
+SLIT_DISC_T = 2.5                  # [drawing] 0.10 inch
+SLIT_CLEAR_D = 10.5                # [drawing]
+SLIT_FOIL_DEPTH = 0.6              # [estimate] foil below the engraved face, judged from the product photo
+
+# --------------------------------------------------------------------------
+# Flat optics in the collimated beam
+# --------------------------------------------------------------------------
+FILTER_D = 12.5                    # [drawing] Edmund 54-652, SCHOTT GG-495 (owned)
+FILTER_T = 3.0                     # [drawing]
+FILTER_CUT_ON_NM = 495.0
+
+GRATING_ORDER = 1
+GRATING_PERIOD_UM = 1000.0 / GRATING_LPMM
+CART_W = 30.0                      # [design] grating cartridge, across
+CART_H = 38.0                      # [design] tall: 34 in the slot plus a grip tab
+CART_T = 4.0                       # [design] thick
+CART_APERTURE_D = 11.6             # [design]
+GLASS_GRATING_T = 3.0              # [drawing] Thorlabs GT13-03 (12.7 mm square) / GTI25-03 (25 mm square)
+
+# --------------------------------------------------------------------------
+# Optical layout (first order)
+# --------------------------------------------------------------------------
+SCENE_DIST = 1000.0                # [design] distance the objective is focused at
+CENTER_WAVELENGTH_NM = 740.0 if GRATING_LPMM >= 400 else 750.0   # [design] lands on the sensor centre
+
+
+def diffraction_angle_deg(wavelength_nm, lpmm=None, order=GRATING_ORDER):
+    """Angle of the diffracted beam for light arriving along the grating normal."""
+    lpmm = GRATING_LPMM if lpmm is None else lpmm
+    return math.degrees(math.asin(order * lpmm * 1e-6 * wavelength_nm))
+
+
+ARM_ANGLE_DEG = diffraction_angle_deg(CENTER_WAVELENGTH_NM)   # camera arm, printed into the base
+
+# --------------------------------------------------------------------------
+# Mechanical layout.  X = 0 is the slit foil, the optical axis is Y = 0, Z = 0.
+# -X is toward the objective and scan mirror, +X toward the grating. Z is up.
+# +Y is the FRONT of the instrument: the scan mirror looks out through a
+# window in the front wall. The camera arm leaves the grating toward -Y (back).
+# --------------------------------------------------------------------------
+AXIS_HEIGHT = 24.0                 # [design] optical axis above the top of the base floor
+FLOOR_T = 3.0                      # [design]
+WALL_T = 3.0                       # [design]
+WALL_TOP = 24.0                    # [design] top of the base walls above the axis
+Y_FENCE = 17.0                     # [design] inner face of the front wall: the core block registers on it
+Y_BACK = -24.0                     # [design] inner face of the back wall
+Z_FLOOR = -AXIS_HEIGHT             # top of the floor
+Z_BED = Z_FLOOR - FLOOR_T          # underside of the base
+
+# ---- core block: objective thread + slit seat + collimator thread in one print ----
+BLOCK_HALF = 17.0                  # [design] block is 34 wide (Y), bore on the centre line
+BLOCK_BOTTOM = -17.0               # [design] block underside (sits on the base pad)
+BLOCK_TOP = 15.0                   # [design] block top
+BLOCK_CHAMFER = 0.8                # [design] on every outside edge: keeps print bulges off the datum faces
+SEPTUM_T = 0.8                     # [design] thin wall across the objective bore, carries the field mask
+FIELD_MASK = (5.6, 3.0)            # [design] window in the septum: along the slit (Z), across it (Y)
+NOSE_GAP = 2.5                     # [design] room behind the slit disc for the clamp nose and seat ramps
+SLOT_HALF_W = SLIT_DISC_D / 2 + 0.7
+SEAT_CLEAR = 0.5                   # [design] radial clearance between the disc rim and the V flats
+SLOT_FLOOR = -(SLIT_DISC_D / 2 + 2.0)   # bottom of the slit slot
+OBJ_SHOULDER_GAP = 1.1             # [design] objective shoulder stands this far in front of the block at focus
+COLL_SHOULDER_GAP = 2.0            # [design] collimator shoulder stands this far behind the block at focus
+COLL_TRAVEL_IN = 2.0               # [design] how far the collimator can screw in past its nominal focus
+BAFFLE_BORE_D = 9.0                # [design] plain bore between the slit and the collimator thread
+SADDLE = (7.0, 9.0, 8.0)           # [design] finger recess in front of the disc: length (X), half-width (Y), floor (Z)
+
+X_DATUM = -SLIT_FOIL_DEPTH                        # datum face: the disc's engraved face seats here
+X_SEPTUM_FRONT = X_DATUM - SEPTUM_T
+X_SLOT_REAR = X_DATUM + SLIT_DISC_T + NOSE_GAP   # rear face of the slit slot
+X_OBJ_REAR = -OBJ_REAR_TO_IMAGE
+X_OBJ_SHOULDER = X_OBJ_REAR - OBJ_THREAD_LEN
+X_OBJ_FRONT = -OBJ_MTTL
+X_BLOCK_FRONT = X_OBJ_SHOULDER + OBJ_SHOULDER_GAP  # block front face: seats on the base partition
+X_COLL_REAR = COLL_BFL
+X_COLL_SHOULDER = COLL_BFL + COLL_THREAD_LEN
+X_COLL_FRONT = COLL_BFL + COLL_LEN
+X_COLL_THREAD_START = X_COLL_REAR - COLL_TRAVEL_IN
+X_BLOCK_REAR = X_COLL_SHOULDER - COLL_SHOULDER_GAP
+
+BLOCK_SCREWS = ((-11.0, -12.5), (10.5, 12.5))    # [design] M3 hold-downs (X, Y), heads deep in counterbores
+BLOCK_SCREW_LEDGE = 4.0            # [design] plastic under each hold-down screw head
+X_CLAMP_SCREW = 10.5               # [design] slit clamp screw (M3 into a heat-set insert)
+CLAMP_W = 10.0                     # [design] slit clamp width
+CLAMP_T = 4.0                      # [design] slit clamp thickness
+CLAMP_HEEL = 0.6                   # [design] heel height: the clamp rocks on it
+
+# ---- partition and scan chamber (front-left of the base) ----
+X_PARTITION = X_BLOCK_FRONT - WALL_T             # front face of the partition wall
+PARTITION_HOLE_D = OBJ_HEAD_D + 1.4
+
+# Scan mirror: the motor, clamp, mirror and magnet of the previous build, unchanged.
+MIRROR = (20.0, 20.0, 3.0)         # [listing] piece cut from the 100 x 100 x 3 mm first-surface sheet
+MIRROR_FACE_OFFSET = 7.1           # [old CAD] mirror face to the shaft axis (2.5 + 1.6 + 3.0)
+MIRROR_TO_MOTOR_FACE = 17.5        # [old CAD] mirror centre below the motor's mounting face
+ROTOR_BOTTOM = -12.5               # [old CAD] bottom of the clamp (magnet face), relative to the mirror centre
+ROTOR_HUB = (4.0, 13.0, 8.5, 5.0)  # [old CAD] hub: Z from, Z to, reach behind the shaft, half-width
+ROTOR_PAD = (2.0, 8.5)             # [old CAD] mirror pad: thickness, half-width
+ROTOR_TAB = (3.0, 11.0, 3.5)       # [old CAD] magnet tab: height, reach behind the shaft, half-width
+MAGNET = (5.0, 1.6)                # [measured in the last build] homing magnet, diameter x thickness
+MAGNET_R = 8.0                     # [old CAD] magnet centre from the shaft axis, opposite the mirror
+HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall sensor when the mirror is turned this far
+                                   # counter-clockwise (seen from above) from its 45 degree working angle
+HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body
+HALL_GAP = 1.0                     # [old CAD] magnet face to sensor face
+HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
+
+MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
+MOTOR_BOSS = (16.0, 1.5)           # [measured dia / estimated height]
+MOTOR_HOLE_PITCH = 16.0            # [listing] M2
+MOTOR_SHAFT_D = 4.0                # [listing]
+MOTOR_SHAFT_LEN = 10.0             # [listing]
+MOTOR_STEP_DEG = 1.8
+MICROSTEPS = 32                    # [old firmware] its default setting `usteps`
+SCAN_LINE_STEP = 2                 # [design] microsteps between image lines: the view moves about one slit width
+SCAN_HALF_RANGE_DEG = 20.0         # [design] the view swings +/- this; the mirror turns half as far
+MOTOR_PLATE_T = 4.0                # [old CAD] same thickness as the old lid's motor pad, so the same M2 screws fit
+PLATE_SEAT_Z = MIRROR_TO_MOTOR_FACE - MOTOR_PLATE_T   # the motor plate rests on pilasters at this height
+
+MIRROR_AXIS_TO_LENS = 10.0         # [design] mirror centre to the front of the objective
+X_MIRROR = X_OBJ_FRONT - MIRROR_AXIS_TO_LENS
+SHAFT_X = X_MIRROR - MIRROR_FACE_OFFSET / math.sqrt(2)
+SHAFT_Y = -MIRROR_FACE_OFFSET / math.sqrt(2)
+ROTOR_SWING_R = math.hypot(MIRROR_FACE_OFFSET, MIRROR[0] / 2)   # mirror corners, 12.3 mm
+SWING_CLEAR = 1.2                  # [design] clearance around a full turn of the mirror
+X_CHAMBER = SHAFT_X - ROTOR_SWING_R - SWING_CLEAR   # inner face of the chamber's left wall
+WINDOW = (24.0, 22.0)              # [design] scan window in the front wall: along X, along Z
+PORT_D = 21.0                      # [design] straight-ahead port in the left wall (plugged when the mirror is in)
+PILASTER = 6.5                     # [design] square posts that carry heat-set inserts
+
+_a = math.radians(45.0 - HOME_DEG)
+HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # hall sensor centre (magnet position at home)
+HALL_Y = SHAFT_Y - MAGNET_R * math.cos(_a)
+HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # sensor face = top of the hall shelf
+
+# ---- grating wall (part of the base): filter slot, baffle, cartridge slot ----
+GWALL_GAP = 3.0                    # [design] collimator front to the wall (room if its back focus is longer)
+GWALL_SKIN = 1.2
+FILTER_SLOT_W = FILTER_T + 0.3
+GWALL_SEPTUM = 1.0
+CART_SLOT_W = CART_T + 0.4
+GWALL_REAR_SKIN = 1.0
+GWALL_TOP = 16.0                   # [design] top of the grating wall above the axis
+BAFFLE_D = 11.6                    # [design] aperture through the grating wall
+CART_BOTTOM = -17.0                # [design] floor of the cartridge slot
+
+X_GWALL_FRONT = X_COLL_FRONT + GWALL_GAP
+X_FILTER_SLOT = X_GWALL_FRONT + GWALL_SKIN
+X_CART_SLOT = X_FILTER_SLOT + FILTER_SLOT_W + GWALL_SEPTUM
+X_GRATING = X_CART_SLOT + 0.2 + CART_T           # ruled surface: rear face of the cartridge
+X_GWALL_REAR = X_CART_SLOT + CART_SLOT_W + GWALL_REAR_SKIN
+
+# ---- camera arm: starts at the grating centre, leaves at ARM_ANGLE toward -Y ----
+# u runs along the arm from the grating, v is sideways (horizontal), w is up.
+CAM_LENS_STANDOFF = 6.0            # [design] grating to the front of the camera lens
+ARM_TO_SENSOR = CAM_LENS_STANDOFF + CAM_MTTL
+ARM_TO_PCB = ARM_TO_SENSOR + CAM_SENSOR_ABOVE_PCB
+CAM_STANDOFF_H = 3.0               # [design] PCB face above the camera plate
+CAM_PLATE_T = 3.0
+CAM_PLATE = (60.0, 45.0)           # [design] camera plate: sideways, tall
+U_PLATE = ARM_TO_PCB - CAM_STANDOFF_H - CAM_PLATE_T      # camera wall outer face = plate seat
+U_WALL = U_PLATE - WALL_T                                # camera wall inner face
+CAM_WALL_OPENING_D = 21.5          # [design] the square lens holder passes through with room to float
+CAM_PLATE_HOLE_D = 19.5            # [design] hole in the camera plate for the holder (18.4 across corners)
+CAM_CLAMP_V = 24.5                 # [design] plate clamp screws sit this far either side of the axis (room for washers)
+CAM_CLOCKING_DEG = 4.5             # [design] rotation range of the camera plate, each way
+CAM_SLOT_W = 4.0                   # [design] clamp slot width: the plate floats 0.5 mm each way on M3 screws
+V_WALL_NEG = -31.0                 # [design] inner face of the arm compartment's back wall
+V_FLANGE = 31.0                    # [design] the camera wall runs out to here on the front side
+REST_U = (8.0, 10.2)               # [design] lens rest ring, supports the head of the camera lens
+REST_BORE_D = CAM_HEAD_D + 0.3
+REST_OD = 20.0
+
+# --------------------------------------------------------------------------
+# Printing allowances (tune with the fit-test coupon)
+# --------------------------------------------------------------------------
+THREAD_CLEARANCE = float(os.environ.get("HSI_THREAD_CLEARANCE", "0.30"))  # added to the M12 diameter
+FIT = 0.20                         # [design] general sliding clearance on a diameter
+INSERT_M3_HOLE = 4.5               # [listing] hole for the M3 heat-set inserts on hand (6 mm long, 5.0 knurl)
+INSERT_M3_DEPTH = 7.0
+INSERT_M2_HOLE = 2.85              # [listing] M2 inserts (4 mm long, 3.0 knurl)
+INSERT_M2_DEPTH = 5.0
+M3_CLEAR = 3.4
+M3_HEAD_D = 6.2                    # counterbore for an M3 socket head
+M2_CLEAR = 2.4
+M2_HEAD = (4.2, 2.2)               # counterbore for an M2 socket head: diameter, depth
+LID_T = 2.4
+LID_LIP = (1.2, 3.0, 0.3)          # lip under the lid: thickness, depth, clearance to the walls
+
+
+def arm_vectors(theta_deg=None):
+    """Unit vectors (in X, Y) along the camera arm and across it."""
+    t = math.radians(ARM_ANGLE_DEG if theta_deg is None else theta_deg)
+    return (math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t))
+
+
+def arm_point(u, v):
+    """X, Y of a point given in camera-arm coordinates."""
+    d, p = arm_vectors()
+    return (X_GRATING + u * d[0] + v * p[0], u * d[1] + v * p[1])
+
+
+def summary():
+    """Plain dict of the headline layout numbers, for scripts and docs."""
+    return {
+        "grating_lpmm": GRATING_LPMM,
+        "center_wavelength_nm": CENTER_WAVELENGTH_NM,
+        "arm_angle_deg": round(ARM_ANGLE_DEG, 3),
+        "x_chamber": round(X_CHAMBER, 2),
+        "shaft_xy": (round(SHAFT_X, 2), round(SHAFT_Y, 2)),
+        "x_mirror": round(X_MIRROR, 2),
+        "hall_xyz": (round(HALL_X, 2), round(HALL_Y, 2), round(HALL_Z, 2)),
+        "x_partition": round(X_PARTITION, 2),
+        "x_block": (round(X_BLOCK_FRONT, 2), round(X_BLOCK_REAR, 2)),
+        "x_septum_datum_slotrear": (round(X_SEPTUM_FRONT, 2), round(X_DATUM, 2), round(X_SLOT_REAR, 2)),
+        "x_coll": (round(X_COLL_REAR, 2), round(X_COLL_SHOULDER, 2), round(X_COLL_FRONT, 2)),
+        "x_gwall": (round(X_GWALL_FRONT, 2), round(X_GWALL_REAR, 2)),
+        "x_filter_slot": round(X_FILTER_SLOT, 2),
+        "x_cart_slot": round(X_CART_SLOT, 2),
+        "x_grating": round(X_GRATING, 2),
+        "u_wall": round(U_WALL, 2),
+        "u_plate": round(U_PLATE, 2),
+        "arm_to_sensor": round(ARM_TO_SENSOR, 2),
+        "plate_seat_z": round(PLATE_SEAT_Z, 2),
+    }
+
+
+if __name__ == "__main__":
+    for k, v in summary().items():
+        print(f"{k:26s} {v}")

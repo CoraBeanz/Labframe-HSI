@@ -1,0 +1,259 @@
+"""Build every printed part, check the assembly, and export the files.
+
+Run from the repo root with FreeCAD's command-line Python:
+
+    freecadcmd cad/build.py                  # 500 lines/mm film (default)
+    HSI_GRATING=300 freecadcmd cad/build.py  # base and lid for a 300 lines/mm grating
+
+Writes, for the default build:
+    cad/stl/*.stl             each part, turned the way it prints
+    cad/step/*.step           each part and the whole assembly, in the assembly frame
+    cad/labframe_hsi.FCStd    the assembly, to open in FreeCAD
+    cad/build_report.json     sizes, volumes and the results of the clearance checks
+    cad/PRINT_LIST.md         the table of parts to print, in print order
+The 300 lines/mm build only writes the two parts that differ (base_300, lid_300).
+"""
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+
+import FreeCAD as App  # noqa: E402
+import MeshPart  # noqa: E402
+import Part  # noqa: E402
+from FreeCAD import Vector as V  # noqa: E402
+
+from common import P  # noqa: E402
+from parts import base as base_mod  # noqa: E402
+from parts import camera_plate as cam_mod  # noqa: E402
+from parts import cartridge as cart_mod  # noqa: E402
+from parts import core_block as block_mod  # noqa: E402
+from parts import extras as extras_mod  # noqa: E402
+from parts import lid as lid_mod  # noqa: E402
+from parts import scan_head as scan_mod  # noqa: E402
+from parts import vendor as vendor_mod  # noqa: E402
+
+X_AXIS, Y_AXIS, Z_AXIS = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
+SUFFIX = "" if P.GRATING_LPMM == 500 else "_%d" % P.GRATING_LPMM
+
+def block_with_clearance(c):
+    """Core block with a different thread clearance (see the fit coupon)."""
+    def make():
+        keep = P.THREAD_CLEARANCE
+        P.THREAD_CLEARANCE = c
+        try:
+            return block_mod.core_block()
+        finally:
+            P.THREAD_CLEARANCE = keep
+    return make
+
+
+# name, builder, how to turn it for printing, in the assembly?, when it is needed, print notes
+#   turn: list of (axis, degrees); "arm" first undoes the camera-arm rotation
+#   The list is in the order the parts are best printed.
+PRINTED = [
+    ("fit_coupon", extras_mod.fit_coupon, [(Y_AXIS, -90)], False, "first",
+     "Print this before anything else, with the core block's settings (0.1 mm layers, 4 walls). "
+     "It tells you which thread clearance your printer needs."),
+    ("core_block", block_mod.core_block, [(Y_AXIS, -90)], True, "yes",
+     "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, "
+     "4 walls, 25% infill, no supports. Slow outer walls help the threads. This one has the "
+     "middle thread of the fit coupon (two notches, {:.2f} mm clearance).".format(P.THREAD_CLEARANCE)),
+    ("slit_clamp", block_mod.slit_clamp, [(X_AXIS, 90)], True, "yes",
+     "On its side, as oriented. 0.2 mm layers, 100% infill."),
+    ("base" + SUFFIX, base_mod.base, [], True, "yes",
+     "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports."),
+    ("camera_plate", cam_mod.camera_plate, ["arm", (Y_AXIS, -90)], True, "yes",
+     "Flat face on the bed. 0.2 mm layers, 4 walls."),
+    ("grating_cartridge_film", lambda: cart_mod.cartridge("film"), [(Y_AXIS, -90)], True, "yes",
+     "Film recess up. 0.2 mm layers."),
+    ("lid" + SUFFIX, lid_mod.lid, [(X_AXIS, 180)], True, "yes",
+     "Top face on the bed (upside down). 0.2 mm layers."),
+    ("motor_plate", scan_mod.motor_plate, [(X_AXIS, 180)], True, "yes",
+     "Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls."),
+    ("port_plug", scan_mod.port_plug, [(Y_AXIS, -90)], True, "yes",
+     "Flange on the bed. 0.2 mm layers."),
+    ("core_block_tight", block_with_clearance(0.20), [(Y_AXIS, -90)], False, "optional",
+     "In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best."),
+    ("core_block_loose", block_with_clearance(0.40), [(Y_AXIS, -90)], False, "optional",
+     "In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best."),
+    ("blade_slit_disc", extras_mod.blade_slit_disc, [(Y_AXIS, 90)], False, "optional",
+     "Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill."),
+    ("grating_cartridge_glass13", lambda: cart_mod.cartridge("glass13"), [(Y_AXIS, -90)], False, "optional",
+     "Only for a 12.7 mm square glass grating. Pocket up."),
+    ("grating_cartridge_glass25", lambda: cart_mod.cartridge("glass25"), [(Y_AXIS, -90)], False, "optional",
+     "Only for a 25 mm square glass grating. Pocket up."),
+]
+ONLY_VARIANT = ("base" + SUFFIX, "lid" + SUFFIX)        # what a non-default grating build exports
+
+
+def turned_for_print(shape, turn):
+    s = shape.copy()
+    for step in turn:
+        if step == "arm":
+            s.translate(V(-P.X_GRATING, 0, 0))
+            s.rotate(V(0, 0, 0), Z_AXIS, P.ARM_ANGLE_DEG)
+        else:
+            s.rotate(V(0, 0, 0), step[0], step[1])
+    bb = tight_box(s)
+    s.translate(V(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, -bb.ZMin))
+    return s
+
+
+def tight_box(shape):
+    """Bounding box of the real surface. The plain BoundBox is too big for
+    parts with threads, because it boxes the control points of the helix."""
+    try:
+        return shape.optimalBoundingBox(False, False)
+    except Exception:
+        return shape.BoundBox
+
+
+def write_stl(shape, path):
+    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.02, AngularDeflection=0.2, Relative=False)
+    mesh.write(path)
+    return mesh.CountFacets
+
+
+def write_print_list(report):
+    """cad/PRINT_LIST.md: the table of parts to print, straight from this build."""
+    label = {"first": "print first", "yes": "yes", "optional": "optional"}
+    lines = ["# Print list", "",
+             "This file is written by `cad/build.py`, so it always matches the STL files. Do not edit it by hand.",
+             "", "Parts are listed in the order to print them. Sizes are as the part lies on the bed.", "",
+             "| # | Part | File | Needed | Size on the bed (mm) | Plastic (cm3) | How to print |",
+             "|---|------|------|--------|----------------------|---------------|--------------|"]
+    for k, (name, e) in enumerate(report["parts"].items(), 1):
+        size = " x ".join("%g" % v for v in e["print_size_mm"])
+        lines.append("| %d | %s | [`stl/%s.stl`](stl/%s.stl) | %s | %s | %.1f | %s |" % (
+            k, name.replace("_", " "), name, name, label[e["needed"]], size, e["volume_cm3"], e["print"]))
+    total = sum(e["volume_cm3"] for e in report["parts"].values() if e["needed"] != "optional")
+    lines += ["", "The parts that are always needed add up to about %.0f cm3 if they were solid, "
+                  "so the whole instrument takes about %.0f g of filament at most." % (total, 10 * round(total * 0.125)), "",
+              "Every STL is already turned the way it prints. No part needs supports.", "",
+              "For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of "
+              "`base.stl` and `lid.stl`. Every other part is the same.", ""]
+    with open(os.path.join(HERE, "PRINT_LIST.md"), "w") as f:
+        f.write("\n".join(lines))
+
+
+def overlap(a, b):
+    if not a.BoundBox.intersect(b.BoundBox):
+        return 0.0
+    return a.common(b).Volume
+
+
+def main():
+    t0 = time.time()
+    report = {"grating_lpmm": P.GRATING_LPMM, "arm_angle_deg": round(P.ARM_ANGLE_DEG, 3), "parts": {}, "checks": {}}
+    shapes, notes, turns, in_assembly, needed = {}, {}, {}, {}, {}
+    for name, fn, turn, assembled, need, note in PRINTED:
+        if SUFFIX and name not in ONLY_VARIANT and name not in ("core_block", "camera_plate", "motor_plate",
+                                                                "grating_cartridge_film", "slit_clamp"):
+            continue
+        shapes[name] = fn()
+        notes[name], turns[name], in_assembly[name], needed[name] = note, turn, assembled, need
+        print("built %-28s %6.1f cm3" % (name, shapes[name].Volume / 1000.0))
+
+    rotor = scan_mod.rotor_parts(0.0)
+    vendor = {
+        "objective_lens": vendor_mod.objective(), "collimator_lens": vendor_mod.collimator(),
+        "slit_disc": vendor_mod.slit_disc(), "long_pass_filter": vendor_mod.long_pass_filter(),
+        "camera_lens": vendor_mod.camera_lens(), "camera_board": vendor_mod.camera_board(),
+        "stepper_motor": scan_mod.motor(), "hall_sensor": scan_mod.hall_sensor(),
+        "mirror_clamp": rotor["mirror_clamp"], "mirror": rotor["mirror"], "magnet": rotor["magnet"],
+    }
+
+    # ---- clearance checks ---------------------------------------------------
+    solids = {n: s for n, s in shapes.items() if in_assembly[n]}
+    solids.update(vendor)
+    names = sorted(solids)
+    clashes = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if a in vendor and b in vendor and {a, b} != {"mirror_clamp", "stepper_motor"}:
+                continue
+            v = overlap(solids[a], solids[b])
+            if v > 0.02:
+                clashes.append([a, b, round(v, 2)])
+    # the mirror clamp grips the motor shaft: that overlap is the fit, not a clash
+    clashes = [c for c in clashes if {c[0], c[1]} != {"mirror_clamp", "stepper_motor"}]
+    for kind in ("glass13", "glass25"):
+        key = "grating_cartridge_" + kind
+        if key in shapes:
+            for other in ("base" + SUFFIX, "lid" + SUFFIX):
+                v = overlap(shapes[key], shapes[other])
+                if v > 0.02:
+                    clashes.append([key, other, round(v, 2)])
+    report["checks"]["clashes_mm3"] = clashes
+
+    # full turn of the scan mirror: nothing may touch it
+    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "port_plug")
+             if k in solids}
+    min_gap, worst = 1e9, None
+    sweep_clash = 0.0
+    for deg in range(0, 360, 5):
+        rp = scan_mod.rotor_parts(float(deg))
+        moving = rp["mirror_clamp"].fuse([rp["mirror"], rp["magnet"]])
+        for k, s in fixed.items():
+            sweep_clash = max(sweep_clash, overlap(moving, s))
+        if deg % 15 == 0:
+            for k in ("base" + SUFFIX, "objective_lens", "hall_sensor"):
+                if k in fixed:
+                    g = moving.distToShape(fixed[k])[0]
+                    if g < min_gap:
+                        min_gap, worst = g, (k, deg)
+    report["checks"]["mirror_full_turn"] = {"max_overlap_mm3": round(sweep_clash, 3),
+                                             "min_gap_mm": round(min_gap, 2), "closest": worst}
+
+    ok = not clashes and sweep_clash < 0.02
+    report["checks"]["passed"] = ok
+
+    # ---- exports --------------------------------------------------------------
+    for sub in ("stl", "step"):
+        os.makedirs(os.path.join(HERE, sub), exist_ok=True)
+    doc = App.newDocument("labframe_hsi")
+    for name, shape in shapes.items():
+        export = (not SUFFIX) or name in ONLY_VARIANT
+        printed = turned_for_print(shape, turns[name])
+        bb = tight_box(printed)
+        entry = {"volume_cm3": round(shape.Volume / 1000.0, 1),
+                 "print_size_mm": [round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
+                 "needed": needed[name], "print": notes[name]}
+        if export:
+            entry["facets"] = write_stl(printed, os.path.join(HERE, "stl", name + ".stl"))
+            shape.exportStep(os.path.join(HERE, "step", name + ".step"))
+            report["parts"][name] = entry
+        if in_assembly[name]:
+            doc.addObject("Part::Feature", name).Shape = shape
+    for name, shape in vendor.items():
+        doc.addObject("Part::Feature", "bought_" + name).Shape = shape
+    doc.recompute()
+    if not SUFFIX:
+        Part.makeCompound([o.Shape for o in doc.Objects]).exportStep(os.path.join(HERE, "step", "assembly.step"))
+        doc.saveAs(os.path.join(HERE, "labframe_hsi.FCStd"))
+
+    # meshes in the assembly frame, for the pictures (cad/render.py); not kept in git
+    mdir = os.path.join(HERE, "renders", "_meshes" + SUFFIX)
+    os.makedirs(mdir, exist_ok=True)
+    for name, shape in list(solids.items()):
+        m = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.04, AngularDeflection=0.3, Relative=False)
+        m.write(os.path.join(mdir, name + ".stl"))
+
+    if not SUFFIX:
+        write_print_list(report)
+    report["seconds"] = round(time.time() - t0, 1)
+    with open(os.path.join(HERE, "build_report%s.json" % SUFFIX), "w") as f:
+        json.dump(report, f, indent=2)
+    print("clashes:", clashes or "none")
+    print("mirror full turn:", report["checks"]["mirror_full_turn"])
+    print("checks passed" if ok else "CHECKS FAILED")
+    if not ok:
+        sys.exit(1)
+
+
+main()

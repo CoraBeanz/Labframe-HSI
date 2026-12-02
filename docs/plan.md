@@ -1,0 +1,44 @@
+# Plan
+
+The goal: a very simple, reliable, 3D-printable hyperspectral camera that sits on the bench and views the SO-101 arm and its surroundings, built from the parts of the previous build, easy to assemble, with well-defined mating surfaces.
+
+## Steps
+
+| # | Step | Who | State |
+|---|---|---|---|
+| 1 | Go through the previous build and its parts list. Decide what to reuse | Design | done |
+| 2 | Confirm the parts on hand: 500 lines/mm film, the three lenses, the Arducam B0332 USB camera, the NEMA 8 scan mirror | You | done |
+| 3 | Optical design in Optiland: which lens goes where, wavelength range, resolution, light along the slit | Design | done |
+| 4 | Printable parts in FreeCAD, with an automatic clearance check | Design | done |
+| 5 | Scan geometry check: mirror and window sizes over the whole scan | Design | done |
+| 6 | Order list, print list, assembly, alignment and first-light notes | Design | done |
+| 7 | Measure the 25 mm lens's back focus and check the camera board ([measure_first.md](measure_first.md)) | You | next |
+| 8 | Order the slit ([bom.md](bom.md)) | You | next |
+| 9 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |
+| 10 | Assemble ([assembly.md](assembly.md)). The printed blade slit allows this before the real slit arrives | You | |
+| 11 | First light, focus and alignment ([first_light.md](first_light.md)) | You | |
+| 12 | Basic code: grab frames, wavelength scale, drive the mirror, scan a cube | You | |
+
+## What was decided along the way
+
+| Question | Decision |
+|---|---|
+| Stepper mirror or galvo for the scan? | The stepper mirror of the previous build, reused whole. The galvo needs its own supply and an analog drive. It can replace the stepper later if speed matters. |
+| Which sensor? | The Arducam B0332: mono, global shutter, plain USB. No Jetson. |
+| Which lens where? | 12 mm as objective, 25 mm as collimator, 16 mm on the camera. The model shows the 12 mm is the one that works as an objective without a field lens. |
+| Buy a slit? | Yes, the one purchase: a 50 µm Thorlabs S50LK. |
+| Buy a grating? | No. The 500 lines/mm film is the default. A 300 lines/mm glass grating is a ready option for later. |
+| Lens threads: printed or bought holders? | Printed, in one block with the slit seat, so the three are concentric. A fit coupon and three block versions cover printer differences. |
+
+## After the first build
+
+Things to feed back into `parameters.py` once the real parts are in hand, so the model matches the instrument:
+
+- The measured back focus of the 25 mm lens (`COLL_BFL`).
+- The depth of the slit foil in its disc (`SLIT_FOIL_DEPTH`).
+- Which thread clearance fitted (`THREAD_CLEARANCE`).
+- The measured wavelength range and resolution, to compare with [`optics/results/summary_500.json`](../optics/results/summary_500.json).
+
+## Not part of this plan
+
+The longer-term aim, real-time inference of objects and materials from the data, is background only. Nothing here is designed around it or works toward it.
