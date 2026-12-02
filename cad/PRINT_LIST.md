@@ -7,12 +7,12 @@ Parts are listed in the order to print them. Sizes are as the part lies on the b
 | # | Part | File | Needed | Size on the bed (mm) | Plastic (cm3) | How to print |
 |---|------|------|--------|----------------------|---------------|--------------|
 | 1 | fit coupon | [`stl/fit_coupon.stl`](stl/fit_coupon.stl) | print first | 28 x 54 x 8 | 9.1 | Print this before anything else, with the core block's settings (0.1 mm layers, 4 walls). It tells you which thread clearance your printer needs. |
-| 2 | core block | [`stl/core_block.stl`](stl/core_block.stl) | yes | 32 x 34 x 32.6 | 26.1 | Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill, no supports. Slow outer walls help the threads. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance). |
+| 2 | core block | [`stl/core_block.stl`](stl/core_block.stl) | yes | 32 x 34 x 32.6 | 26.1 | Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill. Slow outer walls help the threads. Switch supports off: the roof of the slit slot is a 27 mm bridge that prints on its own, and supports inside the slot would stand on the face the slit seats on. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance). |
 | 3 | slit clamp | [`stl/slit_clamp.stl`](stl/slit_clamp.stl) | yes | 14.8 x 8 x 10 | 0.7 | On its side, as oriented. 0.2 mm layers, 100% infill. |
-| 4 | base | [`stl/base.stl`](stl/base.stl) | yes | 130.4 x 61 x 51 | 105.3 | Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports. |
+| 4 | base | [`stl/base.stl`](stl/base.stl) | yes | 130.8 x 61 x 51 | 106.1 | Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports. |
 | 5 | camera plate | [`stl/camera_plate.stl`](stl/camera_plate.stl) | yes | 45 x 60 x 7.6 | 8.3 | Flat face on the bed. 0.2 mm layers, 4 walls. |
 | 6 | grating cartridge film | [`stl/grating_cartridge_film.stl`](stl/grating_cartridge_film.stl) | yes | 38 x 30 x 4 | 4.1 | Film recess up. 0.2 mm layers. |
-| 7 | lid | [`stl/lid.stl`](stl/lid.stl) | yes | 94.3 x 59.8 x 19.8 | 12.0 | Top face on the bed (upside down). 0.2 mm layers. |
+| 7 | lid | [`stl/lid.stl`](stl/lid.stl) | yes | 94.7 x 59.8 x 19.8 | 12.0 | Top face on the bed (upside down). 0.2 mm layers. |
 | 8 | motor plate | [`stl/motor_plate.stl`](stl/motor_plate.stl) | yes | 32.5 x 40.4 x 4 | 3.9 | Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls. |
 | 9 | port plug | [`stl/port_plug.stl`](stl/port_plug.stl) | yes | 26 x 26 x 4.6 | 1.0 | Flange on the bed. 0.2 mm layers. |
 | 10 | core block tight | [`stl/core_block_tight.stl`](stl/core_block_tight.stl) | optional | 32 x 34 x 32.6 | 26.2 | In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best. |
@@ -21,8 +21,8 @@ Parts are listed in the order to print them. Sizes are as the part lies on the b
 | 13 | grating cartridge glass13 | [`stl/grating_cartridge_glass13.stl`](stl/grating_cartridge_glass13.stl) | optional | 38 x 30 x 4 | 3.9 | Only for a 12.7 mm square glass grating. Pocket up. |
 | 14 | grating cartridge glass25 | [`stl/grating_cartridge_glass25.stl`](stl/grating_cartridge_glass25.stl) | optional | 38 x 30 x 4 | 2.5 | Only for a 25 mm square glass grating. Pocket up. |
 
-The parts that are always needed add up to about 170 cm3 if they were solid, so the whole instrument takes about 210 g of filament at most.
+The parts that are always needed add up to about 171 cm3 if they were solid, so the whole instrument takes about 210 g of filament at most.
 
-Every STL is already turned the way it prints. No part needs supports.
+Every STL is already turned the way it prints. No part needs supports: the only overhangs are short bridges (the longest is 27 mm, the roof of the slit slot in the core block) and the tops of round holes.
 
 For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of `base.stl` and `lid.stl`. Every other part is the same.

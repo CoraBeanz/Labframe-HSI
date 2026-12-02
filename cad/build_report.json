@@ -21,8 +21,8 @@
         32.6
       ],
       "needed": "yes",
-      "print": "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill, no supports. Slow outer walls help the threads. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance).",
-      "facets": 28725
+      "print": "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill. Slow outer walls help the threads. Switch supports off: the roof of the slit slot is a 27 mm bridge that prints on its own, and supports inside the slot would stand on the face the slit seats on. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance).",
+      "facets": 28696
     },
     "slit_clamp": {
       "volume_cm3": 0.7,
@@ -36,9 +36,9 @@
       "facets": 288
     },
     "base": {
-      "volume_cm3": 105.3,
+      "volume_cm3": 106.1,
       "print_size_mm": [
-        130.4,
+        130.8,
         61.0,
         51.0
       ],
@@ -71,7 +71,7 @@
     "lid": {
       "volume_cm3": 12.0,
       "print_size_mm": [
-        94.3,
+        94.7,
         59.8,
         19.8
       ],
@@ -110,7 +110,7 @@
       ],
       "needed": "optional",
       "print": "In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best.",
-      "facets": 28863
+      "facets": 28614
     },
     "core_block_loose": {
       "volume_cm3": 26.1,
@@ -121,7 +121,7 @@
       ],
       "needed": "optional",
       "print": "In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best.",
-      "facets": 28670
+      "facets": 28638
     },
     "blade_slit_disc": {
       "volume_cm3": 1.1,
@@ -167,7 +167,8 @@
         0
       ]
     },
+    "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 60.5
+  "seconds": 66.2
 }

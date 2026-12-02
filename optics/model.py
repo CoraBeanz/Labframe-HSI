@@ -82,6 +82,7 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None):
 
     z_obj = -s_img
     z_coll = P.COLL_F
+    z_front = P.X_GWALL_FRONT + P.GWALL_SKIN / 2
     z_filter = P.X_FILTER_SLOT + P.FILTER_SLOT_W / 2
     z_baffle = P.X_CART_SLOT - P.GWALL_SEPTUM / 2
     z_g = P.X_GRATING
@@ -105,6 +106,7 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None):
     add(z=0.0, comment="slit")
     add(surface_type="paraxial", f=P.COLL_F, z=z_coll,
         aperture=RadialAperture(P.COLL_F / P.COLL_FNUM / 2), comment="collimator")
+    add(z=z_front, aperture=RadialAperture(P.GWALL_FRONT_D / 2), comment="wall opening")
     add(z=z_filter, aperture=RadialAperture(P.FILTER_D / 2 - 0.4), comment="filter")
     add(z=z_baffle, aperture=RadialAperture(P.BAFFLE_D / 2), comment="baffle")
     add(z=z_g - 0.01, is_stop=True, aperture=RadialAperture(STOP_OVERFILL_R), comment="formal stop")

@@ -31,7 +31,7 @@ Follow [cad/PRINT_LIST.md](../cad/PRINT_LIST.md). Black PETG or PLA, matte if yo
 
    If you are between two, take the looser one. A turn of PTFE tape takes up the play.
 2. The coupon also has an M3 and an M2 insert hole and an M3 clearance hole. Press an insert into each to practise and to check the fit.
-3. Print the rest. The core block uses 0.1 mm layers, everything else 0.2 mm. Nothing needs supports.
+3. Print the rest. The core block uses 0.1 mm layers, everything else 0.2 mm. Nothing needs supports. Make sure they are switched off for the core block in particular: supports inside its slit slot would stand on the face the slit seats on.
 
 After printing, check the core block:
 
@@ -46,7 +46,7 @@ Eleven M3 and four M2. Set each one flush or slightly below the surface, never p
 | Part | Where | Qty |
 |---|---|---|
 | Base | The two round holes in the **pad** (not the hexagonal pocket). These two must end up 0.2 to 0.5 mm below the surface, because the core block sits on it | 2 × M3 |
-| Base | The top of the three short posts in the corners of the **scan chamber**. They stop 10 mm below the rim | 3 × M3 |
+| Base | The top of the three short posts in the corners of the **scan chamber**. They stop about 10 mm below the rim | 3 × M3 |
 | Base | The top of the three posts that reach the rim: one in the corner behind the partition at the back wall, one on the front wall just past the grating wall, one in the back corner of the camera wall | 3 × M3 |
 | Base | The two holes in the outside face of the **camera wall**, left and right of the teardrop opening | 2 × M3 |
 | Core block | The one small hole in the top face. The two larger holes are for screw heads | 1 × M3 |
@@ -90,11 +90,11 @@ Those three surfaces, the pad, the front wall and the partition, fix where the b
 
 1. Wrap one turn of PTFE tape round the thread of the 12 mm lens.
 2. Reach into the scan chamber and pass the lens, thread first, through the round hole in the partition. Screw it into the block.
-3. Stop when its front face stands **4.6 mm** out from the partition into the scan chamber (use the depth rod of the calipers). That is its rough focus position for a scene 1 m away.
+3. Stop when its front face stands about **4.7 mm** out from the partition into the scan chamber (use the depth rod of the calipers). That is its rough focus position for a scene 1 m away.
 
 ## 7. Filter and grating
 
-1. **Filter.** Drop the yellow filter into the narrow slot of the grating wall, the one nearer the collimator. It rests in the round bottom of the slot. Either face forward.
+1. **Filter.** Drop the yellow filter into the narrow slot of the grating wall, the one nearer the collimator. It rests in the round bottom of the slot. Either face forward. It is loose in the slot on purpose: a flat plate that leans a little in parallel light changes nothing, and the lid's tongue keeps it from lifting out.
 2. **Grating film.** Look through the film at a small light. The rainbows appear on two opposite sides of the light. Turn the film until they are to the **left and right**: this is the way up it goes in. Cut a piece no larger than 16 × 16 mm, handling it by the edges.
 3. Lay it in the square recess of the cartridge, so that the rainbow direction runs across the cartridge. The two short tick marks above and below the hole show the direction of the grooves, which is up and down. Hold the film with two thin strips of Kapton tape along its edges, clear of the hole.
 4. Drop the cartridge into the wide slot, chamfered end down, with the **film facing the camera wall**.
@@ -125,7 +125,7 @@ Once the objective is focused:
 4. Turn the shaft by hand through a full turn to check nothing rubs.
 5. Lower the whole head into the scan chamber, notched edge toward the back wall, with the hall sensor cable coming up through the notch. The plate rests on the three posts.
 6. Fix it with three M3 × 8.
-7. Push the **port plug** into the port.
+7. Push the **port plug** into the port. It is a light push fit. If it is loose, a turn of tape round its spigot holds it.
 
 ## 11. Lid
 

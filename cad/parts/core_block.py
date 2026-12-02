@@ -49,6 +49,13 @@ def core_block():
     xf, xr = P.X_BLOCK_FRONT, P.X_BLOCK_REAR
     h, zb, zt = P.BLOCK_HALF, P.BLOCK_BOTTOM, P.BLOCK_TOP
     r_thread = m12_major_r()
+    # 45 degree lead-in at the mouth of each thread. It runs from outside the major
+    # diameter down through the thread crests to just inside the minor diameter, so
+    # its surface crosses the thread flanks instead of lying on the major cylinder
+    # (a cone that ends exactly on that cylinder leaves open seams in the STL).
+    r_in = r_thread - 1.0825 * P.M12_PITCH / 2 - 0.1
+    r_out = r_thread + 0.7
+    lead = r_out - r_in
 
     body = box(xf, xr, -h, h, zb, zt)
     body = body.makeChamfer(P.BLOCK_CHAMFER, body.Edges)
@@ -63,7 +70,7 @@ def core_block():
     cuts = [
         # objective thread with a lead-in, up to the septum
         m12_thread(xf, P.X_SEPTUM_FRONT, "start"),
-        cone_x(xf - EPS, xf + 0.7, r_thread + 0.7, r_thread),
+        cone_x(xf - EPS, xf + lead, r_out + EPS, r_in),
         # field mask window through the septum
         box(P.X_SEPTUM_FRONT - EPS, P.X_DATUM + EPS, -my, my, -mz, mz),
         # the septum prints as a bridge over the objective bore: leave its first
@@ -78,7 +85,7 @@ def core_block():
         box(P.X_SLOT_REAR - EPS, P.X_SLOT_REAR + 0.4, -bz, bz, -bz, bz),
         # collimator thread with a lead-in at the rear face
         m12_thread(P.X_COLL_THREAD_START, xr, "end"),
-        cone_x(xr - 0.7, xr + EPS, r_thread, r_thread + 0.7),
+        cone_x(xr - lead, xr + EPS, r_in, r_out + EPS),
         # finger recess in front of the disc
         box(P.X_DATUM - P.SADDLE[0], P.X_DATUM + EPS, -P.SADDLE[1], P.SADDLE[1], P.SADDLE[2], zt + 1),
         # slit clamp screw: M3 heat-set insert in the top

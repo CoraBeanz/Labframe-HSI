@@ -183,7 +183,8 @@ def base():
     cuts.append(cyl_x(fx0, fx1, fr))
     cx0, cx1 = P.X_CART_SLOT, P.X_CART_SLOT + P.CART_SLOT_W
     cuts.append(box(cx0, cx1, -P.CART_W / 2 - 0.2, P.CART_W / 2 + 0.2, P.CART_BOTTOM, P.GWALL_TOP + 1))
-    cuts.append(cyl_x(P.X_GWALL_FRONT - EPS, cx0 + EPS, P.BAFFLE_D / 2))
+    cuts.append(cyl_x(P.X_GWALL_FRONT - EPS, fx0 + EPS, P.GWALL_FRONT_D / 2))
+    cuts.append(cyl_x(fx1 - EPS, cx0 + EPS, P.BAFFLE_D / 2))
     cuts.append(cyl_x(cx1 - EPS, P.X_GWALL_REAR + EPS, P.BAFFLE_D / 2 + 1.0))
     # camera wall opening, and the bore of the lens rest (lifted so the lens
     # head resting on its floor is centred), with a lead-in from the camera side

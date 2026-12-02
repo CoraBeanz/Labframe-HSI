@@ -55,7 +55,9 @@ Left: the wavelength scale is close to a straight line. `pixel_to_nm_cubic` in t
 
 ![Relative light along the slit for the two candidate objectives](results/throughput_500.png)
 
-With the 12 mm CIL122 as the objective the light is even along the whole line. With the 16 mm CIL161 the ends of the line lose 20 to 27%, because its light leaves at a steeper angle and part of it misses the camera lens. This is what would normally call for a field lens at the slit. Choosing the 12 mm lens avoids it.
+With the 12 mm CIL122 as the objective the light is even along the line to within about 5%. The only drop is at the very ends of the line at the far-red end of the spectrum, where the beam just reaches the edge of the filter. With the 16 mm CIL161 the ends of the line lose 19 to 28%, because its light leaves at a steeper angle and part of it misses the camera lens. This is what would normally call for a field lens at the slit. Choosing the 12 mm lens avoids it.
+
+The three curves in each plot sit at slightly different heights (0.95 at 517 nm, 1.04 at 951 nm) even in the middle of the line. That is the grating, not a fault: seen through the grating, the camera lens's opening looks wider to red light than to green.
 
 ### Scan mirror and window
 
@@ -71,9 +73,13 @@ From `beam_radius_on_parts_mm` in the summary. These sized the openings in the C
 |---|---|---|
 | Objective pupil | 2.8 mm | lens |
 | Collimator | 6.2 mm | 12.5 mm lens aperture |
-| Filter | 5.8 mm | 12.5 mm disc |
+| Opening in the grating wall, ahead of the filter | 5.9 mm | 12.2 mm hole |
+| Filter | 5.8 mm | 12.5 mm disc, 11.7 mm of it counted as clear |
+| Hole between the filter and the grating | 5.8 mm | 11.6 mm hole |
 | Grating | 5.7 mm | 11.6 mm hole in the cartridge |
 | Camera lens | 3.9 mm | 7.8 mm pupil, the stop |
+
+The beam is sized to just fill the 12.5 mm filter and collimator: these are the largest parts on hand. The radii above are for the light that reaches the sensor, taken at the ends of the line and the ends of the spectrum, which is why they come so close to the openings.
 
 ### Light level
 
@@ -85,4 +91,14 @@ The three lenses are commercial M12 lenses with no published prescriptions. Each
 
 It does not predict lens blur. The slit's image is 11 pixels wide, so a pixel or two of blur changes the resolution very little.
 
-The pupil positions of the lenses are estimates (marked `[estimate]` in `parameters.py`). They affect only the throughput curves, and those are flat with room to spare for the 12 mm objective.
+The pupil positions of the lenses are estimates (marked `[estimate]` in `parameters.py`). They affect only the throughput curves. Re-running the model with other values shows how much:
+
+| If the estimate is wrong like this | Light lost at the ends of the line |
+|---|---|
+| As designed | 1% at 517 nm, 5% at 951 nm |
+| The objective's light leaves at up to 9° instead of the listed 6° | no change |
+| The objective's light leaves at 12° | 1.5% at 517 nm, 7% at 951 nm |
+| The camera lens's pupil sits 8 mm behind its front instead of 5 mm | 6% at 517 nm, 9% at 951 nm |
+| The camera lens's pupil sits 3.5 mm behind its front | none at 517 nm, 3% at 951 nm |
+
+So the objective has room to spare, and the camera lens's pupil can cost a few percent in the corners of the picture. It is a smooth fall-off either way, and dividing by a white reference removes it.

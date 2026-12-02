@@ -54,7 +54,7 @@ python cad/render.py           # the pictures in renders/
 | Thread clearance | environment variable `HSI_THREAD_CLEARANCE=0.35` | the clearance of `core_block.stl` |
 | Anything else | edit [`parameters.py`](../parameters.py) | every script reads it |
 
-`build.py` prints `checks passed` at the end. It stops with an error instead if any two parts overlap by more than 0.02 mm³ or if the mirror touches anything during a full turn. The results are also written to [`build_report.json`](build_report.json).
+`build.py` prints `checks passed` at the end. It stops with an error instead if any two parts overlap by more than 0.02 mm³, if the mirror touches anything during a full turn, or if an STL does not come out as one closed surface. The results are also written to [`build_report.json`](build_report.json).
 
 ## What `build.py` writes
 
@@ -65,7 +65,7 @@ python cad/render.py           # the pictures in renders/
 | `step/assembly.step` | Everything, printed and bought, in one file |
 | `labframe_hsi.FCStd` | The assembly as a FreeCAD document |
 | `PRINT_LIST.md` | The print table |
-| `build_report.json` | Volumes, print sizes and the clearance check results |
+| `build_report.json` | Volumes, print sizes and the results of the checks |
 
 ## How the scripts are organised
 

@@ -29,9 +29,10 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md).
 | Spectral resolution | about 4 nm (set by the 50 µm slit) |
 | One line of sight | 18.2° long and 0.24° thick: 320 mm by 4.2 mm at 1 m |
 | Scan | the mirror swings the line ±20°, 178 lines for a full picture |
+| Full picture | 40° wide and 18.2° tall: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 (OV9281, mono, global shutter, 1280 × 800, plain USB camera) |
 | Computer | a PC with two USB ports: one for the camera, one for the mirror controller |
-| Size | 130 × 61 × 51 mm, about 200 g of filament |
+| Size | 131 × 61 × 51 mm, about 200 g of filament |
 | To buy | one slit, about $130 |
 
 ## Where to start
@@ -81,7 +82,7 @@ freecadcmd cad/build.py
 python cad/render.py
 ```
 
-`build.py` stops with an error if any two parts overlap or if the scan mirror cannot turn freely. Setup instructions for Windows are in [tools/README.md](tools/README.md).
+`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, or if an STL is not a closed surface. Setup instructions for Windows are in [tools/README.md](tools/README.md).
 
 ## What this is not
 

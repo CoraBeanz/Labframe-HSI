@@ -16,7 +16,7 @@ Why the instrument is the way it is. [how_it_works.md](how_it_works.md) explains
 |---|---|---|
 | Push-broom spectrograph: slit, collimator, transmission grating, camera lens | It is the simplest layout that gives a full spectrum per pixel, and every optical part for it is already owned. | Nothing else fits the owned parts. |
 | A bought 50 µm slit (Thorlabs S50LK) | A slit of even width is the single biggest step up in quality: the spectral resolution and the brightness become the same all along the line. It also comes as a 1 inch disc, which is easy to seat. | Razor blades, as in the previous build. A printed disc for two blade pieces is still included for a first look while the slit ships. |
-| 12 mm lens as the objective | Its light leaves within 6° of the axis, so it all gets through the spectrograph without a field lens. See the throughput figures in [optics/README.md](../optics/README.md). | The 16 mm lens loses 20 to 27% at the ends of the line. |
+| 12 mm lens as the objective | Its light leaves within 6° of the axis, so it all gets through the spectrograph without a field lens. See the throughput figures in [optics/README.md](../optics/README.md). | The 16 mm lens loses 19 to 28% at the ends of the line. |
 | 16 mm lens as the camera lens, in the camera board's own holder | The holder already sets the lens squarely over the sensor. Nothing printed sits between lens and sensor. | A printed M12 holder for the sensor: one more thread to get right. |
 | The camera lens is the aperture stop | No extra stop part is needed. The spectrograph accepts f/3.2 from the slit, and the f/2 objective fills that with room to spare, so small pupil mismatches cost nothing. | A printed stop washer on the objective, as in the previous build. |
 | 500 lines/mm film grating | Owned. Puts 507 to 961 nm on the sensor at 0.36 nm per pixel. | A 300 lines/mm glass grating is an optional upgrade, see below. |
@@ -56,7 +56,7 @@ These are the rules the printed parts follow. They are the answer to "shaky tole
 8. **Nothing needs supports**, and each part prints in the orientation that makes its important surfaces accurate. Both lens threads print standing upright.
 9. **A fit coupon comes first.** Printers differ in how tight they make a fine thread. The coupon has three thread clearances to try, and the core block is provided in all three.
 10. **Screws that get undone go into brass inserts**, not into plastic.
-11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap or if the mirror cannot make a full turn. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
+11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, or if an STL is not one closed surface. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
 
 ## Adjustments
 
@@ -130,7 +130,7 @@ Not used: the galvo kit, the two uxcell M12 holders, the Jetson and its camera.
 ## What is still uncertain
 
 1. **Printed M12 × 0.5 threads.** They work on a well-tuned printer at 0.1 mm layers, and the fit coupon finds the right clearance. If your printer cannot make them, an M12 × 0.5 tap run through a slightly tight thread fixes it.
-2. **Estimated dimensions.** A few numbers in `parameters.py` are marked `[estimate]`: the depth of the slit foil in its disc, where the pupils sit inside the lenses, and the height of the sensor above its board. The focus adjustments cover all of them. The one that could matter before printing is the back focus of the 25 mm lens, see [measure_first.md](measure_first.md).
+2. **Estimated dimensions.** A few numbers in `parameters.py` are marked `[estimate]`: the depth of the slit foil in its disc, where the pupils sit inside the lenses, and the height of the sensor above its board. The focus adjustments cover the foil depth and the sensor height. The pupil positions only change how evenly the line is lit: a few percent at its ends, see the table at the end of [optics/README.md](../optics/README.md). The one number that could matter before printing is the back focus of the 25 mm lens, see [measure_first.md](measure_first.md).
 3. **Lens blur is not modelled.** The lenses have no published prescriptions, so the model treats each as a perfect lens with the right focal length and pupil. The slit image is 11 pixels wide, so a pixel or two of blur changes little. How well the lenses hold focus from 507 to 961 nm at once is unknown: if the two ends of the spectrum cannot both be sharp, focus the collimator for the middle.
 4. **Stray light from the zero order**, as above.
 5. **The film grating's efficiency and flatness.** Film is not flat like glass, which can soften the spectrum slightly.

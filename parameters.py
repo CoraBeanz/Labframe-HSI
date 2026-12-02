@@ -223,12 +223,14 @@ HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # sensor face = top of the hal
 # ---- grating wall (part of the base): filter slot, baffle, cartridge slot ----
 GWALL_GAP = 3.0                    # [design] collimator front to the wall (room if its back focus is longer)
 GWALL_SKIN = 1.2
-FILTER_SLOT_W = FILTER_T + 0.3
+FILTER_SLOT_W = FILTER_T + 0.7     # [design] loose on purpose: glass filters vary a few tenths in thickness,
+                                   # and a plate that leans in parallel light changes nothing
 GWALL_SEPTUM = 1.0
 CART_SLOT_W = CART_T + 0.4
 GWALL_REAR_SKIN = 1.0
 GWALL_TOP = 16.0                   # [design] top of the grating wall above the axis
-BAFFLE_D = 11.6                    # [design] aperture through the grating wall
+BAFFLE_D = 11.6                    # [design] aperture between the filter and the grating: the filter overlaps it all round
+GWALL_FRONT_D = 12.2               # [design] opening in front of the filter: wider, so that it never clips the beam
 CART_BOTTOM = -17.0                # [design] floor of the cartridge slot
 
 X_GWALL_FRONT = X_COLL_FRONT + GWALL_GAP

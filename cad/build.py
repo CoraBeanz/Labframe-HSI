@@ -9,7 +9,7 @@ Writes, for the default build:
     cad/stl/*.stl             each part, turned the way it prints
     cad/step/*.step           each part and the whole assembly, in the assembly frame
     cad/labframe_hsi.FCStd    the assembly, to open in FreeCAD
-    cad/build_report.json     sizes, volumes and the results of the clearance checks
+    cad/build_report.json     sizes, volumes and the results of the checks
     cad/PRINT_LIST.md         the table of parts to print, in print order
 The 300 lines/mm build only writes the two parts that differ (base_300, lid_300).
 """
@@ -61,8 +61,10 @@ PRINTED = [
      "It tells you which thread clearance your printer needs."),
     ("core_block", block_mod.core_block, [(Y_AXIS, -90)], True, "yes",
      "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, "
-     "4 walls, 25% infill, no supports. Slow outer walls help the threads. This one has the "
-     "middle thread of the fit coupon (two notches, {:.2f} mm clearance).".format(P.THREAD_CLEARANCE)),
+     "4 walls, 25% infill. Slow outer walls help the threads. Switch supports off: the roof of the "
+     "slit slot is a 27 mm bridge that prints on its own, and supports inside the slot would stand on "
+     "the face the slit seats on. This one has the middle thread of the fit coupon (two notches, "
+     "{:.2f} mm clearance).".format(P.THREAD_CLEARANCE)),
     ("slit_clamp", block_mod.slit_clamp, [(X_AXIS, 90)], True, "yes",
      "On its side, as oriented. 0.2 mm layers, 100% infill."),
     ("base" + SUFFIX, base_mod.base, [], True, "yes",
@@ -116,7 +118,9 @@ def tight_box(shape):
 def write_stl(shape, path):
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.02, AngularDeflection=0.2, Relative=False)
     mesh.write(path)
-    return mesh.CountFacets
+    # a slicer needs one closed surface: no open seams, no edges shared by three faces
+    closed = mesh.isSolid() and not mesh.hasNonManifolds() and mesh.countComponents() == 1
+    return mesh.CountFacets, closed
 
 
 def write_print_list(report):
@@ -134,7 +138,9 @@ def write_print_list(report):
     total = sum(e["volume_cm3"] for e in report["parts"].values() if e["needed"] != "optional")
     lines += ["", "The parts that are always needed add up to about %.0f cm3 if they were solid, "
                   "so the whole instrument takes about %.0f g of filament at most." % (total, 10 * round(total * 0.125)), "",
-              "Every STL is already turned the way it prints. No part needs supports.", "",
+              "Every STL is already turned the way it prints. No part needs supports: the only overhangs "
+              "are short bridges (the longest is 27 mm, the roof of the slit slot in the core block) and "
+              "the tops of round holes.", "",
               "For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of "
               "`base.stl` and `lid.stl`. Every other part is the same.", ""]
     with open(os.path.join(HERE, "PRINT_LIST.md"), "w") as f:
@@ -210,13 +216,12 @@ def main():
     report["checks"]["mirror_full_turn"] = {"max_overlap_mm3": round(sweep_clash, 3),
                                              "min_gap_mm": round(min_gap, 2), "closest": worst}
 
-    ok = not clashes and sweep_clash < 0.02
-    report["checks"]["passed"] = ok
 
     # ---- exports --------------------------------------------------------------
     for sub in ("stl", "step"):
         os.makedirs(os.path.join(HERE, sub), exist_ok=True)
     doc = App.newDocument("labframe_hsi")
+    open_meshes = []
     for name, shape in shapes.items():
         export = (not SUFFIX) or name in ONLY_VARIANT
         printed = turned_for_print(shape, turns[name])
@@ -225,7 +230,9 @@ def main():
                  "print_size_mm": [round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
                  "needed": needed[name], "print": notes[name]}
         if export:
-            entry["facets"] = write_stl(printed, os.path.join(HERE, "stl", name + ".stl"))
+            entry["facets"], closed = write_stl(printed, os.path.join(HERE, "stl", name + ".stl"))
+            if not closed:
+                open_meshes.append(name)
             shape.exportStep(os.path.join(HERE, "step", name + ".step"))
             report["parts"][name] = entry
         if in_assembly[name]:
@@ -244,6 +251,9 @@ def main():
         m = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.04, AngularDeflection=0.3, Relative=False)
         m.write(os.path.join(mdir, name + ".stl"))
 
+    report["checks"]["stl_not_closed"] = open_meshes
+    ok = not clashes and sweep_clash < 0.02 and not open_meshes
+    report["checks"]["passed"] = ok
     if not SUFFIX:
         write_print_list(report)
     report["seconds"] = round(time.time() - t0, 1)
@@ -251,6 +261,7 @@ def main():
         json.dump(report, f, indent=2)
     print("clashes:", clashes or "none")
     print("mirror full turn:", report["checks"]["mirror_full_turn"])
+    print("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
     print("checks passed" if ok else "CHECKS FAILED")
     if not ok:
         sys.exit(1)
