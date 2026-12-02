@@ -2,6 +2,8 @@
 
 The goal: a very simple, reliable, 3D-printable hyperspectral camera that sits on the bench and views the SO-101 arm and its surroundings, built from the parts of the previous build, easy to assemble, with well-defined mating surfaces.
 
+The finished design is written up in one place in [design_report.md](design_report.md).
+
 ## Steps
 
 | # | Step | Who | State |

@@ -22,6 +22,7 @@ The camera plate assumes the Arducam listing's numbers:
 - **Mounting holes 34 mm apart** (centre to centre) in a square, and an M2 screw passes through them.
 - **The board is 38 mm square.** A low rim on the plate surrounds it with 0.3 mm to spare.
 - **Nothing on the lens side of the board is taller than 3 mm**, apart from the lens holder itself. The board sits on standoffs 3 mm high, 6.5 mm across, at the four holes.
+- **The largest picture size the camera offers is 1280 × 800.** Plug it into the PC and look in the Windows Camera app's settings. That confirms the sensor is the OV9281 the design is sized for. The listing's own specification table also names a larger sensor (OV2311, 1600 × 1200). If your camera offers that size, nothing printed changes, because the pixels are the same 3 µm. The middle 1280 × 800 of the picture then behaves exactly as described here. Treat the pixels outside it with caution: they are dimmer, and the extra columns reach past the 495 to 990 nm range that the filter keeps clean.
 
 If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `CAM_BOARD` and rebuild: only the camera plate changes. If something on the board is taller than 3 mm, raise `CAM_STANDOFF_H`: that moves the camera wall as well, so the base changes too.
 

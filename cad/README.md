@@ -37,7 +37,7 @@ Parts that are bought or reused (lenses, slit, filter, camera, motor, mirror cla
 
 **The camera arm.** The grating bends the middle of the spectrum by 21.7°, so the camera wall is printed at that angle. A 300 lines/mm grating needs 13.0°, hence `base_300.stl` and `lid_300.stl`. No other part changes.
 
-**The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps. Nothing touches it, and the smallest gap is the 1.0 mm between the magnet and the hall sensor, which is meant to be that close.
+**The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps. Nothing touches it, and the smallest gap is the 1.0 mm between the underside of the clamp, where the magnet is, and the shelf that carries the hall sensor, which is meant to be that close.
 
 ## Rebuilding
 

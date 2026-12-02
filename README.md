@@ -18,7 +18,7 @@ It is built to be easy to put together. Three lenses and the slit sit in one pri
 | Printed and assembled | not yet |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
-The plan and what comes next are in [docs/plan.md](docs/plan.md).
+The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole design in one document, with how it was checked and what is still open, is in [docs/design_report.md](docs/design_report.md).
 
 ## What it does
 
@@ -32,7 +32,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md).
 | Full picture | 40° wide and 18.2° tall: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 (OV9281, mono, global shutter, 1280 × 800, plain USB camera) |
 | Computer | a PC with two USB ports: one for the camera, one for the mirror controller |
-| Size | 131 × 61 × 51 mm, about 200 g of filament |
+| Size | 136 × 61 × 73 mm with the motor and camera on (the base alone is 131 × 61 × 51 mm), about 200 g of filament |
 | To buy | one slit, about $130 |
 
 ## Where to start
@@ -65,7 +65,7 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   labframe_hsi.FCStd   the assembly, to open in FreeCAD
   PRINT_LIST.md        what to print and how (written by build.py)
   renders/             pictures (written by render.py)
-docs/                plan, explanation, order list, assembly, first light
+docs/                plan, explanation, order list, assembly, first light, design report
 tools/               how to set up Python and FreeCAD to rebuild everything
 ```
 
