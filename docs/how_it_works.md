@@ -14,7 +14,7 @@ A normal camera records two directions of space and no spectrum. This instrument
 
 A flat mirror on a small stepper motor, sitting at 45° in front of the first lens. Light from the scene comes in through the window in the front of the instrument, and the mirror turns it 90° into the lens.
 
-Turning the mirror by an angle swings the view by twice that angle. The motor is driven at 32 microsteps, so one microstep turns the mirror 0.056° and the view 0.1125°. Scanning moves two microsteps per line, 0.225°, which is just under the thickness of one line (0.24°, see the slit below). A full scan of ±20° is 178 lines.
+Turning the mirror by an angle swings the view by twice that angle. The motor is driven at 32 microsteps, so one microstep turns the mirror 0.056° and the view 0.1125°. Scanning moves two microsteps per line, 0.225°, which is just under the thickness of one line (0.24°, see the slit below). A full scan of ±20° is 179 lines: every second position from −178 to +178.
 
 The mirror, its clamp, the motor, the magnet and hall sensor for homing, and the controller all come from the previous build unchanged.
 
@@ -117,13 +117,13 @@ Both are fixed and repeatable, so they are measured once with a lamp and correct
 1. Home the mirror, then move it to the start of the scan.
 2. Take a frame. That is one line of the scene, with a spectrum for every point along it.
 3. Step the mirror two microsteps and take the next frame.
-4. After 178 frames, stack them. The result has three axes: scan line, position along the slit, wavelength.
+4. After 179 frames, stack them. The result has three axes: scan line, position along the slit, wavelength.
 
 The detail the instrument can really resolve is coarser than the pixel counts suggest, because of the slit:
 
 | Axis | Raw samples | Resolved elements |
 |---|---|---|
-| Across the scan | 178 lines | 178 (0.225° steps of a 0.24° thick line) |
+| Across the scan | 179 lines | 179 (0.225° steps of a 0.24° thick line) |
 | Along the slit | 800 pixels of 0.023° | about 80 if averaged to match the line thickness |
 | Wavelength | 1280 pixels of 0.36 nm | about 110 bands of 4 nm |
 

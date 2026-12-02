@@ -84,9 +84,10 @@ def analyse():
         margin_mm={k: round(float(x), 2) for k, x in worst.items()},
         beam_walk_on_mirror_mm=[round(min(walk), 2), round(max(walk), 2)],
         view_step_per_microstep_deg=2 * step,
-        microsteps_for_full_scan=int(round(2 * P.SCAN_HALF_RANGE_DEG / (2 * step))),
+        scan_positions_microsteps=[-P.SCAN_END_POS, P.SCAN_END_POS],
+        microsteps_for_full_scan=2 * P.SCAN_END_POS,
         microsteps_per_line=P.SCAN_LINE_STEP,
-        lines_for_full_scan=int(round(2 * P.SCAN_HALF_RANGE_DEG / (2 * step * P.SCAN_LINE_STEP))),
+        lines_for_full_scan=P.SCAN_LINES,
         hall_sensor_at_mirror_deg=P.HOME_DEG,
         hall_sensor_at_microsteps=int(round(P.HOME_DEG / step)),
         note="margins are the smallest gap between the beam edge and the edge of the part, over all "

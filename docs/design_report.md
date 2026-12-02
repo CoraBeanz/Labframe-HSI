@@ -18,7 +18,7 @@ It is built from eight printed parts and the lenses, filter, grating film, mirro
 | Wavelengths | 507 to 961 nm on the sensor, 0.36 nm per pixel |
 | Spectral resolution | about 4 nm, set by the 50 µm slit |
 | One line of sight | 18.2° tall and 0.24° thick: 320 mm by 4.2 mm at 1 m |
-| Full picture | 40° wide, 178 lines: about 730 mm by 320 mm at 1 m |
+| Full picture | 40° wide, 179 lines: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 USB camera (OV9281, mono, global shutter, 1280 × 800) |
 | Computer | a Windows PC, one USB cable to the camera and one to the mirror controller |
 | Printed parts | eight, plus a small test coupon. About 170 cm³ if printed solid, so 210 g of filament at most |
@@ -170,7 +170,7 @@ All from [`optics/results/summary_500.json`](../optics/results/summary_500.json)
 
 Two small distortions are built into any simple spectrograph. **Smile**: a spectral line is slightly curved, so its ends sit 4 to 9 pixels (1.5 to 3 nm) away from its middle. **Keystone**: the picture along the slit is very slightly larger at one end of the spectrum than at the other, by under 3 pixels in 800. Both are fixed properties of the layout. They are measured once with a lamp and corrected in software.
 
-The pixels sample the spectrum 11 times finer than the slit resolves it. That is deliberate: neighbouring pixels can be added together to cut noise without losing detail. What the instrument really resolves is about 110 bands of 4 nm, about 80 points along the line, and 178 lines across the scan.
+The pixels sample the spectrum 11 times finer than the slit resolves it. That is deliberate: neighbouring pixels can be added together to cut noise without losing detail. What the instrument really resolves is about 110 bands of 4 nm, about 80 points along the line, and 179 lines across the scan.
 
 ### 5.5 Light along the line, and how sure that is
 
@@ -209,7 +209,7 @@ The line of sight is vertical and stays vertical and straight at every scan angl
 |---|---|
 | One microstep of the motor (32 microsteps per step) | the view swings 0.1125° |
 | One line of the picture | 2 microsteps, 0.225°, just under the 0.24° thickness of the line |
-| Full scan, ±20° of view | 178 lines, positions −178 to +178 |
+| Full scan, ±20° of view | 179 lines: every second position from −178 to +178 |
 | From the hall sensor to the middle of the scan | 711 microsteps, which is the firmware's default |
 
 ### 5.8 Light level

@@ -28,7 +28,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 | Wavelengths | 507 to 961 nm on the sensor, 0.36 nm per pixel |
 | Spectral resolution | about 4 nm (set by the 50 µm slit) |
 | One line of sight | 18.2° long and 0.24° thick: 320 mm by 4.2 mm at 1 m |
-| Scan | the mirror swings the line ±20°, 178 lines for a full picture |
+| Scan | the mirror swings the line ±20°, 179 lines for a full picture |
 | Full picture | 40° wide and 18.2° tall: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 (OV9281, mono, global shutter, 1280 × 800, plain USB camera) |
 | Computer | a PC with two USB ports: one for the camera, one for the mirror controller |

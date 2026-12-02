@@ -102,7 +102,7 @@ This is an estimate, good to a factor of two or three. The sensor's sensitivity 
 
 - A work light with a reflector, pointed at the scene, gives about four times more than a bare bulb.
 - The camera sends 8-bit video, so single pixels at these levels are only a few counts. Use the camera's gain, longer exposures (100 to 200 ms per line is fine for a still scene), and add pixels together. Adding the 11 × 10 pixels of one resolved element costs no detail.
-- A full 178-line scan at 100 ms per line takes about 20 seconds.
+- A full 179-line scan at 100 ms per line takes about 20 seconds.
 - A blazed glass grating would give two to three times more light than the film.
 
 ## Stray light

@@ -280,7 +280,7 @@ def analyse(lpmm=None):
         microsteps_per_line=P.SCAN_LINE_STEP,
         view_step_per_line_deg=2 * mirror_step * P.SCAN_LINE_STEP,
         view_step_per_line_mrad=math.radians(2 * mirror_step * P.SCAN_LINE_STEP) * 1e3,
-        lines_for_full_scan=int(round(2 * P.SCAN_HALF_RANGE_DEG / (2 * mirror_step * P.SCAN_LINE_STEP))),
+        lines_for_full_scan=P.SCAN_LINES,
     )
 
     # --- sensitivities (how far the spectrum moves if a part is off) --------

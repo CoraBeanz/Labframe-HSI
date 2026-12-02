@@ -201,6 +201,9 @@ MOTOR_STEP_DEG = 1.8
 MICROSTEPS = 32                    # [old firmware] its default setting `usteps`
 SCAN_LINE_STEP = 2                 # [design] microsteps between image lines: the view moves about one slit width
 SCAN_HALF_RANGE_DEG = 20.0         # [design] the view swings +/- this; the mirror turns half as far
+SCAN_VIEW_STEP_DEG = 2 * MOTOR_STEP_DEG / MICROSTEPS   # one microstep swings the view this far: twice the mirror's turn
+SCAN_END_POS = SCAN_LINE_STEP * round(SCAN_HALF_RANGE_DEG / SCAN_VIEW_STEP_DEG / SCAN_LINE_STEP)   # a scan runs from -this to +this
+SCAN_LINES = 2 * SCAN_END_POS // SCAN_LINE_STEP + 1    # positions -178, -176 ... +178: both ends count
 MOTOR_PLATE_T = 4.0                # [old CAD] same thickness as the old lid's motor pad, so the same M2 screws fit
 PLATE_SEAT_Z = MIRROR_TO_MOTOR_FACE - MOTOR_PLATE_T   # the motor plate rests on pilasters at this height
 

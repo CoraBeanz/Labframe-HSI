@@ -149,7 +149,7 @@
     "microsteps_per_line": 2,
     "view_step_per_line_deg": 0.225,
     "view_step_per_line_mrad": 3.926990816987242,
-    "lines_for_full_scan": 178
+    "lines_for_full_scan": 179
   },
   "sensitivities": {
     "arm_angle_0p5deg_nm": 28.34645673885447,
