@@ -85,4 +85,4 @@ cad/build.py               writes the meshes that render.py draws
 cad/render.py
 ```
 
-After a change to `parameters.py`, run all five. `build.py` and `scan_geometry.py` are the two that refuse a design that does not work.
+After a change to `parameters.py`, run all five. `optics/pupil_sensitivity.py` is a sixth, optional one: it only feeds the last table in [optics/README.md](../optics/README.md), and is worth re-running after a change to a lens or to the grating. `build.py` and `scan_geometry.py` are the two that refuse a design that does not work.

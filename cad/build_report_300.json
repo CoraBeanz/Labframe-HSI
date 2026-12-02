@@ -3,20 +3,20 @@
   "arm_angle_deg": 13.003,
   "parts": {
     "base_300": {
-      "volume_cm3": 106.5,
+      "volume_cm3": 109.2,
       "print_size_mm": [
-        127.5,
-        66.9,
+        128.1,
+        68.4,
         51.0
       ],
       "needed": "yes",
       "print": "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports.",
-      "facets": 5858
+      "facets": 5872
     },
     "lid_300": {
-      "volume_cm3": 12.1,
+      "volume_cm3": 12.0,
       "print_size_mm": [
-        91.4,
+        90.9,
         64.0,
         19.8
       ],
@@ -29,14 +29,21 @@
     "clashes_mm3": [],
     "mirror_full_turn": {
       "max_overlap_mm3": 0.0,
-      "min_gap_mm": 1.0,
+      "min_gap_mm": 0.5,
       "closest": [
-        "base_300",
+        "motor_plate",
         0
-      ]
+      ],
+      "gap_to_each_mm": {
+        "base_300": 1.0,
+        "hall_sensor": 1.0,
+        "motor_plate": 0.5,
+        "objective_lens": 2.76,
+        "port_plug": 1.8
+      }
     },
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 23.5
+  "seconds": 27.1
 }

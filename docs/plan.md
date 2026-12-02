@@ -14,12 +14,13 @@ The finished design is written up in one place in [design_report.md](design_repo
 | 4 | Printable parts in FreeCAD, with an automatic clearance check | Design | done |
 | 5 | Scan geometry check: mirror and window sizes over the whole scan | Design | done |
 | 6 | Order list, print list, assembly, alignment and first-light notes | Design | done |
-| 7 | Measure the 25 mm lens's back focus and check the camera board ([measure_first.md](measure_first.md)) | You | next |
-| 8 | Order the slit ([bom.md](bom.md)) | You | next |
-| 9 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |
-| 10 | Assemble ([assembly.md](assembly.md)). The printed blade slit allows this before the real slit arrives | You | |
-| 11 | First light, focus and alignment ([first_light.md](first_light.md)) | You | |
-| 12 | Basic code: grab frames, wavelength scale, drive the mirror, scan a cube | You | |
+| 7 | Independent review of the geometry, the printability and the optics, and its findings fixed ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | done |
+| 8 | Measure the 25 mm lens's back focus and check the camera board ([measure_first.md](measure_first.md)) | You | next |
+| 9 | Order the slit ([bom.md](bom.md)) | You | next |
+| 10 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |
+| 11 | Assemble ([assembly.md](assembly.md)). The printed blade slit allows this before the real slit arrives | You | |
+| 12 | First light, focus and alignment ([first_light.md](first_light.md)) | You | |
+| 13 | Basic code: grab frames, wavelength scale, drive the mirror, scan a cube | You | |
 
 ## What was decided along the way
 

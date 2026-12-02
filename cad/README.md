@@ -11,7 +11,7 @@ The printable parts, written as Python scripts for FreeCAD. One command builds e
 | Part | What it does | Seats on |
 |---|---|---|
 | **Base** | One print that carries everything: scan chamber, partition, pad for the core block, grating wall, camera wall, lens rest, hall sensor shelf, mounting ears | The table (two slotted ears) or a tripod (1/4"-20 nut pocket) |
-| **Core block** | Holds the objective, the slit and the collimator on one bore. The only part printed at 0.1 mm layers | The pad (bottom), the front wall (side) and the partition (front) |
+| **Core block** | Holds the objective, the slit and the collimator on one bore. Printed at 0.1 mm layers, like the fit coupon | The pad (bottom), the front wall (side) and the partition (front) |
 | **Slit clamp** | A toe clamp with a 45° nose. One screw pushes the slit disc down onto two ramps and forward onto its seat | The top of the core block |
 | **Camera plate** | Carries the USB camera board. Turns ±4.5° and floats ±0.5 mm before it is clamped | The outside of the camera wall |
 | **Grating cartridge** | A tile that holds the grating film (or a glass grating) and drops into a slot | The slot in the grating wall |
@@ -31,13 +31,15 @@ Parts that are bought or reused (lenses, slit, filter, camera, motor, mirror cla
 
 ![The core block cut along the axis](renders/core_block_section.png)
 
-**The lens threads.** Both M12 × 0.5 threads are modelled as real helical threads and print standing upright. A printed thread this fine depends on the printer, so the diameter has a clearance added: 0.30 mm by default. `core_block_tight.stl` (0.20) and `core_block_loose.stl` (0.40) are built as well, and the fit coupon tells you which to print.
+**The lens threads.** Both M12 × 0.5 threads are modelled as real helical threads and print standing upright. A printed thread this fine depends on the printer, so the diameter has a clearance added: 0.30 mm by default. `core_block_tight.stl` (0.20) and `core_block_loose.stl` (0.40) are built as well, and the fit coupon tells you which to print. Each thread starts with a 45° lead-in, on the coupon exactly as on the block, so a lens meets both the same way.
 
-**Where the core block sits.** Its bottom rests on the pad, one side on the front wall, its front on the partition. All its edges have a 0.8 mm chamfer so that the bulge of a print's first layers cannot hold it off those faces.
+**Where the core block sits.** Its bottom rests on the pad, one side on the front wall, its front on the partition. All its edges have a 0.8 mm chamfer so that the bulge of a print's first layers cannot hold it off those faces. The two hold-down screws pass through 3.8 mm holes, wide enough that the three faces place the block and the screws do not. The post beside the block stands 1.0 mm clear of it.
 
 **The camera arm.** The grating bends the middle of the spectrum by 21.7°, so the camera wall is printed at that angle. A 300 lines/mm grating needs 13.0°, hence `base_300.stl` and `lid_300.stl`. No other part changes.
 
-**The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps. Nothing touches it, and the smallest gap is the 1.0 mm between the underside of the clamp, where the magnet is, and the shelf that carries the hall sensor, which is meant to be that close.
+**The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps and measures the gap to every fixed part at each step. Nothing touches it. The smallest gap to the base is the 1.0 mm between the underside of the clamp, where the magnet is, and the shelf that carries the hall sensor, which is meant to be that close. The top of the clamp runs 0.5 mm under the motor plate, also on purpose. The port plug is 1.8 mm away and the objective 2.8 mm.
+
+**Screw inserts.** Every M3 heat-set insert has at least 1.6 mm of plastic round it, also on the free sides of the posts that carry the motor plate and the lid.
 
 ## Rebuilding
 

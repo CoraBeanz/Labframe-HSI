@@ -4,7 +4,7 @@ Most dimensions in [`parameters.py`](../parameters.py) come from vendor drawings
 
 ## 1. Back focus of the 25 mm lens (the important one)
 
-The collimator has to sit with its focus exactly on the slit. The design assumes the focus is **9 mm** behind the rear end of the lens barrel, from your "about 9 mm". It works for anything from **7 to 12 mm**. Outside that range the lens either runs out of thread or touches the grating wall.
+The collimator has to sit with its focus exactly on the slit. The design assumes the focus is **9 mm** behind the rear end of the lens barrel, from your "about 9 mm". It works from about **8 to 11 mm**. At 7 mm the lens has run out of thread and at 12 mm it touches the grating wall, and a little travel has to be left over on each side for finding focus and for the slit foil sitting deeper or shallower than estimated.
 
 How to measure it:
 
@@ -13,7 +13,7 @@ How to measure it:
 3. Move it until the view outside (something at least 10 m away) is sharp on the paper.
 4. Measure the gap between the paper and the rear end of the threaded barrel. The depth rod of the calipers works, or cut a strip of card to the gap and measure the card.
 
-If it is between 7 and 12 mm, print as is. If not, set `COLL_BFL` in `parameters.py` to what you measured and rebuild (see [tools/README.md](../tools/README.md)): the core block and the base both change.
+The paper method is good to about half a millimetre. So if you read between 8.5 and 10.5 mm, print as is. If you read anything else, set `COLL_BFL` in `parameters.py` to what you measured and rebuild (see [tools/README.md](../tools/README.md)): the core block and the base both change.
 
 ## 2. The camera board
 
@@ -33,7 +33,7 @@ If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `
 
 ## 4. When the slit arrives
 
-Look at the disc from the edge and from both faces, and find **which face the slit foil is nearer to**. That face goes toward the objective. Nothing needs changing for this, it only decides which way round the disc goes in. If you can measure how deep the foil sits below that face, note it as `SLIT_FOIL_DEPTH` for the record. The estimate is 0.6 mm, and any depth up to 1.7 mm is within the focus range.
+Look at the disc from the edge and from both faces, and find **which face the slit foil is nearer to**. That face goes toward the objective. Nothing needs changing for this, it only decides which way round the disc goes in. If you can measure how deep the foil sits below that face, note it as `SLIT_FOIL_DEPTH` for the record. The estimate is 0.6 mm. Any depth from 0 to 1.25 mm is within the focus range, and with the nearer face toward the objective it cannot be deeper than that, because 1.25 mm is the middle of the disc.
 
 ## Already confirmed
 

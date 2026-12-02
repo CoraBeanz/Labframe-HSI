@@ -18,6 +18,8 @@ def cartridge(kind="film"):
     body = box(x0, x1, -hw, hw, z0, z1)
     low = [e for e in body.Edges if all(abs(v.Z - z0) < 1e-6 for v in e.Vertexes)]
     body = body.makeChamfer(0.8, low)                      # lead-in at the bottom
+    bed = [e for e in body.Edges if all(abs(v.X - x0) < 1e-6 and abs(abs(v.Y) - hw) < 1e-6 for v in e.Vertexes)]
+    body = body.makeChamfer(0.4, bed)                      # the two long edges on the bed: no first-layer ridge to bind in the slot
     cuts = [cyl_x(x0 - 1, x1 + 1, P.CART_APERTURE_D / 2)]
     if kind == "film":
         cuts.append(box(x1 - 0.3, x1 + EPS, -8.0, 8.0, -8.0, 8.0))            # film recess

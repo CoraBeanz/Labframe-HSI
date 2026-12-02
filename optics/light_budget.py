@@ -37,7 +37,7 @@ T_LENS = 0.85            # each of the three M12 lenses
 T_FILTER = 0.90          # GG-495 above its cut-on
 T_GRATING = 0.20         # first-order efficiency of the film grating (a glass blazed grating is 0.5 to 0.7)
 # quantum efficiency of the OV9281: typical for this kind of sensor, not from a datasheet
-QE = {500: 0.55, 600: 0.60, 700: 0.45, 800: 0.25, 900: 0.10, 950: 0.06}
+QE = {520: 0.56, 600: 0.60, 700: 0.45, 800: 0.25, 900: 0.10, 950: 0.06}
 
 H, C, KB, SIGMA = 6.626e-34, 2.998e8, 1.381e-23, 5.670e-8
 

@@ -107,8 +107,8 @@ Under a lamp with a smooth spectrum the whole frame is lit, brightest in the mid
 
 Two small distortions are built into any simple spectrograph, and the model predicts how big they are here:
 
-- **Smile.** A spectral line is slightly curved, like a bracket. Its ends are 4 to 9 pixels (1.5 to 3 nm) away from where its middle is. The right-hand plot above shows the curve.
-- **Keystone.** The picture along the slit is very slightly bigger at one end of the spectrum than the other, by under 3 pixels in 800.
+- **Smile.** A spectral line is slightly curved, like a bracket. Its ends are 4 to 8 pixels (1.5 to 3 nm) away from where its middle is. The right-hand plot above shows the curve.
+- **Keystone.** The picture along the slit is very slightly longer at both ends of the spectrum than in its middle, by about 3 pixels at each end of the line.
 
 Both are fixed and repeatable, so they are measured once with a lamp and corrected in software.
 

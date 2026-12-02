@@ -1,5 +1,5 @@
 """Small extras: the thread fit-test coupon and a printed test slit."""
-from common import P, box, cut, cyl_x, m12_thread, check, EPS
+from common import P, box, cone_x, cut, cyl_x, m12_major_r, m12_thread, check, EPS
 from FreeCAD import Vector as V
 
 COUPON_CLEARANCES = (0.2, 0.3, 0.4)
@@ -17,8 +17,15 @@ def fit_coupon():
     for k, c in enumerate(COUPON_CLEARANCES):
         y = 9.5 + 17.5 * k
         th = m12_thread(0.0, t, "end", clearance=c)
-        th.translate(V(0, y, 18.0))
-        cuts.append(th)
+        # the same 45 degree lead-in at both mouths as the core block has, so a lens
+        # meets the coupon's thread exactly as it will meet the block's
+        r_thread = m12_major_r(c)
+        r_in = r_thread - 1.0825 * P.M12_PITCH / 2 - 0.1
+        r_out = r_thread + 0.7
+        lead = r_out - r_in
+        for cutter in (th, cone_x(-EPS, lead, r_out + EPS, r_in), cone_x(t - lead, t + EPS, r_in, r_out + EPS)):
+            cutter.translate(V(0, y, 18.0))
+            cuts.append(cutter)
         for n in range(k + 1):                                   # one notch per step
             cuts.append(box(-1, t + 1, y - 2.5 + 2.0 * n, y - 1.5 + 2.0 * n, 27.0, 29.0))
     cuts.append(cyl_x(t - P.INSERT_M3_DEPTH, t + EPS, P.INSERT_M3_HOLE / 2, 9.5, 5.0))

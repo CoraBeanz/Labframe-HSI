@@ -139,8 +139,9 @@ def write_print_list(report):
     lines += ["", "The parts that are always needed add up to about %.0f cm3 if they were solid, "
                   "so the whole instrument takes about %.0f g of filament at most." % (total, 10 * round(total * 0.125)), "",
               "Every STL is already turned the way it prints. No part needs supports: the only overhangs "
-              "are short bridges (the longest is 27 mm, the roof of the slit slot in the core block) and "
-              "the tops of round holes.", "",
+              "are short bridges (the longest is 27 mm, the roof of the slit slot in the core block), "
+              "45 degree faces (the two seat ramps in the slit slot, the lead-ins of the threads and the "
+              "teardrop-shaped holes) and the tops of round holes.", "",
               "For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of "
               "`base.stl` and `lid.stl`. Every other part is the same.", ""]
     with open(os.path.join(HERE, "PRINT_LIST.md"), "w") as f:
@@ -158,8 +159,9 @@ def main():
     report = {"grating_lpmm": P.GRATING_LPMM, "arm_angle_deg": round(P.ARM_ANGLE_DEG, 3), "parts": {}, "checks": {}}
     shapes, notes, turns, in_assembly, needed = {}, {}, {}, {}, {}
     for name, fn, turn, assembled, need, note in PRINTED:
-        if SUFFIX and name not in ONLY_VARIANT and name not in ("core_block", "camera_plate", "motor_plate",
-                                                                "grating_cartridge_film", "slit_clamp"):
+        if SUFFIX and name not in ONLY_VARIANT and name not in (
+                "core_block", "camera_plate", "motor_plate", "port_plug", "slit_clamp", "grating_cartridge_film",
+                "grating_cartridge_glass13", "grating_cartridge_glass25"):
             continue
         shapes[name] = fn()
         notes[name], turns[name], in_assembly[name], needed[name] = note, turn, assembled, need
@@ -200,21 +202,21 @@ def main():
     # full turn of the scan mirror: nothing may touch it
     fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "port_plug")
              if k in solids}
-    min_gap, worst = 1e9, None
+    gaps = {k: (1e9, None) for k in fixed}          # smallest gap to each fixed part, and the angle it occurs at
     sweep_clash = 0.0
     for deg in range(0, 360, 5):
         rp = scan_mod.rotor_parts(float(deg))
         moving = rp["mirror_clamp"].fuse([rp["mirror"], rp["magnet"]])
         for k, s in fixed.items():
             sweep_clash = max(sweep_clash, overlap(moving, s))
-        if deg % 15 == 0:
-            for k in ("base" + SUFFIX, "objective_lens", "hall_sensor"):
-                if k in fixed:
-                    g = moving.distToShape(fixed[k])[0]
-                    if g < min_gap:
-                        min_gap, worst = g, (k, deg)
-    report["checks"]["mirror_full_turn"] = {"max_overlap_mm3": round(sweep_clash, 3),
-                                             "min_gap_mm": round(min_gap, 2), "closest": worst}
+            g = moving.distToShape(s)[0]
+            if g < gaps[k][0]:
+                gaps[k] = (g, deg)
+    closest = min(gaps, key=lambda k: gaps[k][0])
+    report["checks"]["mirror_full_turn"] = {
+        "max_overlap_mm3": round(sweep_clash, 3),
+        "min_gap_mm": round(gaps[closest][0], 2), "closest": [closest, gaps[closest][1]],
+        "gap_to_each_mm": {k: round(g, 2) for k, (g, _) in sorted(gaps.items())}}
 
 
     # ---- exports --------------------------------------------------------------

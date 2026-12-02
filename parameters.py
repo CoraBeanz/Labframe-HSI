@@ -100,7 +100,7 @@ FILTER_CUT_ON_NM = 495.0
 GRATING_ORDER = 1
 GRATING_PERIOD_UM = 1000.0 / GRATING_LPMM
 CART_W = 30.0                      # [design] grating cartridge, across
-CART_H = 38.0                      # [design] tall: 34 in the slot plus a grip tab
+CART_H = 38.0                      # [design] tall: 33 in the slot plus a 5 mm grip tab
 CART_T = 4.0                       # [design] thick
 CART_APERTURE_D = 11.6             # [design]
 GLASS_GRATING_T = 3.0              # [drawing] Thorlabs GT13-03 (12.7 mm square) / GTI25-03 (25 mm square)
@@ -146,7 +146,8 @@ NOSE_GAP = 2.5                     # [design] room behind the slit disc for the 
 SLOT_HALF_W = SLIT_DISC_D / 2 + 0.7
 SEAT_CLEAR = 0.5                   # [design] radial clearance between the disc rim and the V flats
 SLOT_FLOOR = -(SLIT_DISC_D / 2 + 2.0)   # bottom of the slit slot
-OBJ_SHOULDER_GAP = 1.1             # [design] objective shoulder stands this far in front of the block at focus
+OBJ_SHOULDER_GAP = 1.6             # [design] objective shoulder stands this far in front of the block at infinity focus:
+                                   # its travel inward, for a slit foil deeper than estimated and the lens's own tolerances
 COLL_SHOULDER_GAP = 2.0            # [design] collimator shoulder stands this far behind the block at focus
 COLL_TRAVEL_IN = 2.0               # [design] how far the collimator can screw in past its nominal focus
 BAFFLE_BORE_D = 9.0                # [design] plain bore between the slit and the collimator thread
@@ -167,6 +168,8 @@ X_BLOCK_REAR = X_COLL_SHOULDER - COLL_SHOULDER_GAP
 
 BLOCK_SCREWS = ((-11.0, -12.5), (10.5, 12.5))    # [design] M3 hold-downs (X, Y), heads deep in counterbores
 BLOCK_SCREW_LEDGE = 4.0            # [design] plastic under each hold-down screw head
+BLOCK_SCREW_CLEAR = 3.8            # [design] hold-down holes: wide, so the three seat faces place the block, not the screws
+BLOCK_SIDE_GAP = 1.0               # [design] room between the back of the block and the lid post beside it
 X_CLAMP_SCREW = 10.5               # [design] slit clamp screw (M3 into a heat-set insert)
 CLAMP_W = 10.0                     # [design] slit clamp width
 CLAMP_T = 4.0                      # [design] slit clamp thickness
@@ -191,6 +194,8 @@ HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall senso
 HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body
 HALL_GAP = 1.0                     # [old CAD] magnet face to sensor face
 HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
+HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.9 mm
+                                   # apart, so the shelf still slides in between if its underside (a bridge) sags a little
 
 MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
 MOTOR_BOSS = (16.0, 1.5)           # [measured dia / estimated height]
@@ -212,11 +217,12 @@ X_MIRROR = X_OBJ_FRONT - MIRROR_AXIS_TO_LENS
 SHAFT_X = X_MIRROR - MIRROR_FACE_OFFSET / math.sqrt(2)
 SHAFT_Y = -MIRROR_FACE_OFFSET / math.sqrt(2)
 ROTOR_SWING_R = math.hypot(MIRROR_FACE_OFFSET, MIRROR[0] / 2)   # mirror corners, 12.3 mm
-SWING_CLEAR = 1.2                  # [design] clearance around a full turn of the mirror
+SWING_CLEAR = 1.8                  # [design] clearance around a full turn of the mirror, at the chamber's end wall
 X_CHAMBER = SHAFT_X - ROTOR_SWING_R - SWING_CLEAR   # inner face of the chamber's left wall
 WINDOW = (24.0, 22.0)              # [design] scan window in the front wall: along X, along Z
 PORT_D = 21.0                      # [design] straight-ahead port in the left wall (plugged when the mirror is in)
-PILASTER = 6.5                     # [design] square posts that carry heat-set inserts
+PILASTER = 6.5                     # [design] an insert in a post sits half of this from each wall the post stands against
+PILASTER_WALL = 1.6                # [design] plastic round an insert on the free sides of its post
 
 _a = math.radians(45.0 - HOME_DEG)
 HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # hall sensor centre (magnet position at home)
@@ -233,7 +239,7 @@ CART_SLOT_W = CART_T + 0.4
 GWALL_REAR_SKIN = 1.0
 GWALL_TOP = 16.0                   # [design] top of the grating wall above the axis
 BAFFLE_D = 11.6                    # [design] aperture between the filter and the grating: the filter overlaps it all round
-GWALL_FRONT_D = 12.2               # [design] opening in front of the filter: wider, so that it never clips the beam
+GWALL_FRONT_D = 12.2               # [design] opening in front of the filter: wider than the hole behind the filter
 CART_BOTTOM = -17.0                # [design] floor of the cartridge slot
 
 X_GWALL_FRONT = X_COLL_FRONT + GWALL_GAP
@@ -260,14 +266,13 @@ CAM_SLOT_W = 4.0                   # [design] clamp slot width: the plate floats
 V_WALL_NEG = -31.0                 # [design] inner face of the arm compartment's back wall
 V_FLANGE = 31.0                    # [design] the camera wall runs out to here on the front side
 REST_U = (8.0, 10.2)               # [design] lens rest ring, supports the head of the camera lens
-REST_BORE_D = CAM_HEAD_D + 0.3
+REST_BORE_D = CAM_HEAD_D + 0.5     # [design] 0.25 mm of room each side: this hole prints on its side
 REST_OD = 20.0
 
 # --------------------------------------------------------------------------
 # Printing allowances (tune with the fit-test coupon)
 # --------------------------------------------------------------------------
 THREAD_CLEARANCE = float(os.environ.get("HSI_THREAD_CLEARANCE", "0.30"))  # added to the M12 diameter
-FIT = 0.20                         # [design] general sliding clearance on a diameter
 INSERT_M3_HOLE = 4.5               # [listing] hole for the M3 heat-set inserts on hand (6 mm long, 5.0 knurl)
 INSERT_M3_DEPTH = 7.0
 INSERT_M2_HOLE = 2.85              # [listing] M2 inserts (4 mm long, 3.0 knurl)

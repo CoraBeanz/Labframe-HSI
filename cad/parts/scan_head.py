@@ -40,10 +40,10 @@ def motor_plate():
 def port_plug():
     """Closes the straight-ahead port once the scan mirror is in. A light push
     fit: the port is a round hole printed on its side, so its top sags a
-    little, and the plug is 0.4 mm smaller than the hole to allow for that."""
+    little, and the plug is 0.6 mm smaller than the hole to allow for that."""
     xo = P.X_CHAMBER - P.WALL_T
     plug = fuse([cyl_x(xo - 1.6, xo, P.PORT_D / 2 + 2.5),
-                 cyl_x(xo - 0.1, P.X_CHAMBER, P.PORT_D / 2 - 0.2)])
+                 cyl_x(xo - 0.1, P.X_CHAMBER, P.PORT_D / 2 - 0.3)])
     return check("port_plug", cut(plug, [cyl_x(xo - 0.4, P.X_CHAMBER + 1, P.PORT_D / 2 - 1.5)]))
 
 

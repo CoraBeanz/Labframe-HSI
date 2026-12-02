@@ -1,12 +1,13 @@
 # Optics
 
-The optical design of the spectrograph as three small Python scripts. They read every dimension from [`parameters.py`](../parameters.py) and write their answers to [`results/`](results/).
+The optical design of the spectrograph as four small Python scripts. They read every dimension from [`parameters.py`](../parameters.py) and write their answers to [`results/`](results/).
 
 | Script | Question it answers | Writes |
 |---|---|---|
 | [`model.py`](model.py) | Which wavelengths land where on the sensor? How sharp is the spectrum? How curved are the lines? Does all the light get through? | `summary_<pitch>.json`, `layout_<pitch>.png`, `spectrum_map_<pitch>.png`, `throughput_<pitch>.png`, `rays_<pitch>.json` |
 | [`scan_geometry.py`](scan_geometry.py) | Do the scan mirror and its window pass the whole beam at every scan angle? | `scan_geometry.json`, `scan_geometry.png` |
 | [`light_budget.py`](light_budget.py) | How many electrons per pixel for a given lamp and exposure? | `light_budget.json` |
+| [`pupil_sensitivity.py`](pupil_sensitivity.py) | How much light is lost at the ends of the line if the estimated pupil positions of the lenses are wrong? | `pupil_sensitivity.json` |
 
 `<pitch>` is the grating's lines per mm: 500 for the film (the default), 300 for the optional glass grating.
 
@@ -18,9 +19,10 @@ From the repository root:
 python optics/model.py
 python optics/scan_geometry.py
 python optics/light_budget.py
+python optics/pupil_sensitivity.py
 ```
 
-For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland). `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget reads its summary file.
+For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland). `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget and the pupil check read its summary file. `pupil_sensitivity.py` needs Optiland too.
 
 ## The layout
 
@@ -33,17 +35,22 @@ Scene, scan mirror, 12 mm objective, 50 µm slit, 25 mm collimator, 495 nm long-
 | | 500 lines/mm | 300 lines/mm |
 |---|---|---|
 | Camera arm angle | 21.72° | 13.00° |
-| Wavelengths on the sensor | 507 to 961 nm | 380 to 1141 nm |
+| Wavelengths on the sensor | 507 to 961 nm | 348 to 1141 nm |
+| Wavelengths that can be used | 507 to 961 nm | 495 to 990 nm |
 | nm per pixel | 0.357 | 0.625 |
-| Slit image on the sensor | 34 µm, 11 pixels | 34 µm, 11 pixels |
-| Spectral resolution | 4.05 nm | 6.75 nm |
-| Smile at the ends of the slit | 4.3 to 8.6 pixels | 1.9 to 5.8 pixels |
-| Keystone | 2.9 pixels | 3.0 pixels |
+| Slit image on the sensor | 34 µm, 11 pixels | 32 µm, 11 pixels |
+| Spectral resolution | 4.0 nm | 6.7 nm |
+| Smile at the ends of the slit | 4.2 to 8.4 pixels | 2.4 to 4.8 pixels |
+| Keystone at the ends of the slit | 2.8 pixels | 1.1 pixels |
 | Field along the slit | 18.2° (320 mm at 1 m) | the same |
 | Line thickness | 4.2 mrad (4.2 mm at 1 m) | the same |
 | Slit length in use | 3.85 mm of the 10 mm | the same |
 | Cone accepted at the slit | f/3.2 | the same |
 | Second order stays off the sensor | over the whole range | below 990 nm |
+
+The usable range starts at the filter's cut-on, 495 nm, and ends at twice that, 990 nm, where second-order light begins to overlap. The 300 lines/mm sensor reaches beyond both, so its resolution, smile and keystone are given for 495 to 990 nm.
+
+Smile is how far a spectral line has curved sideways by the end of the slit. Keystone is how much longer the picture of the slit is at the two ends of the spectrum than in its middle, counted at one end of the line. The whole 800 pixel line grows by twice that.
 
 ### Wavelength scale and smile
 
@@ -55,7 +62,7 @@ Left: the wavelength scale is close to a straight line. `pixel_to_nm_cubic` in t
 
 ![Relative light along the slit for the two candidate objectives](results/throughput_500.png)
 
-With the 12 mm CIL122 as the objective the light is even along the line to within about 5%. The only drop is at the very ends of the line at the far-red end of the spectrum, where the beam just reaches the edge of the filter. With the 16 mm CIL161 the ends of the line lose 19 to 28%, because its light leaves at a steeper angle and part of it misses the camera lens. This is what would normally call for a field lens at the slit. Choosing the 12 mm lens avoids it.
+With the 12 mm CIL122 as the objective the light is even along the line to within about 5%. The only drop is at the very ends of the line at the far-red end of the spectrum, where the beam just reaches the edge of the filter. With the 16 mm CIL161 the ends of the line lose 18 to 27%, because its light leaves at a steeper angle and part of it misses the camera lens. This is what would normally call for a field lens at the slit. Choosing the 12 mm lens avoids it.
 
 The three curves in each plot sit at slightly different heights (0.95 at 517 nm, 1.04 at 951 nm) even in the middle of the line. That is the grating, not a fault: seen through the grating, the camera lens's opening looks wider to red light than to green.
 
@@ -79,7 +86,11 @@ From `beam_radius_on_parts_mm` in the summary. These sized the openings in the C
 | Grating | 5.7 mm | 11.6 mm hole in the cartridge |
 | Camera lens | 3.9 mm | 7.8 mm pupil, the stop |
 
-The beam is sized to just fill the 12.5 mm filter and collimator: these are the largest parts on hand. The radii above are for the light that reaches the sensor, taken at the ends of the line and the ends of the spectrum, which is why they come so close to the openings.
+The beam is sized to just fill the 12.5 mm filter and collimator: these are the largest parts on hand.
+
+The radii in the table are measured on the rays that reach the sensor, so they are radii after clipping and can never be larger than the openings. At the corners of the picture (the ends of the line at the ends of the spectrum) the full beam is up to 0.7 mm larger in radius than the collimator's aperture and about 0.5 mm larger than the holes in the grating wall. The light outside the openings is lost there. That loss is the 5% drop in the plot above, and it is all there is: in the middle of the line and in the middle of the spectrum nothing is clipped.
+
+Three more openings exist in the CAD and are left out of the model because the beam clears them: the field mask in front of the slit (by 0.7 mm along the slit and 1.1 mm across it), the bore behind the slit (by 1.3 mm) and the hole in the grating wall behind the cartridge (by 0.7 mm).
 
 ### Light level
 
@@ -91,14 +102,16 @@ The three lenses are commercial M12 lenses with no published prescriptions. Each
 
 It does not predict lens blur. The slit's image is 11 pixels wide, so a pixel or two of blur changes the resolution very little.
 
-The pupil positions of the lenses are estimates (marked `[estimate]` in `parameters.py`). They affect only the throughput curves. Re-running the model with other values shows how much:
+The pupil positions of the lenses are estimates (marked `[estimate]` in `parameters.py`). For the collimator the model simply puts its 12.5 mm aperture in the lens plane, 5 mm behind the front of the lens. These positions affect only the throughput curves. `pupil_sensitivity.py` re-runs the model with other values to show how much:
 
 | If the estimate is wrong like this | Light lost at the ends of the line |
 |---|---|
-| As designed | 1% at 517 nm, 5% at 951 nm |
+| As designed | under 1% at 517 nm, 5% at 951 nm |
 | The objective's light leaves at up to 9° instead of the listed 6° | no change |
-| The objective's light leaves at 12° | 1.5% at 517 nm, 7% at 951 nm |
-| The camera lens's pupil sits 8 mm behind its front instead of 5 mm | 6% at 517 nm, 9% at 951 nm |
+| The objective's light leaves at 12° | 1% at 517 nm, 6% at 951 nm |
+| The camera lens's pupil sits 8 mm behind its front instead of 5 mm | 6% at 517 nm, 8% at 951 nm |
 | The camera lens's pupil sits 3.5 mm behind its front | none at 517 nm, 3% at 951 nm |
+| The collimator's aperture sits 10 mm behind its front instead of 5 mm | 4% at 517 nm, 2% at 740 nm, 9% at 951 nm |
+| The collimator's aperture sits at its front | none at 517 nm, 3% at 951 nm |
 
-So the objective has room to spare, and the camera lens's pupil can cost a few percent in the corners of the picture. It is a smooth fall-off either way, and dividing by a white reference removes it.
+So the objective's estimate hardly matters, and the camera lens's and the collimator's can each cost a few percent in the corners of the picture. It is a smooth fall-off in every case, and dividing by a white reference removes it.

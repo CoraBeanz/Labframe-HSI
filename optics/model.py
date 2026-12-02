@@ -65,10 +65,12 @@ def objective_pupil(f, fnum, exit_pupil_dist, s_img):
     return s_img - exit_pupil_dist, exit_pupil_dist / fnum / 2.0, "rear"
 
 
-def build(objective="CIL122", lpmm=None, order=1, slit_half=None):
+def build(objective="CIL122", lpmm=None, order=1, slit_half=None, coll_aperture_x=None):
     """Return (optic, info). `objective` picks the lens in front of the slit:
     'CIL122' is the design (low chief ray angle); 'CIL161' is the alternative
-    that the design avoids, kept here to show why.
+    that the design avoids, kept here to show why. `coll_aperture_x` moves the
+    collimator's 12.5 mm aperture along the parallel beam, to see how much it
+    matters that its real position inside the lens is not known.
     """
     lpmm = P.GRATING_LPMM if lpmm is None else lpmm
     if objective == "CIL122":
@@ -96,7 +98,7 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None):
         o.add_surface(index=len(surfaces), **kw)
         surfaces.append(kw.get("comment", ""))
 
-    add(thickness=P.SCENE_DIST, comment="scene")
+    add(thickness=P.SCENE_DIST + s_img, comment="scene")     # SCENE_DIST is measured from the objective
     if side == "front":
         add(z=z_obj + zp, aperture=RadialAperture(rp), comment="objective pupil")
         add(surface_type="paraxial", f=f_obj, z=z_obj, comment="objective")
@@ -104,8 +106,12 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None):
         add(surface_type="paraxial", f=f_obj, z=z_obj, comment="objective")
         add(z=z_obj + zp, aperture=RadialAperture(rp), comment="objective pupil")
     add(z=0.0, comment="slit")
-    add(surface_type="paraxial", f=P.COLL_F, z=z_coll,
-        aperture=RadialAperture(P.COLL_F / P.COLL_FNUM / 2), comment="collimator")
+    if coll_aperture_x is None:
+        add(surface_type="paraxial", f=P.COLL_F, z=z_coll,
+            aperture=RadialAperture(P.COLL_F / P.COLL_FNUM / 2), comment="collimator")
+    else:
+        add(surface_type="paraxial", f=P.COLL_F, z=z_coll, comment="collimator")
+        add(z=coll_aperture_x, aperture=RadialAperture(P.COLL_F / P.COLL_FNUM / 2), comment="collimator aperture")
     add(z=z_front, aperture=RadialAperture(P.GWALL_FRONT_D / 2), comment="wall opening")
     add(z=z_filter, aperture=RadialAperture(P.FILTER_D / 2 - 0.4), comment="filter")
     add(z=z_baffle, aperture=RadialAperture(P.BAFFLE_D / 2), comment="baffle")
@@ -204,7 +210,7 @@ def analyse(lpmm=None):
     half_w = P.SENSOR_W / 2
 
     # --- wavelength to position -------------------------------------------
-    wls = np.arange(380.0, 1150.0, 5.0)
+    wls = np.arange(300.0, 1150.0, 5.0)
     wls = wls[wls * 1e-3 / info["period"] < math.sin(th + math.radians(30))]
     v = spectral_map(o, info, wls)
     good = np.isfinite(v)
@@ -214,6 +220,10 @@ def analyse(lpmm=None):
     lam_hi = float(np.interp(half_w, v, wls))
     disp_um_per_nm = float(np.gradient(v, wls)[np.argmin(np.abs(v))] * 1e3)
     nm_per_px = P.PIXEL * 1e3 / disp_um_per_nm
+    # the part of that band that can be used: above the filter's cut-on and below
+    # where second-order light from just above the cut-on starts to overlap
+    use_lo = max(lam_lo, float(P.FILTER_CUT_ON_NM))
+    use_hi = min(lam_hi, 2.0 * P.FILTER_CUT_ON_NM)
     coeff = np.polyfit(v[on] / P.PIXEL, wls[on], 3)       # nm as a cubic in pixels from centre
     fit_err = float(np.max(np.abs(np.polyval(coeff, v[on] / P.PIXEL) - wls[on])))
 
@@ -221,7 +231,7 @@ def analyse(lpmm=None):
     # the two edges of the slit, as normalised field heights across the slit
     hy_edge = 0.5 * P.SLIT_W / info["slit_half"]
     res = {}
-    for w in (lam_lo + 15, P.CENTER_WAVELENGTH_NM, lam_hi - 15):
+    for w in (use_lo + 15, P.CENTER_WAVELENGTH_NM, use_hi - 15):
         va = chief(o, info, 0.0, w * 1e-3, hy=+hy_edge)[1]
         vb = chief(o, info, 0.0, w * 1e-3, hy=-hy_edge)[1]
         width = abs(va - vb)
@@ -230,8 +240,8 @@ def analyse(lpmm=None):
                                     fwhm_nm=width / abs(local))
 
     # --- smile and keystone ------------------------------------------------
-    probe = [w for w in (lam_lo + 10, 600.0, P.CENTER_WAVELENGTH_NM, 850.0, lam_hi - 10)
-             if lam_lo < w < lam_hi]
+    probe = [w for w in (use_lo + 10, 600.0, P.CENTER_WAVELENGTH_NM, 850.0, use_hi - 10)
+             if use_lo < w < use_hi]
     smile, keystone = {}, {}
     for w in probe:
         x0, v0 = chief(o, info, 0.0, w * 1e-3)
@@ -247,12 +257,12 @@ def analyse(lpmm=None):
         oo, ii = build(objective=name, lpmm=lpmm)
         ref = throughput(oo, ii, 0.0, P.CENTER_WAVELENGTH_NM * 1e-3)
         grid = {}
-        for w in (lam_lo + 10, P.CENTER_WAVELENGTH_NM, lam_hi - 10):
+        for w in (use_lo + 10, P.CENTER_WAVELENGTH_NM, use_hi - 10):
             grid[round(float(w))] = [throughput(oo, ii, float(h), w * 1e-3) / ref for h in hxs]
         tp[name] = dict(relative=grid)
 
     # --- beam size on every part -------------------------------------------
-    fp = footprints(o, info, [0.0, 1.0, -1.0], [w * 1e-3 for w in (lam_lo + 5, P.CENTER_WAVELENGTH_NM, lam_hi - 5)])
+    fp = footprints(o, info, [0.0, 1.0, -1.0], [w * 1e-3 for w in (use_lo + 5, P.CENTER_WAVELENGTH_NM, use_hi - 5)])
 
     # --- other orders --------------------------------------------------------
     orders = {}
@@ -290,9 +300,14 @@ def analyse(lpmm=None):
         # sliding the whole camera sideways does nothing (the beam is collimated);
         # what matters is the sensor sitting off the camera lens axis
         sensor_off_lens_axis_0p2mm_nm=0.2e3 / um_per_nm,
-        collimator_sideways_0p1mm_nm=(0.1 / P.COLL_F) * P.CAM_F * 1e3 / um_per_nm,
-        grating_clocking_1deg_px_across_spectrum=math.tan(math.radians(1.0)) * P.SENSOR_PX_DISP,
-        slit_clocking_1deg_px_along_slit=math.tan(math.radians(1.0)) * P.SENSOR_PX_SLIT,
+        # a beam that meets the grating at a small angle leaves it turned by that angle / cos(theta)
+        collimator_sideways_0p1mm_nm=(0.1 / P.COLL_F) / math.cos(th) * P.CAM_F * 1e3 / um_per_nm,
+        # turning the grating in its own plane moves every wavelength along the slit in
+        # proportion to wavelength: the band tilts, and its middle moves as well
+        grating_clocking_1deg_px_across_spectrum=math.tan(math.radians(1.0)) * P.CAM_F
+        * (lam_hi - lam_lo) * 1e-3 / info["period"] / math.cos(math.atan(half_w / P.CAM_F)) / P.PIXEL,
+        grating_clocking_1deg_px_shift_of_band=math.tan(math.radians(1.0)) * P.CAM_F * math.sin(th) / P.PIXEL,
+        slit_clocking_1deg_px_along_slit=math.tan(math.radians(1.0)) * P.SENSOR_PX_SLIT / math.cos(th),
         objective_focus_tolerance_um=0.5 * P.SLIT_W * (P.COLL_F / (P.CAM_F / P.CAM_FNUM)) * 1e3,
         camera_focus_tolerance_um=0.010 * P.CAM_FNUM * 1e3,
     )
@@ -302,6 +317,7 @@ def analyse(lpmm=None):
         arm_angle_deg=math.degrees(th),
         center_wavelength_nm=P.CENTER_WAVELENGTH_NM,
         band_on_sensor_nm=[lam_lo, lam_hi],
+        usable_band_nm=[use_lo, use_hi],
         dispersion_um_per_nm=disp_um_per_nm,
         nm_per_pixel=nm_per_px,
         pixel_to_nm_cubic=[float(c) for c in coeff],
@@ -346,12 +362,13 @@ def figures(out, extra, tag):
 
     wls, v, info = extra
     lam_lo, lam_hi = out["band_on_sensor_nm"]
+    use_lo, use_hi = out["usable_band_nm"]
 
     # 1. layout: top view, rays for three wavelengths ------------------------
     o, info = build(lpmm=out["grating_lpmm"])
     fig, ax = plt.subplots(figsize=(11, 4.6), dpi=150)
     sg = o.surface_group
-    for w in (lam_lo + 10, out["center_wavelength_nm"], lam_hi - 10):
+    for w in (use_lo + 10, out["center_wavelength_nm"], use_hi - 10):
         o.trace(Hx=0.0, Hy=0.0, wavelength=w * 1e-3, num_rays=9, distribution="line_y")
         _, _, ok = _sensor_frame(o, info)
         zz = np.array([np.asarray(sg.z[k], dtype=float).ravel() for k in range(1, len(info["surfaces"]))])
@@ -434,13 +451,13 @@ def export_rays(out, tag):
     The path is folded at the scan mirror, which the ray trace leaves out."""
     o, info = build(lpmm=out["grating_lpmm"])
     sg = o.surface_group
-    lam_lo, lam_hi = out["band_on_sensor_nm"]
+    use_lo, use_hi = out["usable_band_nm"]
     n_surf = len(info["surfaces"])
     k_first = 1                                   # first surface after the scene
     nrm = np.array([1.0, 1.0, 0.0]) / math.sqrt(2)     # scan mirror normal at rest
     m0 = np.array([P.X_MIRROR, 0.0, 0.0])              # a point on the mirror face
     paths = []
-    for w in (lam_lo + 10, out["center_wavelength_nm"], lam_hi - 10):
+    for w in (use_lo + 10, out["center_wavelength_nm"], use_hi - 10):
         o.trace(Hx=0.0, Hy=0.0, wavelength=w * 1e-3, num_rays=9, distribution="line_y")
         _, _, ok = _sensor_frame(o, info)
         xs = np.array([np.asarray(sg.x[k], dtype=float).ravel() for k in range(k_first, n_surf)])

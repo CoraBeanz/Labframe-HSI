@@ -3,7 +3,7 @@
   "arm_angle_deg": 21.716,
   "parts": {
     "fit_coupon": {
-      "volume_cm3": 9.1,
+      "volume_cm3": 9.0,
       "print_size_mm": [
         28.0,
         54.0,
@@ -11,24 +11,24 @@
       ],
       "needed": "first",
       "print": "Print this before anything else, with the core block's settings (0.1 mm layers, 4 walls). It tells you which thread clearance your printer needs.",
-      "facets": 27734
+      "facets": 23918
     },
     "core_block": {
-      "volume_cm3": 26.1,
+      "volume_cm3": 25.6,
       "print_size_mm": [
         32.0,
         34.0,
-        32.6
+        32.1
       ],
       "needed": "yes",
       "print": "Front face (objective side) on the bed so both lens threads stand upright. 0.1 mm layers, 4 walls, 25% infill. Slow outer walls help the threads. Switch supports off: the roof of the slit slot is a 27 mm bridge that prints on its own, and supports inside the slot would stand on the face the slit seats on. This one has the middle thread of the fit coupon (two notches, 0.30 mm clearance).",
-      "facets": 28696
+      "facets": 26808
     },
     "slit_clamp": {
       "volume_cm3": 0.7,
       "print_size_mm": [
         14.8,
-        8.0,
+        7.8,
         10.0
       ],
       "needed": "yes",
@@ -36,15 +36,15 @@
       "facets": 288
     },
     "base": {
-      "volume_cm3": 106.1,
+      "volume_cm3": 109.0,
       "print_size_mm": [
-        130.8,
-        61.0,
+        131.4,
+        64.7,
         51.0
       ],
       "needed": "yes",
       "print": "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports.",
-      "facets": 5838
+      "facets": 5864
     },
     "camera_plate": {
       "volume_cm3": 8.3,
@@ -66,12 +66,12 @@
       ],
       "needed": "yes",
       "print": "Film recess up. 0.2 mm layers.",
-      "facets": 324
+      "facets": 782
     },
     "lid": {
-      "volume_cm3": 12.0,
+      "volume_cm3": 11.9,
       "print_size_mm": [
-        94.7,
+        94.2,
         59.8,
         19.8
       ],
@@ -80,9 +80,9 @@
       "facets": 920
     },
     "motor_plate": {
-      "volume_cm3": 3.9,
+      "volume_cm3": 4.1,
       "print_size_mm": [
-        32.5,
+        33.6,
         40.4,
         4.0
       ],
@@ -99,29 +99,29 @@
       ],
       "needed": "yes",
       "print": "Flange on the bed. 0.2 mm layers.",
-      "facets": 876
+      "facets": 872
     },
     "core_block_tight": {
-      "volume_cm3": 26.2,
+      "volume_cm3": 25.7,
       "print_size_mm": [
         32.0,
         34.0,
-        32.6
+        32.1
       ],
       "needed": "optional",
       "print": "In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best.",
-      "facets": 28614
+      "facets": 26794
     },
     "core_block_loose": {
-      "volume_cm3": 26.1,
+      "volume_cm3": 25.6,
       "print_size_mm": [
         32.0,
         34.0,
-        32.6
+        32.1
       ],
       "needed": "optional",
       "print": "In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best.",
-      "facets": 28638
+      "facets": 26800
     },
     "blade_slit_disc": {
       "volume_cm3": 1.1,
@@ -143,10 +143,10 @@
       ],
       "needed": "optional",
       "print": "Only for a 12.7 mm square glass grating. Pocket up.",
-      "facets": 292
+      "facets": 750
     },
     "grating_cartridge_glass25": {
-      "volume_cm3": 2.5,
+      "volume_cm3": 2.4,
       "print_size_mm": [
         38.0,
         30.0,
@@ -154,21 +154,28 @@
       ],
       "needed": "optional",
       "print": "Only for a 25 mm square glass grating. Pocket up.",
-      "facets": 292
+      "facets": 750
     }
   },
   "checks": {
     "clashes_mm3": [],
     "mirror_full_turn": {
       "max_overlap_mm3": 0.0,
-      "min_gap_mm": 1.0,
+      "min_gap_mm": 0.5,
       "closest": [
-        "base",
+        "motor_plate",
         0
-      ]
+      ],
+      "gap_to_each_mm": {
+        "base": 1.0,
+        "hall_sensor": 1.0,
+        "motor_plate": 0.5,
+        "objective_lens": 2.76,
+        "port_plug": 1.8
+      }
     },
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 66.2
+  "seconds": 58.8
 }

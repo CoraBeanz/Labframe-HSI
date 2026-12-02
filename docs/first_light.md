@@ -66,7 +66,7 @@ Shade the instrument or dim the room while the lid is off.
 
 **Light:** the fluorescent lamp again.
 
-**On screen:** the vertical stripes. Each one is slightly curved, like a bracket. That curve is normal (it is the "smile", 4 to 9 pixels at the ends) and is corrected later in software.
+**On screen:** the vertical stripes. Each one is slightly curved, like a bracket. That curve is normal (it is the "smile", 4 to 8 pixels at the ends) and is corrected later in software.
 
 **Do:** loosen the slit clamp a quarter turn. Turn the disc with a fingertip in the recess in front of it until the stripes stand upright: the top and the bottom of each stripe should be the same distance off to the side of its middle. Tighten the clamp gently.
 
@@ -76,7 +76,7 @@ Shade the instrument or dim the room while the lid is off.
 
 **On screen:** the picture is cut into light and dark horizontal bands by the bars.
 
-**Do:** reach into the scan chamber and turn the objective until the edges between light and dark are as crisp as they get. The tolerance is about a sixth of a turn. Focused at 1 m, everything from about 0.5 m to the far wall is sharp enough, because the slit is wide compared with the blur.
+**Do:** reach into the scan chamber and turn the objective until the edges between light and dark are as crisp as they get. The tolerance is about a sixth of a turn. Focused at 1 m, the picture stays within that tolerance from about 0.65 m to about 2.2 m. Nearer than that, or at a far wall, it softens gradually: at 0.5 m and at infinity the blur is about as wide as the slit, which makes the picture as coarse along the line as it already is across it. If most of your scene is at another distance, focus the objective there instead.
 
 Then finish the assembly: scan head, port plug and lid (steps 10 to 12).
 
@@ -108,7 +108,7 @@ Roughly in this order. Each piece is small, and each one shows you something new
 
 1. **Grab a frame** with fixed exposure and gain, and show it.
 2. **Dark frame.** Cover the window, average a few frames, and subtract that from everything after.
-3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is.
+3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is. Once your own scale is fitted, look where 990 nm falls. By design it is 29 nm beyond the red edge of the sensor. If your spectrum sits further toward the red and 990 nm is on the sensor, do not use the columns beyond it: they also receive second-order light from 495 nm upward.
 4. **One line of the scene as spectra.** Average blocks of pixels: about 10 rows by 11 columns is one resolved point.
 5. **Move the mirror** from Python over the serial port: enable, home, move, read the replies.
 6. **Scan.** For each of the 179 positions from −178 to +178 in steps of 2: move, wait for the `EV MOVED` reply, grab a frame, store it. The stack is the data cube.

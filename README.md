@@ -15,6 +15,7 @@ It is built to be easy to put together. Three lenses and the slit sit in one pri
 | Optical design, modelled in Optiland | done |
 | Printable parts, modelled in FreeCAD, with a clearance check | done |
 | Order list, print list, assembly and alignment notes | done |
+| Independent review of the geometry, the printability and the optics, with its findings fixed | done |
 | Printed and assembled | not yet |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
@@ -32,7 +33,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 | Full picture | 40° wide and 18.2° tall: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 (OV9281, mono, global shutter, 1280 × 800, plain USB camera) |
 | Computer | a PC with two USB ports: one for the camera, one for the mirror controller |
-| Size | 136 × 61 × 73 mm with the motor and camera on (the base alone is 131 × 61 × 51 mm), about 200 g of filament |
+| Size | 137 × 65 × 73 mm with the motor and camera on (the base alone is 131 × 65 × 51 mm), about 220 g of filament at most |
 | To buy | one slit, about $130 |
 
 ## Where to start
@@ -56,7 +57,8 @@ optics/              the optical model (Optiland) and its results
   model.py             ray trace: wavelengths on the sensor, resolution, smile, light along the slit
   scan_geometry.py     does the mirror and its window pass the whole beam at every scan angle?
   light_budget.py      how many electrons per pixel to expect
-  results/             numbers (JSON) and figures from those three scripts
+  pupil_sensitivity.py how much the estimated pupil positions of the lenses matter
+  results/             numbers (JSON) and figures from those scripts
 cad/                 the printable parts (FreeCAD, scripted in Python)
   build.py             builds every part, checks clearances, writes the files below
   parts/               one script per part

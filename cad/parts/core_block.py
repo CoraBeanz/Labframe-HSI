@@ -92,7 +92,7 @@ def core_block():
         cyl_z(zt - (P.INSERT_M3_DEPTH - 0.5), zt + 1, P.INSERT_M3_HOLE / 2, P.X_CLAMP_SCREW, 0.0),
     ]
     for x, y in P.BLOCK_SCREWS:      # hold-down screws, heads deep in counterbores
-        cuts.append(cyl_z(zb - 1, zt + 1, P.M3_CLEAR / 2, x, y))
+        cuts.append(cyl_z(zb - 1, zt + 1, P.BLOCK_SCREW_CLEAR / 2, x, y))
         cuts.append(cyl_z(zb + P.BLOCK_SCREW_LEDGE, zt + 1, P.M3_HEAD_D / 2, x, y))
     return check("core_block", cut(body, cuts))
 
@@ -110,8 +110,8 @@ def slit_clamp():
     z0 = zt + P.CLAMP_HEEL                 # underside of the clamp body
     z1 = z0 + P.CLAMP_T
     x_rear = P.X_BLOCK_REAR - P.BLOCK_CHAMFER
-    x_tip_rear = P.X_SLOT_REAR - 0.15
-    z_tip = zc - 1.1
+    x_tip_rear = P.X_SLOT_REAR - 0.6       # well clear of the slot's rear wall: its top is the underside of a bridge
+    z_tip = zc - 0.9
     x_tip_front = xc + (zc - z_tip)        # the 45 degree face meets the tip here
     x_front = xc - 1.5
     z_front = zc + 1.5

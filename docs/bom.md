@@ -32,9 +32,9 @@ While it ships, the printed `blade_slit_disc` takes two pieces of snap-off blade
 | Arducam LN016 lens, 25 mm f/2 (17 mm head, 21 mm long) | Collimator | Threaded end toward the slit. |
 | Commonlands CIL161 lens, 16 mm f/2 (14 mm head, 16 mm long) | Camera lens | In the B0332's holder. |
 | Edmund 54-652 long-pass filter, GG-495, 12.5 mm | Order-sorting filter | |
-| 500 lines/mm grating film | Grating | A piece up to 16 × 16 mm. |
+| 500 lines/mm grating film | Grating | A piece about 15 × 15 mm. |
 | NEMA 8 stepper (StepperOnline 8HS11-0204S) with the printed mirror clamp, the 20 × 20 × 3 mm mirror and the 5 mm magnet | Scan mirror | Used exactly as it is. The clamp's STL is in [`cad/stl/reused/`](../cad/stl/reused/) in case it needs reprinting. |
-| A3144 hall sensor on its small breakout board | Mirror homing | Moves across as one piece. |
+| A3144 hall sensor on its small breakout board | Mirror homing | Its leads pass through the wall of the old housing, so either that wall is cut away or the sensor is unsoldered from the board and soldered back. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
 | Scan controller board (ESP32-DevKitC, TMC2209) and the 12 V supply | Mirror controller | Firmware unchanged. Plugs into the PC by USB. |
 | Halogen work light, CFL bulb, neon tester, white PTFE sheet | Light and calibration | |
 
@@ -49,15 +49,16 @@ Not used in this build: the galvo kit, the two uxcell M12 holders, the Jetson an
 | M3 × 8 socket-head screw | 11 | Core block hold-downs (2), slit clamp (1), motor plate (3), lid (3), camera plate (2) |
 | M3 washer | 2 | Under the two camera plate screws |
 | M2 × 5 screw | 8 | Camera board (4), motor to its plate (4, the ones already on the motor) |
-| M6 or 1/4"-20 screw | 2 | Through the base's two ears into the table. The slots are 6.6 mm wide and 50 mm apart, so they fit both 25 mm and 1 inch hole grids. |
+| M6 or 1/4"-20 screw | 2 | Through the base's two ears into the table. The slots are 6.6 mm wide and 50 mm apart, so they fit both 25 mm and 1 inch hole grids. There is room for a washer up to 16 mm across. |
 
 Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep.
 
 ## Consumables and tools
 
-- Soldering iron, for the heat-set inserts.
+- Soldering iron, for the heat-set inserts. A long, thin tip helps: two of the inserts sit 41 mm down inside the base.
 - 2.5 mm hex key with a long arm (the core block's hold-down screws sit 28 mm down their holes), and a 1.5 mm key for M2.
 - Calipers.
 - Kapton tape for the grating film and for tidying the hall sensor cable.
-- A drop of CA glue or hot glue for the hall sensor board.
+- A drop of CA glue or hot glue for the hall sensor board. Side cutters to free the sensor from the old housing, or a strip of 1 mm card if you unsolder it instead.
+- A 4 mm drill, only if a hold-down screw of the core block will not start.
 - For the optional blade slit only: a snap-off blade, CA glue and a 0.05 mm feeler gauge.

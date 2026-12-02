@@ -16,6 +16,9 @@ from FreeCAD import Vector as V
 PIL = P.PILASTER
 INS_R = P.INSERT_M3_HOLE / 2
 INS_D = P.INSERT_M3_DEPTH
+FREE = INS_R + P.PILASTER_WALL      # from the centre of an insert to a free face of its post
+ARM_LID_U = 3.5                     # the lid screw on the camera arm sits this far inside the camera wall
+EARS_X = (-45.0, 5.0)               # centres of the two table ears
 
 
 # --------------------------------------------------------------------------
@@ -66,32 +69,47 @@ def envelope(z0=None, z1=None):
 # --------------------------------------------------------------------------
 # Feature positions shared with the lid and the motor plate
 # --------------------------------------------------------------------------
-def plate_pilasters():
-    """The three posts the motor plate rests on: (x0, x1, y0, y1)."""
-    return [(P.X_CHAMBER, P.X_CHAMBER + PIL, P.Y_BACK, P.Y_BACK + PIL),            # back left
-            (P.X_PARTITION - PIL, P.X_PARTITION, P.Y_BACK, P.Y_BACK + PIL),        # back right
-            (P.X_CHAMBER, P.X_CHAMBER + PIL, P.Y_FENCE - PIL, P.Y_FENCE)]          # front left
-
-
-def lid_pilasters():
-    """The two square lid posts: (x0, x1, y0, y1). The third lid screw is on the arm."""
-    return [(P.X_BLOCK_FRONT, P.X_BLOCK_FRONT + PIL, P.Y_BACK, P.Y_BACK + PIL),
-            (P.X_GWALL_REAR + 3.0, P.X_GWALL_REAR + 3.0 + PIL, P.Y_FENCE - PIL, P.Y_FENCE)]
-
-
-def _centre(r):
-    return (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
-
-
 def plate_screws():
-    return [_centre(r) for r in plate_pilasters()]
+    """(x, y) of the three motor plate screws: back left, back right and front
+    left corner of the scan chamber."""
+    h = PIL / 2
+    return [(P.X_CHAMBER + h, P.Y_BACK + h), (P.X_PARTITION - h, P.Y_BACK + h), (P.X_CHAMBER + h, P.Y_FENCE - h)]
+
+
+def _lid_post_screws():
+    """The two lid screws that sit in square posts. The first post stands in the
+    corner behind the partition, beside the core block, and stops BLOCK_SIDE_GAP
+    short of it. The second stands against the front wall past the grating wall."""
+    return [(P.X_BLOCK_FRONT + PIL / 2, -P.BLOCK_HALF - P.BLOCK_SIDE_GAP - FREE),
+            (P.X_GWALL_REAR + 3.0 + PIL / 2, P.Y_FENCE - PIL / 2)]
 
 
 def lid_screws():
-    """(x, y) of the three lid screws."""
-    pts = [_centre(r) for r in lid_pilasters()]
-    pts.append(P.arm_point(P.U_WALL - 3.5, P.V_WALL_NEG + 3.25))
+    """(x, y) of the three lid screws. The third is on the camera arm."""
+    pts = _lid_post_screws()
+    pts.append(P.arm_point(P.U_WALL - ARM_LID_U, P.V_WALL_NEG + 3.25))
     return pts
+
+
+def _post_rect(c, x0=None, x1=None, y0=None, y1=None):
+    """Outline (x0, x1, y0, y1) of the post round an insert at c. A side given as
+    a number is a wall face the post stands against. A side left out is free and
+    gets PILASTER_WALL of plastic round the hole."""
+    return (c[0] - FREE if x0 is None else x0, c[0] + FREE if x1 is None else x1,
+            c[1] - FREE if y0 is None else y0, c[1] + FREE if y1 is None else y1)
+
+
+def plate_pilasters():
+    """The three posts the motor plate rests on: (x0, x1, y0, y1)."""
+    a, b, c = plate_screws()
+    return [_post_rect(a, x0=P.X_CHAMBER, y0=P.Y_BACK), _post_rect(b, x1=P.X_PARTITION, y0=P.Y_BACK),
+            _post_rect(c, x0=P.X_CHAMBER, y1=P.Y_FENCE)]
+
+
+def lid_pilasters():
+    """The two square lid posts: (x0, x1, y0, y1)."""
+    a, b = _lid_post_screws()
+    return [_post_rect(a, x0=P.X_BLOCK_FRONT, y0=P.Y_BACK), _post_rect(b, y1=P.Y_FENCE)]
 
 
 def _post(r, z1):
@@ -107,7 +125,7 @@ def _post(r, z1):
 def arm_pilaster_neg():
     """Post in the back corner of the camera wall (arm coordinates: u0, u1, v0, v1).
     It carries one camera clamp insert and one lid insert."""
-    return (P.U_WALL - 7.0, P.U_WALL, P.V_WALL_NEG, -P.CAM_CLAMP_V + 4.25)
+    return (P.U_WALL - ARM_LID_U - FREE, P.U_WALL, P.V_WALL_NEG, -P.CAM_CLAMP_V + 4.25)
 
 
 def arm_pilaster_pos():
@@ -145,8 +163,8 @@ def base():
     add.append(to_arm(box(u0, u1 + 1, v0 - 1, v1, zf - 1, zt)))
     u0, u1, v0, v1 = arm_pilaster_pos()
     post = to_arm(box(u0, u1 + 1, v0, v1, zb, 6.0))
-    probe = to_arm(cyl_x(P.U_PLATE - INS_D, P.U_PLATE, INS_R + 1.2, P.CAM_CLAMP_V, 0.0))
-    if probe.common(env).Volume > 0.999 * probe.Volume:
+    probe = to_arm(cyl_x(P.U_PLATE - INS_D, P.U_PLATE, INS_R + P.PILASTER_WALL, P.CAM_CLAMP_V, 0.0))
+    if probe.common(env).Volume > 0.9999 * probe.Volume:
         post = post.common(env)                 # the insert fits inside the walls: trim the post flush
     add.append(post)
     # lens rest: a ring on a post, with two gussets toward the camera wall
@@ -162,10 +180,11 @@ def base():
     add.append(box(hx0, hx1, hy0 - 1.6, hy0, zf - 1, P.HALL_Z))
     add.append(box(hx0, hx1, hy1, hy1 + 1.6, zf - 1, P.HALL_Z))
     add.append(box(hx0, hx1, hy0 - 1.6, hy1 + 1.6, P.HALL_Z - P.HALL_SHELF_T, P.HALL_Z))
-    # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids)
+    # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids).
+    # 3 mm of plastic past each end of a slot, and room for a 16 mm washer beside the wall
     y_out = P.Y_BACK - P.WALL_T
-    for xc in (-47.0, 3.0):
-        add.append(box(xc - 8, xc + 8, y_out - 14, y_out + 1, zb, zb + 5.0))
+    for xc in EARS_X:
+        add.append(box(xc - 10, xc + 10, y_out - 15.5, y_out + 1, zb, zb + 5.0))
 
     body = fuse([shell] + add)
 
@@ -191,7 +210,9 @@ def base():
     cuts.append(to_arm(teardrop_x(P.U_WALL - EPS, P.U_PLATE + EPS, P.CAM_WALL_OPENING_D / 2)))
     rb = P.REST_BORE_D / 2
     lift = rb - P.CAM_HEAD_D / 2
-    cuts.append(to_arm(teardrop_x(ru0 - EPS, ru1 + EPS, rb, 0.0, lift)))
+    # (the teardrop's peak is cut off below the top of the ring, so the ring stays closed)
+    cuts.append(to_arm(teardrop_x(ru0 - EPS, ru1 + EPS, rb, 0.0, lift).common(
+        box(ru0 - 1, ru1 + 1, -rr, rr, -rr, rr - 1.5))))
     cuts.append(to_arm(cone_x(ru1 - 0.8, ru1 + EPS, rb, rb + 0.8, 0.0, lift)))
     # heat-set insert holes: block hold-downs, motor plate, lid, camera plate
     for x, y in P.BLOCK_SCREWS:
@@ -205,12 +226,13 @@ def base():
     # tripod nut under the core block: 1/4"-20 hex nut dropped in from the top
     cuts.append(hexagon_z(zb + 1.5, P.BLOCK_BOTTOM + EPS, 11.5))
     cuts.append(cyl_z(zb - 1, zb + 2, 3.4))
-    # hall sensor pocket, open toward +X so sensor and breakout slide on together
+    # hall sensor pocket, open toward +X so sensor and breakout slide on together. Its floor is
+    # thinner than the gap between the old sensor and its board, which leaves room for bridge sag
     cuts.append(box(P.HALL_X - P.HALL[1] / 2 - 0.15, hx1 + EPS, P.HALL_Y - P.HALL[0] / 2 - 0.2,
-                    P.HALL_Y + P.HALL[0] / 2 + 0.2, P.HALL_Z - P.HALL[2] - 0.21, P.HALL_Z + EPS))
+                    P.HALL_Y + P.HALL[0] / 2 + 0.2, P.HALL_Z - P.HALL_SHELF_T + P.HALL_POCKET_FLOOR, P.HALL_Z + EPS))
     # table screw slots
-    for xc in (-47.0, 3.0):
-        yc = y_out - 7.5
+    for xc in EARS_X:
+        yc = y_out - 8.5
         cuts.append(fuse([box(xc - 3.7, xc + 3.7, yc - 3.3, yc + 3.3, zb - 1, zb + 6),
                           cyl_z(zb - 1, zb + 6, 3.3, xc - 3.7, yc), cyl_z(zb - 1, zb + 6, 3.3, xc + 3.7, yc)]))
 
