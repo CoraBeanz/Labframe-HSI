@@ -7,54 +7,54 @@
   ],
   "percent_lost_at_the_end_of_the_line": {
     "as designed": {
-      "517": 0.4,
-      "740": -0.4,
-      "951": 4.9
+      "517": 1.1,
+      "740": -0.1,
+      "951": 5.4
     },
     "objective chief ray angle 9 deg instead of 6": {
-      "517": 0.4,
-      "740": -0.4,
-      "951": 4.9
+      "517": 1.1,
+      "740": -0.1,
+      "951": 5.4
     },
     "objective chief ray angle 12 deg instead of 6": {
-      "517": 0.8,
-      "740": -0.4,
-      "951": 6.3
+      "517": 1.6,
+      "740": -0.1,
+      "951": 6.7
     },
     "objective chief ray angle 15 deg instead of 6": {
-      "517": 5.6,
-      "740": 0.5,
-      "951": 10.8
+      "517": 6.3,
+      "740": 0.9,
+      "951": 11.3
     },
     "camera lens pupil 3.5 mm behind its front instead of 5.0": {
-      "517": -0.1,
-      "740": -0.2,
-      "951": 2.7
+      "517": 0.0,
+      "740": -0.1,
+      "951": 2.9
     },
     "camera lens pupil 6.5 mm behind its front instead of 5.0": {
-      "517": 2.9,
-      "740": -0.3,
-      "951": 7.1
+      "517": 3.1,
+      "740": -0.0,
+      "951": 7.2
     },
     "camera lens pupil 8.0 mm behind its front instead of 5.0": {
       "517": 5.5,
-      "740": 0.3,
-      "951": 8.4
+      "740": 0.6,
+      "951": 8.8
     },
     "collimator aperture 0 mm behind its front instead of 5": {
-      "517": -0.6,
-      "740": -0.4,
-      "951": 2.9
+      "517": -0.0,
+      "740": -0.1,
+      "951": 3.3
     },
     "collimator aperture 10 mm behind its front instead of 5": {
-      "517": 4.2,
-      "740": 1.7,
-      "951": 8.7
+      "517": 4.7,
+      "740": 1.9,
+      "951": 9.0
     },
     "collimator aperture 15 mm behind its front instead of 5": {
-      "517": 8.6,
-      "740": 6.1,
-      "951": 13.1
+      "517": 9.4,
+      "740": 6.6,
+      "951": 13.6
     }
   },
   "note": "Light at the end of the line compared with the middle of the line at the same wavelength. A small negative number is sampling noise, not a gain."

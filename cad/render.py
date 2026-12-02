@@ -26,7 +26,7 @@ COLOURS = {
     "port_plug": "#3d7fc4",
     "objective_lens": "#2b2b2b", "collimator_lens": "#2b2b2b", "camera_lens": "#2b2b2b",
     "slit_disc": "#111111", "long_pass_filter": "#f2c200", "camera_board": "#1f6b3a",
-    "stepper_motor": "#55595e", "hall_sensor": "#111111", "mirror_clamp": "#d9534f",
+    "stepper_motor": "#55595e", "hall_sensor": "#111111", "hall_board": "#1f6b3a", "mirror_clamp": "#d9534f",
     "mirror": "#bfe3f2", "magnet": "#888888",
 }
 
@@ -105,15 +105,15 @@ def scene(meshes, hide=(), clip=None, opacity=None, rays=False, size=(1800, 1200
     return p
 
 
-# name: (label, side of the part the label goes on, nudge along X, nudge along Z)
+# name: (label, where it goes (L, R: beside the part, B: under it, C: on its face), nudge along X, nudge along Z)
 LABELS = {
     "lid": ("lid", "R", 0, 0), "slit_clamp": ("slit clamp", "R", 0, 0), "slit_disc": ("slit", "R", 0, 0),
-    "core_block": ("core block", "L", 0, -13), "collimator_lens": ("25 mm lens\n(collimator)", "R", 0, -12),
+    "core_block": ("core block", "C", 0, 2), "collimator_lens": ("25 mm lens\n(collimator)", "R", 1, -3),
     "objective_lens": ("12 mm lens\n(objective)", "L", 0, 0),
-    "long_pass_filter": ("long-pass filter", "R", 0, 0), "grating_cartridge_film": ("grating cartridge", "R", 0, 0),
+    "long_pass_filter": ("long-pass filter", "R", 0, 0), "grating_cartridge_film": ("grating cartridge", "R", 3, 0),
     "stepper_motor": ("NEMA 8 motor", "L", 0, 0), "motor_plate": ("motor plate", "L", 0, 0),
     "mirror_clamp": ("mirror clamp\nand mirror", "L", 0, -4), "port_plug": ("port plug", "L", 0, 0),
-    "camera_plate": ("camera plate", "B", 0, 0), "camera_board": ("USB camera with\nthe 16 mm lens", "R", 0, 0),
+    "camera_plate": ("camera plate", "B", 0, 0), "camera_board": ("USB camera with\nthe 16 mm lens", "R", 5, 0),
     "base": ("base", "B", 0, 0),
 }
 
@@ -138,16 +138,18 @@ def exploded(meshes):
         m.translate(move.get(name, 0 * up), inplace=True)
         moved[name] = m
     p = scene(moved, size=(2000, 1700))
-    side = {"L": ([], []), "R": ([], []), "B": ([], [])}
+    side = {"L": ([], []), "R": ([], []), "B": ([], []), "C": ([], [])}
     for name, (text, where, dx, dz) in LABELS.items():
         if name not in moved:
             continue
         b = moved[name].bounds
         ym, zm = (b[2] + b[3]) / 2, (b[4] + b[5]) / 2
-        at = {"L": [b[0] - 4, ym, zm], "R": [b[1] + 4, ym, zm], "B": [(b[0] + b[1]) / 2, b[2], b[4] - 9]}[where]
+        # L and R: beside the part. B: under it. C: on its face toward the viewer, where there is no room beside it
+        at = {"L": [b[0] - 4, ym, zm], "R": [b[1] + 4, ym, zm], "B": [(b[0] + b[1]) / 2, b[2], b[4] - 9],
+              "C": [(b[0] + b[1]) / 2, b[2], zm]}[where]
         side[where][0].append([at[0] + dx, at[1], at[2] + dz])
         side[where][1].append(text)
-    for where, just in (("L", "right"), ("R", "left"), ("B", "center")):
+    for where, just in (("L", "right"), ("R", "left"), ("B", "center"), ("C", "center")):
         pts, txt = side[where]
         if pts:
             p.add_point_labels(np.array(pts), txt, font_size=24, text_color="black", shape=None,

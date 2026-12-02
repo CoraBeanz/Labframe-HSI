@@ -1,6 +1,6 @@
 # Labframe-HSI design report
 
-*Written on 2 December 2026, and revised the same day after an independent review (section 10.3). This report describes the design as it stands in this repository on that date: what was asked for, what was decided and why, how it was checked, and what is still open. Everything in it is designed and checked in software. Nothing has been printed or assembled yet.*
+*Written on 2 December 2026, and revised twice the same day: after the first round of an independent review, and after the first half of the second (section 10.3). This report describes the design as it stands in this repository on that date: what was asked for, what was decided and why, how it was checked, and what is still open. Everything in it is designed and checked in software. Nothing has been printed or assembled yet.*
 
 ## 1. Summary
 
@@ -16,14 +16,14 @@ It is built from eight printed parts and the lenses, filter, grating film, mirro
 |---|---|
 | Type | push-broom imaging spectrograph with a scan mirror |
 | Wavelengths | 507 to 961 nm on the sensor, 0.36 nm per pixel |
-| Spectral resolution | about 4 nm, set by the 50 µm slit |
+| Spectral resolution | about 4 nm, set by the 50 µm slit. The lenses' own blur, which is not modelled, adds to it |
 | One line of sight | 18.2° tall and 0.24° thick: 320 mm by 4.2 mm at 1 m |
 | Full picture | 40° wide, 179 lines: about 730 mm by 320 mm at 1 m |
 | Sensor | Arducam B0332 USB camera (OV9281, mono, global shutter, 1280 × 800) |
 | Computer | a Windows PC, one USB cable to the camera and one to the mirror controller |
-| Printed parts | eight, plus a small test coupon. About 174 cm³ if printed solid, so 220 g of filament at most |
+| Printed parts | eight, plus a small test coupon. About 173 cm³ if printed solid, so 220 g of filament at most |
 | Size | 137 × 65 × 73 mm with the motor and camera on |
-| Adjustments | five, each made once on the screen and then locked |
+| Adjustments | five, each made once on the screen. Four are then locked. The objective's focus is set again only when the working distance changes |
 | To buy | one slit, Thorlabs S50LK, $130.24 |
 
 ### Where it stands
@@ -33,19 +33,21 @@ It is built from eight printed parts and the lenses, filter, grating film, mirro
 | Optical design, modelled in Optiland, for the 500 lines/mm film and for an optional 300 lines/mm glass grating | done |
 | Printable parts, scripted in FreeCAD, with automatic clearance and mesh checks | done |
 | Order list, print list, assembly, alignment and first-light instructions | done |
-| Independent review of the geometry, the printability and the optics, with its findings fixed | done (section 10.3) |
+| Independent review in two rounds: first the geometry, the printability and the optics, then the fixes and the documents. Findings fixed | first round and half of the second done (section 10.3) |
 | Printing and assembly | not started |
 | First light, calibration and scanning code | not started, and yours to write |
 
-### What changed in this revision
+### What changed since the first version
 
-The first version of this report was followed by an independent review. It found 33 things. None was rated a blocker, six were rated major, and all 33 are dealt with (section 10.3 and Appendix D). For someone who read the first version, these are the changes that matter:
+The first version of this report was followed by an independent review in two rounds (section 10.3). The first round found 33 things and the first half of the second found 29. None was rated a blocker, seven were rated major, and all 62 are dealt with (Appendices D and E). For someone who read an earlier version, these are the changes that matter:
 
-- **Every printed part changed a little, except the camera plate and the stand-in slit disc.** Print only from the files as they are now.
+- **Every printed part changed a little, except the camera plate and the stand-in slit disc.** The base and the core block changed once more in the second round. Print only from the files as they are now.
 - **One assembly step was wrong.** The hall sensor and its board do not come out of the old housing as one piece. The old wall has to be cut away, or the sensor unsoldered (section 7).
 - **Two stated ranges got narrower.** The 25 mm lens's back focus has to be about 8 to 11 mm, not 7 to 12, and the depth of the slit's foil in its disc 0 to 1.25 mm, not up to 1.7. A caliper reading of the back focus between 8.5 and 10.5 mm means print as it is.
 - **The picture is sharp from 0.65 m to 2.2 m** when the objective is focused at 1 m, not "from 0.5 m to the far wall".
-- **The headline optical numbers hold.** 507 to 961 nm, 0.36 nm per pixel. The resolution is now exactly 4.0 nm and the smile 4.2 to 8.4 pixels, after a small error in the model was fixed.
+- **The clean part of the spectrum ends near 970 nm, not 990 nm** (second round). The yellow filter's edge is a slope, not a wall, so a little second-order light arrives earlier than the first version said. As designed the sensor ends at 961 nm, 9 nm short of it, so a build that comes out as drawn is not affected. The rule for a build whose spectrum comes out shifted is now: do not use columns beyond 970 nm (section 5.6).
+- **The scan chamber is not a mirror image of the old head**, as earlier versions said. It is the same hand, so nothing in the geometry asks for the motor's direction to change. The direction is still worth checking on the first run, because the firmware has so far only run against a simulated rig (section 7).
+- **The headline optical numbers hold.** 507 to 961 nm, 0.36 nm per pixel. The resolution the slit sets is 4.0 nm and the smile is 4.2 to 8.4 pixels, after a small error in the model was fixed. The lenses' own blur is not modelled and will add to the 4.0 nm.
 
 ### What to do next
 
@@ -87,7 +89,7 @@ Changed, and why:
 | Previous build | This design | Why |
 |---|---|---|
 | The objective, the slit and the grating each sat on their own plate, and each plate slid into its own slots in the housing | Objective, slit and collimator sit in one printed block, on one bore | Every sliding fit has play, and the parts that most need to line up were on different plates. This is the likely source of the "shaky tolerances" |
-| Slit made of two razor blades set with a feeler gauge | A made 50 µm slit in a 1 inch disc | Even width along its whole length, and a disc is easy to seat |
+| Slit made of two pieces of snap-off knife blade set with a feeler gauge | A made 50 µm slit in a 1 inch disc | Even width along its whole length, and a disc is easy to seat |
 | A field lens right behind the slit | No field lens | With the 12 mm lens as the objective the light already leaves near the axis (section 5.2) |
 | A washer with a 4 mm hole in front of the objective as the aperture stop | The camera lens's own opening is the stop | One part less, and a small pupil mismatch costs little |
 | Raspberry Pi camera sensor on a ribbon cable to a Jetson Nano | Mono, global-shutter USB camera on the PC | Your preference, and a mono sensor suits a spectrograph better than a colour one |
@@ -148,11 +150,11 @@ That leaves the 25 mm lens as the collimator. The ratio of the last two focal le
 
 ### 5.3 The model
 
-[`optics/model.py`](../optics/model.py) builds the instrument in Optiland and traces rays through it. The three lenses have no published prescriptions, so each one is modelled as a perfect thin lens with the right focal length and with its pupil in the right place. Every real opening is in the model as an aperture: the collimator's 12.5 mm aperture, the opening in the grating wall, the filter, the hole between filter and grating, the cartridge and the camera lens's pupil. Three more openings are left out because the beam clears them, which was worked out by hand: the field mask in front of the slit (by 0.7 mm along the slit and 1.1 mm across it), the bore behind the slit (by 1.3 mm) and the hole in the grating wall behind the cartridge (by 0.7 mm).
+[`optics/model.py`](../optics/model.py) builds the instrument in Optiland and traces rays through it. The three lenses have no published prescriptions, so each one is modelled as a perfect thin lens with the right focal length and with its pupil in the right place. Every real opening is in the model as an aperture: the collimator's 12.5 mm aperture, the opening in the grating wall, the filter, the hole between filter and grating, the cartridge and the camera lens's pupil. Three more openings are left out because the beam clears them: the field mask in front of the slit (by 0.7 mm along the slit and 1.2 mm across it), the bore behind the slit (by 1.4 mm) and the hole in the grating wall behind the cartridge (by 1.0 mm). [`optics/margins.py`](../optics/margins.py) follows the beam through all three and writes those clearances.
 
 This is enough to answer what the design depends on: which wavelength lands where, how much spectral lines curve, how much light gets through from each point of the slit, and how big the beam is on every part. It does not predict lens blur. Section 12 comes back to that.
 
-The model reads every dimension from [`parameters.py`](../parameters.py), the same file the CAD reads. Its numbers are tagged with where they came from. There are 123 tags: 60 design choices, 39 from vendor drawings, listings and datasheets, 12 taken from the previous build's CAD and firmware, 6 measured, and 6 estimates. The estimates are the ones to watch, and section 10.4 names them.
+The model reads every dimension from [`parameters.py`](../parameters.py), the same file the CAD reads. Its numbers are tagged with where they came from. There are 130 tags: 62 design choices, 42 from vendor drawings, listings and data sheets, 14 taken from the previous build's CAD and firmware, 6 measured, and 6 estimates. The estimates are the ones to watch, and section 10.4 names them.
 
 ### 5.4 Results
 
@@ -162,12 +164,12 @@ All from [`optics/results/summary_500.json`](../optics/results/summary_500.json)
 |---|---|---|
 | Camera arm angle | 21.72° | 13.00° |
 | Wavelengths on the sensor | 507 to 961 nm | 348 to 1141 nm |
-| Usable without order overlap | 507 to 961 nm | 495 to 990 nm |
+| Usable without order overlap | 507 to 961 nm | 495 to 970 nm |
 | nm per pixel | 0.357 | 0.625 |
 | Spread on the sensor | 8.4 µm per nm | 4.8 µm per nm |
 | Slit image on the sensor | 33 to 36 µm, 11 to 12 pixels | 32 to 33 µm, 11 pixels |
 | Spectral resolution | 4.0 nm | 6.7 nm |
-| Smile at the ends of the slit | 4.2 to 8.4 pixels | 2.4 to 4.8 pixels |
+| Smile at the ends of the slit | 4.2 to 8.4 pixels | 2.4 to 4.6 pixels |
 | Keystone at the ends of the slit | 2.8 pixels | 1.1 pixels |
 | Field along the slit | 18.2° (320 mm at 1 m) | the same |
 | Line thickness | 4.2 mrad, 0.24° (4.2 mm at 1 m) | the same |
@@ -175,7 +177,7 @@ All from [`optics/results/summary_500.json`](../optics/results/summary_500.json)
 | Cone accepted at the slit | f/3.2 | the same |
 | Zero order lands | 6.2 mm from the sensor centre | 3.6 mm from the sensor centre |
 
-For the 300 lines/mm grating the slit image, the smile and the keystone are given for its usable range, 495 to 990 nm.
+For the 300 lines/mm grating the slit image, the smile and the keystone are given for its usable range, 495 to 970 nm. Beyond 970 nm its sensor also receives second-order light (section 5.6).
 
 ![Wavelength against pixel column, and the curve of a spectral line](../optics/results/spectrum_map_500.png)
 
@@ -193,21 +195,23 @@ That result depends on where the pupils and apertures sit inside the three lense
 
 | If the estimate is wrong like this | Light lost at the ends of the line |
 |---|---|
-| As designed | under 1% at 517 nm, 5% at 951 nm |
+| As designed | 1% at 517 nm, 5% at 951 nm |
 | The objective's light leaves at up to 9° instead of the listed 6° | no change |
-| The objective's light leaves at 12° | 1% at 517 nm, 6% at 951 nm |
-| The camera lens's pupil sits 8 mm behind its front instead of 5 mm | 6% at 517 nm, 8% at 951 nm |
+| The objective's light leaves at 12° | 2% at 517 nm, 7% at 951 nm |
+| The objective's light leaves at 15° | 6% at 517 nm, 1% at 740 nm, 11% at 951 nm |
+| The camera lens's pupil sits 8 mm behind its front instead of 5 mm | 6% at 517 nm, 1% at 740 nm, 9% at 951 nm |
 | The camera lens's pupil sits 3.5 mm behind its front | none at 517 nm, 3% at 951 nm |
-| The collimator's aperture sits 10 mm behind its front instead of 5 mm | 4% at 517 nm, 2% at 740 nm, 9% at 951 nm |
+| The collimator's aperture sits 10 mm behind its front instead of 5 mm | 5% at 517 nm, 2% at 740 nm, 9% at 951 nm |
+| The collimator's aperture sits 15 mm behind its front | 9% at 517 nm, 7% at 740 nm, 14% at 951 nm |
 | The collimator's aperture sits at its front | none at 517 nm, 3% at 951 nm |
 
-So the objective has room to spare. The camera lens's pupil and the collimator's aperture can each cost a few percent in the corners of the picture if they sit deeper in their lenses than estimated. It is a smooth fall-off in every case, and dividing by a white reference removes it. [`optics/pupil_sensitivity.py`](../optics/pupil_sensitivity.py) writes this table.
+So the objective has room to spare up to about 12°. The camera lens's pupil and the collimator's aperture cost more light in the corners of the picture the deeper they sit in their lenses: up to 14% in the worst case tried. It is a smooth fall-off in every case, and dividing by a white reference removes it. [`optics/pupil_sensitivity.py`](../optics/pupil_sensitivity.py) writes these cases and one more (the camera lens's pupil at 6.5 mm).
 
 ### 5.6 The orders that are not wanted
 
 A grating makes more than one spectrum.
 
-- **Second order.** Second-order light of wavelength λ lands where first-order light of 2λ lands. The filter blocks everything below 495 nm, so the first second-order light lands where 990 nm would be, and that is past the end of the sensor at 961 nm. As designed, the whole range is clean. The margin is 29 nm, which is 0.26 mm on the sensor. A build whose spectrum has come out shifted by more than that toward the red (section 5.9) sees 990 nm and beyond in its last columns, with some second-order green light on top. The rule that always holds: do not use columns that the wavelength calibration places beyond 990 nm.
+- **Second order.** Second-order light of wavelength λ lands where first-order light of 2λ lands. The yellow filter is there to stop it, but its edge is a slope, not a wall. Through its 3 mm of glass it passes half the light at 495 nm, 20% at 490 nm, about 2% at 485 nm and 0.3% at 480 nm ([SCHOTT's data sheet for GG495](https://media.schott.com/api/public/content/5af03aa625f84f09ab2c9e82fb434127), with the two surface reflections counted in). Second-order light therefore creeps in from about 970 nm upward: under 1% of the signal at 970 nm, of the order of 10% at 980 nm, and more beyond. The sensor ends at 961 nm, where it is about 0.1%, so as designed the whole range is clean. The margin is 9 nm, which is 0.08 mm on the sensor. A build whose spectrum has come out shifted by more than that toward the red (section 5.9) has columns beyond 970 nm, with second-order blue-green light on top of the signal there. The rule that always holds: do not use columns that the wavelength calibration places beyond 970 nm. [`optics/margins.py`](../optics/margins.py) writes these figures. The strengths are rough, good to a factor of a few: they assume a halogen lamp, the sensor curve of the light estimate, and a film half as efficient in second order as in first. The edge of an individual filter may also sit up to 6 nm either side of 495 nm.
 - **Zero order.** Light the grating does not bend enters the camera lens 21.7° off its axis and lands 6.2 mm from the sensor's centre. The sensor reaches only 1.9 mm from its centre, so the zero order misses it and ends on the inside of the camera's lens holder. Some of it will scatter. If the dark parts of the spectrum look grey, this is the first suspect, and [design_notes.md](design_notes.md#stray-light) says what to do.
 
 ### 5.7 The scan mirror and its window
@@ -216,7 +220,7 @@ A grating makes more than one spectrum.
 
 *The scan chamber from above, with the mirror and the beam at both ends and the middle of the scan.*
 
-The mirror, its clamp and the motor are those of the previous build. The mirror's face is 7.1 mm from the motor shaft, so the beam walks 1.4 mm across the mirror as it turns. [`optics/scan_geometry.py`](../optics/scan_geometry.py) follows the full beam, for every point of the slit, over the whole ±20° scan. The beam stays at least 3.4 mm inside the mirror's edge and 1.4 mm inside the window. The script stops with an error if either margin goes negative.
+The mirror, its clamp and the motor are those of the previous build. The mirror's face is 7.1 mm from the motor shaft, so the beam walks across the mirror as it turns: up to 1.4 mm from the middle, 2.6 mm from end to end. [`optics/scan_geometry.py`](../optics/scan_geometry.py) follows the full beam, for every point of the slit, over the whole ±20° scan. The beam stays at least 3.4 mm inside the mirror's edge and 1.4 mm inside the window. The script stops with an error if either margin goes negative.
 
 The line of sight is vertical and stays vertical and straight at every scan angle, because the mirror turns about a vertical shaft.
 
@@ -231,7 +235,7 @@ The line of sight is vertical and stays vertical and straight at every scan angl
 
 [`optics/light_budget.py`](../optics/light_budget.py) estimates the signal from named assumptions: a bare 50 W halogen bulb 0.5 m from a matte surface of 50% reflectance, a 30 ms exposure, the film grating at 20% efficiency, and 10% of the light surviving the whole path.
 
-| Wavelength | Electrons per pixel | Per resolved element (11 × 10 pixels) | Signal to noise per element |
+| Wavelength | Electrons per pixel | Per resolved element (11 × 10 pixels) | Best possible signal to noise per element |
 |---|---|---|---|
 | 520 nm | 11 | 1300 | 36 |
 | 600 nm | 24 | 2800 | 53 |
@@ -240,7 +244,7 @@ The line of sight is vertical and stays vertical and straight at every scan angl
 | 900 nm | 12 | 1400 | 38 |
 | 950 nm | 8 | 940 | 31 |
 
-This is good to a factor of two or three, no better. The sensor's sensitivity curve and the film's efficiency are guesses. What it means in practice: use a halogen lamp close to the scene, with a reflector if possible (about four times more light than a bare bulb), expect 30 to 200 ms per line, use the camera's gain, and add pixels together. At 100 ms per line a full scan takes about 20 seconds. Halogen is the right lamp because its spectrum is smooth and reaches into the infrared. White LEDs stop at about 700 nm.
+This is good to a factor of two or three, no better. The sensor's sensitivity curve and the film's efficiency are guesses. The last column is the square root of the electron count, which is the limit set by the light itself. The camera's read noise and its 8-bit output are not in it, so the real figure is lower, most of all where the signal is small. What it means in practice: use a halogen lamp close to the scene, with a reflector if possible (about four times more light than a bare bulb), expect 30 to 200 ms per line, use the camera's gain, and add pixels together. At 100 ms per line a full scan takes about 20 seconds. Halogen is the right lamp because its spectrum is smooth and reaches into the infrared. White LEDs stop at about 700 nm.
 
 ### 5.9 How far things can be off
 
@@ -253,13 +257,13 @@ This is good to a factor of two or three, no better. The sensor's sensitivity cu
 | Slit turned in its plane, 1° | Spectral lines lean 15 pixels top to bottom | Slit clocking |
 | Objective focus | ±80 µm before the line blurs | A sixth of a turn of the lens |
 | Camera lens and collimator focus | ±20 µm at the sensor, ±50 µm at the collimator | A tenth of a turn of the collimator |
-| 25 mm lens back focus different from 9 mm | Works from about 8 to 11 mm. The lens runs out of thread travel at 7 and at 12 mm | Collimator focus travel: 2 mm inward, 3 mm outward |
+| 25 mm lens back focus different from 9 mm | Works from about 8 to 11 mm. At 7 mm the lens reaches the end of the thread, and at 12 mm its front meets the grating wall | Collimator focus travel: 2 mm inward, 3 mm outward |
 | Slit foil depth in its disc | Any depth from 0 to 1.25 mm works, which is every depth it can have if the face nearer the foil points at the objective | Objective and collimator focus |
 | Scan mirror height on the shaft, 1 mm | Nothing: 4 mm of spare mirror above and below the beam | |
 
 The pattern is that position errors of printed parts only shift the spectrum, and the wavelength calibration absorbs a shift. Nothing printed has to be accurate to better than a few tenths of a millimetre. The two things that do need care, focus and rotation, are adjustments made on the screen.
 
-The first three rows add up if they happen to push the same way, and that matters at one place only: the 29 nm between the red edge of the sensor and the first second-order light (section 5.6).
+The first three rows add up if they happen to push the same way, and that matters at one place only: the 9 nm between the red edge of the sensor and the first second-order light (section 5.6). Any one of the three can use that up. The cure is the rule of section 5.6, not a tighter print: columns beyond 970 nm are left out, and the same shift brings as many columns into use at the other end, down to the filter's edge at 495 nm.
 
 The back focus and the foil depth share the collimator's travel. The collimator has to move by (back focus − 9 mm) + (foil depth − 0.6 mm), and that sum has to stay between −1.7 and +2.7 mm to leave a little room for finding focus. The objective follows the foil depth alone. At the deepest foil it still has 0.95 mm of travel in hand, more than the 0.6 mm that the tolerances on its own drawing can add up to.
 
@@ -269,7 +273,7 @@ What matters more than accuracy is that nothing moves afterwards. A collimator t
 
 ![Exploded view with every part named](../cad/renders/exploded.png)
 
-*Every part, pulled apart. Blue, orange, green and grey parts are printed. Black and dark parts are reused or bought.*
+*Every part, pulled apart. The printed parts are grey (base and lid), orange (core block), blue (slit clamp, camera plate, motor plate, port plug) and light green (grating cartridge). The red mirror clamp, the pale blue mirror, the yellow filter, the dark green camera board and the black and dark grey parts are reused or bought.*
 
 ### 6.1 The rules the printed parts follow
 
@@ -325,11 +329,11 @@ The block is 32.1 mm long, 34 mm wide and 32 mm tall. From front to rear it has 
 
 The base is one print, 131 × 65 × 51 mm, with a 3 mm floor and 3 mm walls. The optical axis is 24 mm above the floor. Its compartments, from the mirror end:
 
-- **Scan chamber.** The mirror turns here. A 24 by 22 mm window in the front wall is where the instrument looks out. A round port in the end wall lets the instrument look straight out, without the mirror, during alignment, and is plugged afterwards. Three posts carry the motor plate. A small shelf low in the chamber holds the hall sensor 1.0 mm under the magnet's path.
+- **Scan chamber.** The mirror turns here. A 24 by 22 mm window in the front wall is where the instrument looks out. A round port in the end wall lets the instrument look straight out, without the mirror, during alignment, and is plugged afterwards. Three posts carry the motor plate. A small shelf low in the chamber holds the hall sensor 1.0 mm under the magnet's path. The shelf stops 13.1 mm short of the corner post beside it, so that the old sensor's 12.4 mm board can be lowered in flat and then slid on.
 - **Partition.** A wall with a hole for the objective. The core block's front face seats against it.
-- **Pad.** A raised platform that the core block sits on, with two inserts for its hold-down screws and a pocket for a tripod nut. The screws pass through 3.8 mm holes in the block, wide enough that the three seat faces place the block and the screws do not.
+- **Pad.** A raised platform that the core block sits on, with two inserts for its hold-down screws and a pocket for a tripod nut. The screws pass through 3.8 mm holes in the block, and their heads sit in 6.6 mm counterbores. That lets the block settle 0.4 mm either way, so the three seat faces place it and the screws do not.
 - **Grating wall.** A thick cross wall with two slots in its top. The filter drops into the narrow one and the grating cartridge into the wide one. The wall closes off the camera compartment, so the only way through is the hole on the axis.
-- **Camera wall.** The end wall, printed at 21.7° to the axis. A ring inside the base, the lens rest, holds the front of the camera lens. The camera plate clamps to the outside of the wall with two screws.
+- **Camera wall.** The end wall, printed at 21.7° to the axis. A ring inside the base, the lens rest, holds the front of the camera lens. The camera plate clamps to the outside of the wall with two screws. On the 500 lines/mm base the post for one of their inserts shows on the outside of the front wall, as a rib that stands 2.2 mm proud from the floor up to just above the axis.
 - **Posts and ears.** Three posts carry the motor plate and three more carry the lid. Every insert, in a post or in a wall, has at least 1.6 mm of plastic around it. Two ears at the foot of the back wall, 20 mm wide with 6.6 mm slots 50 mm apart, take M6 or 1/4 inch screws with washers up to 16 mm across.
 
 ### 6.5 The five adjustments
@@ -346,7 +350,7 @@ Each is judged on the screen, with a fluorescent lamp or a printed target in fro
 
 ### 6.6 Fasteners
 
-Eleven M3 and four M2 heat-set inserts, eleven M3 × 8 screws, two M3 washers and eight M2 × 5 screws. The full table with where each one goes is in [bom.md](bom.md#fasteners). The previous build used fewer M3 inserts and screws than this one, so stock is worth a look.
+Eleven M3 and four M2 heat-set inserts, eleven M3 × 8 screws, two M3 washers and eight M2 × 5 screws. One more insert of each size goes into the fit coupon, for practice. The full table with where each one goes is in [bom.md](bom.md#fasteners). The previous build used fewer M3 inserts and screws than this one, so stock is worth a look.
 
 ### 6.7 Two grating versions
 
@@ -354,7 +358,7 @@ The camera wall's angle depends on the grating. `base.stl` and `lid.stl` are for
 
 ## 7. Scan mirror and controller
 
-The motor, mirror clamp, mirror, magnet, hall sensor, controller board (ESP32 with a TMC2209 driver, 12 V supply) and its firmware are those of the previous build, unchanged. The firmware talks plain text over the ESP32's USB serial port, so it works from the PC as it did from the Jetson.
+The motor, mirror clamp, mirror, magnet, hall sensor, controller board (ESP32 with a TMC2209 driver, 12 V supply) and its firmware are those of the previous build, unchanged. The firmware talks plain text over the ESP32's USB serial port, so a PC can drive it just as the Jetson was meant to. According to the previous repository it has so far only been run against a simulated rig, not on the real motor.
 
 The essentials, read from the firmware's source and its protocol description in the previous repository:
 
@@ -366,7 +370,7 @@ The essentials, read from the firmware's source and its protocol description in 
 
 **One job before assembly.** In the old head the hall sensor sits in a pocket on the inside of the housing wall and its breakout board is screwed to the outside, with the three leads soldered through a slot that is closed all round. The two therefore do not come away together. Either cut the old wall away with side cutters, which keeps sensor and board in one piece, or unsolder the sensor and solder it back with a 1 mm gap between it and the board. [assembly.md, section 3](assembly.md#3-hall-sensor) describes both.
 
-**One thing to check on the first run.** This base is laid out as a mirror image of the old head, because that is the way the old mirror clamp clears the walls through a full turn. The motor may therefore need to turn the other way to home. If, after the first `HOME`, the mirror does not sit at 45° facing the window and the objective, send `CFG dir_inv=1`, `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying. [first_light.md](first_light.md) has the details.
+**One thing to check on the first run.** The scan chamber is the same hand as the old head: seen from the motor, the window, the objective and the hall sensor sit where they did, so the firmware's numbers apply as they are. What has never been tried is the firmware on the real motor, so which way the motor turns for a positive step is not known. If, after the first `HOME`, the mirror does not sit at 45° facing the window and the objective, send `CFG dir_inv=1`, `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying. [first_light.md](first_light.md) has the details.
 
 ## 8. What to order
 
@@ -376,7 +380,7 @@ One part.
 |---|---|---|
 | [Thorlabs S50LK](https://www.thorlabs.com/thorproduct.cfm?partnumber=S50LK): slit, 50 µm wide, 10 mm long, in a 1 inch disc | $130.24, read from Thorlabs' site on 1 December 2026 | See below |
 
-**The case for it.** The slit sets both the spectral resolution and the thickness of the line of sight, so it is the one part where quality shows up directly in the data. A made slit is the same width along its whole length, to ±3 µm. Two razor blades set by hand are not, and a slit that is wider at one end is brighter and blurrier at that end. The made slit also comes as a flat 1 inch disc, which is what makes the simple seat in the core block possible. The 10 mm length matters: the instrument uses 3.85 mm of it, and the shorter 3 mm slits would cut the view down.
+**The case for it.** The slit sets both the spectral resolution and the thickness of the line of sight, so it is the one part where quality shows up directly in the data. A made slit is the same width along its whole length, to ±3 µm. Two pieces of knife blade set by hand are not, and a slit that is wider at one end is brighter and blurrier at that end. The made slit also comes as a flat 1 inch disc, which is what makes the simple seat in the core block possible. The 10 mm length matters: the instrument uses 3.85 mm of it, and the shorter 3 mm slits would cut the view down.
 
 **While it ships.** The printed `blade_slit_disc` takes two pieces of snap-off blade glued a 0.05 mm feeler gauge apart. It has the size of the real slit and puts the blade edges in the same plane, so everything can be assembled, focused and tried with it.
 
@@ -398,31 +402,39 @@ Black PETG or PLA, matte if available. Every STL is already turned the way it pr
 
 ## 10. How the design was checked
 
-### 10.1 Checks that run on every build
+### 10.1 Checks the scripts run
 
-| Check | How | Result |
-|---|---|---|
-| No two parts overlap | `cad/build.py` intersects every printed part with every other part of the assembly, printed or bought, and fails above 0.02 mm³ | none |
-| The mirror can turn a full circle | The mirror, its clamp and the magnet are turned in 5° steps. At each step they are intersected with everything around them, and their distance to every fixed part is measured | no contact. The two smallest gaps are the intended ones: 0.5 mm between the top of the clamp and the motor plate, and 1.0 mm between the magnet's path and the hall sensor's shelf |
-| The beam is not clipped during a scan | `optics/scan_geometry.py` follows the full beam over ±20° | 3.4 mm spare on the mirror, 1.4 mm in the window |
-| Every STL is one closed surface | `cad/build.py` tests each mesh before it accepts it | all 16 closed |
-| The lens threads are really cut | The thread cutter measures the volume of the groove it made and fails if it is not a thread | passes |
-| Both grating versions | The whole chain is run for 500 and for 300 lines/mm | both pass |
+These are made by a script each time it runs, so they are repeated whenever the design changes. Two scripts make them: [`cad/build.py`](../cad/build.py), run once for each grating (the second time with `HSI_GRATING=300`), and [`optics/scan_geometry.py`](../optics/scan_geometry.py).
+
+| Check | Script | How | Result |
+|---|---|---|---|
+| No two parts overlap | `build.py` | Every printed part is intersected with every other part of the assembly, printed or bought. The build fails above 0.02 mm³ | none |
+| The mirror can turn a full circle | `build.py` | The mirror, its clamp and the magnet are turned in 5° steps. At each step they are intersected with the six fixed parts around them: the base, the motor plate, the objective, the hall sensor, its board and the port plug. Any overlap fails the build. The smallest gap to each part is written to the build report, and does not by itself fail the build | no contact. The two smallest gaps are the intended ones: 0.5 mm between the top of the clamp and the motor plate, and 1.0 mm between the magnet's path and the hall sensor's shelf |
+| The hall sensor's piece can be put on | `build.py` | A stand-in for the old sensor with its board is lowered in beside the shelf and slid on in small steps, and intersected with the base at each step. The build fails on any overlap, or with less than 0.3 mm of room to spare | goes on with 0.65 mm to spare |
+| The beam is not clipped during a scan | `scan_geometry.py` | The full beam is followed over ±20°. The script stops with an error if a margin is negative | 3.4 mm spare on the mirror, 1.4 mm in the window |
+| Every STL is one closed surface | `build.py` | Each mesh is tested before it is accepted | all 16 closed: 14 from the default build and 2 from the build for 300 lines/mm |
+| The lens threads are really cut | `build.py` | The thread cutter measures the volume of the groove it made and fails if it is not a thread | passes |
+| Both grating versions | `build.py`, run twice | The whole chain is run for 500 and for 300 lines/mm | both end with `checks passed` |
+
+One STL is not written by the build: `cad/stl/reused/mirror_clamp.stl`, the mirror clamp of the previous build, kept in case the old one needs reprinting. It was tested once with the script of the first row of 10.2 and is one closed body.
 
 ### 10.2 Checks made once
 
 | Check | How | Result |
 |---|---|---|
-| Does anything need supports? | Each STL was cut into small cubes, layer by layer, and every cube with nothing under it was listed and classified | Only bridges, 45° faces and the tops of round holes. The longest bridge is 27 mm, the roof of the slit slot. No part needs supports. Repeated on the final files after the review, with the same result |
-| Are the meshes sound? | Each STL was loaded in a second program and its open edges counted | This found a real fault: the three core block files had open seams at the mouths of the threads. Fixed, and the automatic check above was added |
+| Does anything need supports? | [`tools/overhang_survey.py`](../tools/overhang_survey.py) cuts each STL into small cubes, layer by layer, and lists and classifies every cube with nothing under it | Only bridges, 45° faces and the tops of round holes. The longest bridge is 27 mm, the roof of the slit slot. No part needs supports. Repeated on the final files after each round of review, with the same result |
+| Are the meshes sound? | Each STL was loaded in a second program, trimesh, and its open edges counted. The survey script above also says for each file whether it is one closed body, and where its lowest point is | This found a real fault: the three core block files had open seams at the mouths of the threads. Fixed, and the automatic check above was added. All 16 files are closed and sit on Z = 0 |
 | Do the parts fit with real tolerances? | The slots and plugs were read against the tolerances of the parts that go in them | Three fits were loosened: the filter slot, the port plug, and the opening ahead of the filter |
 | How sensitive is the light along the line to the estimated pupils? | [`optics/pupil_sensitivity.py`](../optics/pupil_sensitivity.py) re-runs the model with other pupil and aperture positions | The table in section 5.5 |
-| Do the instructions match the firmware? | Every command, default and number in the first-light page was compared with the firmware source of the previous build | They match: baud rate, commands, replies, default limits, the home position of −711 |
-| Do the documents match the results? | The numbers in the documents were compared with the result files, every link was tested, and the code was linted | A handful of wrong statements were corrected (section 11). No broken links |
+| How much room is there where the model does not look? | [`optics/margins.py`](../optics/margins.py) follows the beam through the three openings that are not in the model, sizes the full beam at the five that are, and works out the second-order light at the red edge, the depth of field and the focus travel | The clearances in section 5.3, the beam sizes in 5.5, the 970 nm limit in 5.6, and the back focus and foil depth ranges in 5.9 |
+| Do the instructions match the firmware? | Every command, default and number in the first-light page was compared with the firmware source of the previous build | They match: baud rate, commands, the home position of −711. One slip was found in the second review round: the page called `EV MOVED` a reply, and it is an event that comes after the `OK MOVE` reply |
+| Do the documents match the results? | The numbers in the documents were compared with the result files, every link was tested, and the code was linted. The second review round did this again for this report, from the scripts up (10.3) | A handful of wrong statements were corrected the first time (section 11), and 22 more in the second round (Appendix E). No broken links |
 
 ### 10.3 Independent review
 
 Everything in 10.1 and 10.2 was checked by the same process that made the design. After the first version of this report, the repository was therefore handed to independent reviewers: separate AI agents, each working in its own copy of the repository from a written brief, with none of the reasoning that led to the design. Each one rebuilt the files from the scripts, measured the geometry or re-derived the numbers with code of its own, and reported findings with evidence.
+
+**First round.**
 
 | Reviewer | What it did | Findings |
 |---|---|---|
@@ -457,19 +469,56 @@ Appendix D lists all 33 findings with what was done about each. Section 11 repea
 - The optical numbers follow from `parameters.py`: the arm angle, the ends of the range, the nm per pixel, the field, the f-number, where the unwanted orders land, the scan numbers, and the light estimate step by step. The printed openings measured on the solids equal the ones in the optical model, and the spacings in the model equal the CAD.
 - The scan margins (3.4 mm on the mirror, 1.4 mm in the window) and the pupil table of section 5.5 were reproduced with an independent trace.
 
-**After the fixes.** Each changed part was measured again on the new files. Both grating versions were rebuilt and pass every automatic check. The overhang survey was repeated on the final STL files: no part needs supports, and the one new unsupported region is the 4 mm roof that now closes the lens rest ring. The optical scripts were re-run. The fixes themselves have not yet been seen by a second reviewer.
+**After the fixes.** Each changed part was measured again on the new files. Both grating versions were rebuilt and pass every automatic check. The overhang survey was repeated on the final STL files: no part needs supports, and the one new unsupported region is the 4 mm roof that now closes the lens rest ring. The optical scripts were re-run.
 
-A second round of review had not been run when this revision was written: of the documents, this report among them, of the mirror instructions against the firmware source, and a read-through from the builder's side.
+**Second round.** The first round looked at the design. The second looks at what came after it: the fixes, and the documents. Its first half is done. Two more reviewers worked in the same way, each in a fresh copy of the repository as it stood after the first round's fixes.
+
+| Reviewer | What it did | Findings |
+|---|---|---|
+| The fixes | Measured every part that the first round changed, on the files from before and after, with code of its own: the plastic around each insert, the clamp's nose, the coupon's threads, the lens rest, the room around the core block, the ears, the hall sensor's pocket, the plug, the lid, the scan chamber, the light path, the reach of every screw, and the overhangs | 7, all minor |
+| This report | Checked every number and statement in this report against the scripts, the result files, `parameters.py`, the previous repository and the PDF | 22, of which 1 major |
+
+That makes 29, and 62 with the first round. Each of the 29 was measured, derived or read again before anything was changed, and all 29 held. For two of them the cure chosen is not the one the reviewer proposed, as noted below. Appendix E lists all 29.
+
+The major finding, the seventh of the whole review:
+
+7. **The yellow filter was treated as a wall at 495 nm, and it is a slope.** Earlier versions said the filter blocks everything below 495 nm, so that second-order light starts at 990 nm, 29 nm past the red edge of the sensor. The reviewer found figures in the previous build's own notes that contradict this, and [SCHOTT's data sheet](https://media.schott.com/api/public/content/5af03aa625f84f09ab2c9e82fb434127) confirms them: the glass still passes 20% at 490 nm and about 2% at 485 nm. Second-order light therefore starts near 970 nm, and the margin is 9 nm, not 29. No part had to change, because the sensor's range, 507 to 961 nm, already sits almost midway between the filter's edge and that limit. What changed is the rule for a build whose spectrum comes out shifted: leave out the columns beyond 970 nm, not those beyond 990 nm (section 5.6). `parameters.py`, the model and every page that gave the old figures were corrected, and a new script, [`optics/margins.py`](../optics/margins.py), works the figures out.
+
+Four findings changed a printed part:
+
+- **The hall sensor's board could not be put on the way the guide said.** The thicker corner post of the first round left 12.1 mm between the shelf and the post, for a board 12.4 mm long. The reviewer proposed a line of advice: bring the board in at an angle. The shelf was made 1 mm shorter instead, which leaves 13.1 mm, and the build now checks that the piece goes on (10.1).
+- **The core block could settle less than stated.** Its screw holes allow 0.4 mm either way, but the counterbores around the screw heads allowed only 0.35 mm. The reviewer proposed stating 0.35 mm. The counterbores were widened from 6.2 to 6.6 mm instead, so that the holes are the limit again.
+- **The roof of the lens rest ended between two layers.** Its underside was 35.5 mm above the bed, and the base prints in 0.2 mm layers. It is now at 35.4 mm, and the roof is 1.6 mm thick.
+- **Three cartridge files floated 0.03 mm above the bed.** A slicer would have dropped them onto it. Every STL now has its lowest point at Z = 0.
+
+The other findings corrected the documents. The ones that change what a builder is told:
+
+- The scan chamber is the same hand as the old head, not its mirror image (section 7).
+- The previous repository says its firmware has only been run against a simulated rig. Earlier wording read as if it were proven on the real motor.
+- The gap to leave between the hall sensor and its board when soldering is 0.9 to 1.0 mm. The guide allowed up to 1.2 mm, which would put the sensor's face 0.2 mm above the shelf.
+- The signal-to-noise column of section 5.8 is the best case, the limit set by the light alone.
+- The 4.0 nm resolution is what the slit sets with perfect lenses. Real lenses add to it.
+- Three figures were a little off. The beam clears the hole behind the cartridge by 1.0 mm, not 0.7 mm. The light lost at the ends of the line at 517 nm is 1%, not "under 1%". The beam walks 2.6 mm across the mirror from end to end, and 1.4 mm is the distance from the middle.
+- The overhang check could not be repeated by a reader, because its script was not in the repository. It now is: [`tools/overhang_survey.py`](../tools/overhang_survey.py).
+
+**What the second round confirmed.** The reviewer of the fixes measured every part change of the first round and found each one made as described: at least 1.6 mm of plastic around every insert, 0.6 mm at the clamp's nose, the coupon's threads equal to the block's within 0.002 mm, the lens rest closed all round, 1.0 mm between the block and the lid post, 3 mm of plastic past the slots in the ears. Both reviewers rebuilt everything. Both builds passed, and the STL files, the result files and the pictures came out identical to the published ones. The reviewer of the report derived the tables of sections 5.4, 5.7, 5.8 and 5.9 and Appendix A again from their sources, counted the fasteners from the part scripts, compared the firmware facts of section 7 with the firmware's source, and tested all 153 links.
+
+**After the second round's fixes.** Both grating versions were rebuilt and pass every check of 10.1. The overhang survey was run on the files from before and after: there is no new unsupported region, the bridge under the hall sensor's shelf is shorter, and the tops of the two wider counterbores are slightly larger. The optical scripts were re-run. For the 500 lines/mm film no optical number changed. For the 300 lines/mm grating the usable range now ends at 970 nm, and its smile is 2.4 to 4.6 pixels.
+
+**Still to come.** The second half of the second round: the numbers in the other documents, the mirror instructions against the firmware's source, a read-through from the builder's side, and a second look at the fixes just described.
 
 ### 10.4 What has not been checked
 
 - **Nothing has been printed, and no slicer was run.** Thread fit, bridge sag, hole shrinkage, insert fit and how the block seats are all still predictions. Overhangs and thin walls were judged from the geometry, not from real toolpaths.
 - **The lenses' real properties.** None of the three has a published prescription, so the model treats each as a perfect thin lens. Blur, distortion (which adds to smile and keystone) and the shift of focus between 507 and 961 nm are not in it, and every figure for light lost at the ends of the line rests on estimated pupil positions.
-- **A few vendor dimensions** that could not be read or measured: the depth of the slit's foil in its disc and which face it is nearer to, the height of the sensor above its board, and where the pupils sit inside the lenses. The drawing of the slit could not be opened, so the foil depth is an estimate from the product photo.
+- **Six estimated dimensions**, tagged `[estimate]` in `parameters.py` because they could not be read or measured: the depth of the slit's foil in its disc (and which face it is nearer to), the height of the sensor above its board, the thickness of the camera board, where the pupils sit inside the objective and the camera lens, and the image height at which the objective's ray angle is quoted. Where the collimator's aperture sits is assumed in the model in the same way (section 5.5). The slit's drawing file was not opened. Its other dimensions come from the text and the dimension figure of its product page, and the foil depth is judged from the product photo. The size of the hall sensor's board comes from the previous build's CAD, not from the part.
+- **Vendor pages and prices** were read once, on 1 December 2026. The reviewers worked from the repository and did not read them again. The exception is the filter's data sheet, read on 2 December for the second round.
 - **The real camera board.** The camera plate is drawn from the listing and from your two caliper readings. The height of the components beside the lens holder, where the USB cable leaves the board, and how much of the 16 mm lens's thread ends up inside the holder (about 3 mm by the estimates) stay unconfirmed until the board is on the plate.
 - **Stray light.** Where the zero order lands was worked out. Where it goes after that was not.
-- **The firmware on the real motor.** Its commands and defaults were read from its source. Which way it homes in this mirrored layout shows on the first run (section 7).
-- **The fixes made after the review** were measured again, but not by a second reviewer.
+- **The firmware on the real motor.** Its commands and defaults were read from its source. According to the previous repository it has only been run against a simulated rig. Which way the motor turns shows on the first run (section 7).
+- **Whether the hall sensor switches.** Its face is 1.0 mm from the magnet's path as drawn, and up to 1.4 mm if the sensor ends up resting on the floor of its pocket. No magnetic model was run. The first `HOME` shows it.
+- **How strong the second-order light is.** The percentages in section 5.6 are estimates, good to a factor of a few. Where that light starts, near 970 nm, rests on the filter's data sheet.
+- **The fixes made after the second round** were measured again and both builds pass, but no reviewer has seen them yet.
 
 ## 11. Corrections made along the way
 
@@ -480,7 +529,7 @@ A record of what was wrong at some point and how it was caught. Most of these wo
 | The 25 mm lens's back focus was guessed at 5.5 mm | Your caliper reading: about 9 mm | The collimator seat and everything behind it moved 3.5 mm |
 | The camera's lens holder was assumed tall enough to hold the 16 mm lens firmly | Your caliper reading: 9 mm tall | A lens rest ring was added inside the base |
 | The thread cutter silently made a plain bore when the thread length was not a whole number of turns | The objective bore looked smooth in a picture | The cutter now works in whole turns and checks the groove it cut |
-| In the first layout the old mirror clamp could not make a full turn without touching a wall | Working out the swing of the clamp before drawing the chamber | The layout was mirrored, and a full-turn check was added to the build |
+| In the first layout the old mirror clamp could not make a full turn without touching a wall | Working out the swing of the clamp before drawing the chamber | The first layout was mirrored, which gave it the same hand as the old head, and a full-turn check was added to the build |
 | The slit's seat was first on the collimator side | The 12 mm lens has only 4.0 mm between its barrel and its image | The seat moved to the objective side |
 | The scan was planned for 16 microsteps per step | Reading the firmware's defaults: it uses 32 | All scan numbers were recomputed |
 | An early hand estimate gave about 340 electrons per pixel | Writing the estimate as a script with named assumptions | The honest figure is 10 to 30 per pixel in 30 ms, and the documents say so |
@@ -490,7 +539,7 @@ A record of what was wrong at some point and how it was caught. Most of these wo
 | The filter slot was only 0.3 mm wider than the filter, the port plug only 0.2 mm smaller than its hole, and the opening ahead of the filter clipped the beam slightly | Reading the fits against real tolerances | Slot 0.7 mm wider than the filter, plug 0.4 mm smaller than the port (0.6 mm since the review), opening widened to 12.2 mm and added to the optical model |
 | Several statements in the documents were wrong: what the first spectrum looks like, the sign of the home angle, which parts change with the camera standoff height, how even the light is along the line | Reading each document against the model and the CAD | Corrected |
 
-Found by the independent review (section 10.3). These are the findings that changed a part or a number. Appendix D has all 33.
+Found by the first round of the independent review (section 10.3). These are the findings that changed a part or a number. Appendix D has all 33.
 
 | What was wrong | How it was caught | What changed |
 |---|---|---|
@@ -511,6 +560,20 @@ Found by the independent review (section 10.3). These are the findings that chan
 | A scan from −178 to +178 was counted as 178 lines | Counting both ends | 179 |
 | The film was to be cut "no larger than 16 × 16 mm", the exact size of its recess | Measuring the recess | About 15 × 15 mm |
 
+Found by the first half of the second round. Again these are the findings that changed a part or a number. Appendix E has all 29.
+
+| What was wrong | How it was caught | What changed |
+|---|---|---|
+| The yellow filter was taken to block everything below 495 nm | Figures in the previous build's notes, then SCHOTT's data sheet | Second-order light is counted from 970 nm, not 990 nm. The margin at the red edge is 9 nm, not 29. For 300 lines/mm the usable range is 495 to 970 nm |
+| The hall sensor's 12.4 mm board had 12.1 mm between the shelf and the corner post | Moving a model of the old board into place | Shelf 1 mm shorter, which leaves 13.1 mm. The build checks that the piece goes on |
+| The gap between the hall sensor and its board was allowed to be "0.9 to 1.2 mm" | Adding up the pocket: at 1.2 mm the sensor's face is 0.2 mm above the shelf | 0.9 to 1.0 mm |
+| The counterbores for the block's hold-down screws let the heads move 0.35 mm, less than the 0.4 mm of the holes | Measuring the solids | Counterbores 6.2 to 6.6 mm |
+| The roof of the lens rest ended between two 0.2 mm layers | Cutting the STL into layers | Roof 1.6 mm thick, with its underside on a layer |
+| Three cartridge STL files floated 0.03 mm above the bed | Reading the lowest point of each mesh | Each part is dropped by the lowest point of its mesh. All 16 sit on Z = 0 |
+| "Under 1%" of the light lost at the ends of the line at 517 nm | A trace with more rays | 1%. The script traces 400 rays |
+| The beam cleared the hole behind the cartridge "by 0.7 mm" | An independent trace | 1.0 mm. `optics/margins.py` writes the three clearances |
+| "This base is a mirror image of the old head" | Working out the hand of both layouts | The same hand. The direction check on the first run stays, for another reason (section 7) |
+
 ## 12. Risks and open questions
 
 Ordered by how likely each is to matter.
@@ -521,6 +584,7 @@ Ordered by how likely each is to matter.
 | **The 25 mm lens's back focus is outside about 8 to 11 mm** | The collimator cannot reach focus | Measure it first. A reading between 8.5 and 10.5 mm means print as it is. Outside that, change one number and rebuild: the block and the base change |
 | **The signal is weak** | Noisy spectra, long scans | Halogen lamp with a reflector close to the scene, longer exposures, gain, adding pixels. A blazed glass grating would give two to three times more light |
 | **The slit's foil sits deeper in its disc than estimated** | The focus positions shift | Any depth from 0 to 1.25 mm is inside the focus travel, and with the face nearer the foil toward the objective that is every depth it can have |
+| **The spectrum comes out shifted toward the red** | The last columns lie beyond 970 nm and carry second-order light on top of the signal | The wavelength calibration shows where 970 nm falls. Leave out the columns beyond it (section 5.6). The same shift brings as many columns into use at the blue end |
 | **Stray light from the zero order** | The dark parts of the spectrum look grey | Black print, black flocking or paint inside the camera's lens holder, black tape on the back of the camera board |
 | **The lenses cannot hold focus over the whole range at once** | One end of the spectrum is softer than the other | Focus the collimator for the middle of the range. The slit image is 11 pixels wide, so a pixel or two of blur changes little |
 | **The film grating is uneven or not flat** | A softer or dimmer spectrum | It is good enough to start with. The glass grating is the upgrade |
@@ -563,6 +627,7 @@ optics/              the optical model (Optiland) and its results
   scan_geometry.py     does the mirror and its window pass the whole beam at every scan angle?
   light_budget.py      how many electrons per pixel to expect
   pupil_sensitivity.py how much the estimated pupil positions of the lenses matter
+  margins.py           how much room is left: openings, red edge, focus, depth of field
   results/             numbers (JSON) and figures from those scripts
 cad/                 the printable parts (FreeCAD, scripted in Python)
   build.py             builds every part, checks clearances and meshes, writes the files below
@@ -574,6 +639,7 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, this report
 tools/               how to set up Python and FreeCAD to rebuild everything
+  overhang_survey.py   looks through STL files for plastic with nothing under it
 ```
 
 | To read about | Go to |
@@ -591,7 +657,7 @@ tools/               how to set up Python and FreeCAD to rebuild everything
 
 ## Appendix A. Key positions
 
-Distances along the main axis, measured from the slit's foil. Negative is toward the scene.
+Distances along the main axis, measured from the slit's foil. Negative is toward the scene. The optical axis is 24 mm above the floor of the base, and the floor is 3 mm thick.
 
 | Where | Position |
 |---|---|
@@ -618,8 +684,6 @@ Along the camera arm, measured from the centre of the grating:
 | Camera wall | 19.3 to 22.3 mm |
 | Sensor | 27.3 mm |
 
-The optical axis is 24 mm above the floor of the base, and the floor is 3 mm thick.
-
 ## Appendix B. Tools, and the order the work was done in
 
 | For | Tool |
@@ -627,7 +691,7 @@ The optical axis is 24 mm above the floor of the base, and the floor is 3 mm thi
 | Optical model | Optiland 0.6.3 on Python 3.13, with NumPy and Matplotlib |
 | CAD | FreeCAD 1.1.3, scripted in Python and run from the command line |
 | Pictures | PyVista 0.49 |
-| Mesh and overhang checks | trimesh, and a small script written for the purpose |
+| Mesh and overhang checks | trimesh, with [`tools/overhang_survey.py`](../tools/overhang_survey.py) |
 
 The order of the work:
 
@@ -643,8 +707,9 @@ The order of the work:
 10. Everything was rebuilt from the scripts and published.
 11. This report was written.
 12. The repository was reviewed independently (section 10.3). The findings were fixed, everything was rebuilt and published again, and this report was revised.
+13. The fixes and this report were reviewed in the first half of a second round. Its findings were checked and fixed, everything was rebuilt and published once more, and this report was revised again.
 
-The code is about 2500 lines of Python. All the numbers and pictures in the documents are written by those scripts, so they can be reproduced with the commands in the top-level [README](../README.md#changing-something).
+The code is about 3000 lines of Python. All the pictures and most of the numbers in the documents are written by those scripts, so they can be reproduced with the commands in the top-level [README](../README.md#changing-something). A few numbers are worked out by hand from those results, such as the rows on rotation in the tolerance table of section 5.9.
 
 The work was published on the branch `claude/project-thread-l4vshu`. The repository was empty when the work started, so that branch became its default branch and there was nothing to open a pull request against.
 
@@ -670,22 +735,22 @@ The work was published on the branch `claude/project-thread-l4vshu`. The reposit
 | Microstep | A fraction of one step of the stepper motor. Here 32 per step, 6400 per turn |
 | Data cube | The result of a scan: a spectrum for every point of the picture |
 
-## Appendix D. The review's findings, one by one
+## Appendix D. The first round's findings, one by one
 
-All 33 findings of the independent review (section 10.3), in the reviewers' order. M is assembly and fit, P is printability, V is the second look at the printability findings, O is optics.
+All 33 findings of the first round of the independent review (section 10.3), in the reviewers' order. M is assembly and fit, P is printability, V is the second look at the printability findings, O is optics.
 
 | | Rated | Finding | What was done |
 |---|---|---|---|
 | M1 | major | The build guide said the hall sensor and its board come out of the old housing as one piece. They cannot: the leads pass through a closed slot in the old wall | Guide rewritten with two ways to free the sensor. The floor of the new pocket went from 0.8 to 0.6 mm, so the piece slides on even if the shelf's underside sags |
-| M2 | major | Six posts had only 1.0 mm of plastic around their M3 insert | Posts enlarged. Every insert has at least 1.6 mm around it |
+| M2 | major | Six posts had only 1.0 mm of plastic around their M3 insert | Posts enlarged. Every insert has at least 1.6 mm around it. On the base for 500 lines/mm, the post of one camera-wall insert now shows on the outside of the front wall as a rib 2.2 mm proud |
 | M3 | minor | The two inserts in the pad sit 41 mm down, each about 5 mm from a wall the block seats against, and the guide did not mention it | Guide: set these two first, with a long thin tip leaning away from the walls, and look at both wall faces afterwards |
 | M4 | minor | The core block had 0.5 mm of room beside the lid post behind the partition | 1.0 mm |
-| M5 | minor | The block's hold-down holes left it ±0.2 mm to settle against its three seat faces | Holes widened to 3.8 mm, which is ±0.4 mm. Guide: both screws must start by hand, and what to do if one does not |
+| M5 | minor | The block's hold-down holes left it ±0.2 mm to settle against its three seat faces | Holes widened to 3.8 mm, which is ±0.4 mm. Guide: both screws must start by hand, and what to do if one does not. The counterbores for the screw heads were widened in the second round, so that the heads allow it too (Appendix E, F5) |
 | M6 | minor | The table ears had 1.0 mm of plastic past the end of each slot | Ears widened to 20 mm: 3 mm past each slot end, and room for a 16 mm washer |
 | M7 | minor | The film was to be cut "no larger than 16 × 16 mm", the exact size of its recess | Guide and parts list: about 15 × 15 mm |
 | M8 | minor | The back focus range "7 to 12 mm" left no focus travel at either end | See O1 |
 | M9 | minor | "The smallest gap around the mirror is 1.0 mm" left out the 0.5 mm between the clamp and the motor plate. The build measured the gap to three parts only, every 15° | The build now measures the gap to every fixed part every 5°, and the text names both gaps |
-| M10 | minor | The guide did not say where on the back wall the hall sensor's cable goes up | It does now: 2 to 9 mm nearer the partition than the edge of the shelf, where the motor plate has its notch |
+| M10 | minor | The guide did not say where on the back wall the hall sensor's cable goes up | It does now: where the motor plate has its notch, which is 3 to 10 mm nearer the partition than the edge of the shelf since the shelf was shortened in the second round |
 | M11 | minor | The core block cannot be lifted out while the objective is screwed in, and the guide did not say so | New section in the guide, "Taking it apart again" |
 | P1 | major | The nose of the slit clamp stood 0.15 mm from the underside of the 27 mm bridge over the slit slot | 0.6 mm. Guide: look at that wall for hanging strands after printing |
 | P2 | major, minor to major on the second look | The fit coupon's threads had no lead-in, unlike the block's threads they stand in for | The coupon has the block's 45° lead-in at both faces |
@@ -706,6 +771,42 @@ All 33 findings of the independent review (section 10.3), in the reviewers' orde
 | O7 | minor | Three rows of the tolerance table left out a factor that comes from the grating's angle | Derived again: 8 nm, 21 pixels with a 34 pixel move, 15 pixels (section 5.9) |
 | O8 | minor | The table of beam sizes gives the beam after clipping. The text did not say that the full beam is larger than the openings at the corners of the picture | Said, with the sizes (section 5.5 and the optics README) |
 | O9 | minor | The pupil table left out the estimate that matters most: where the collimator's aperture sits | Added to the model, to a new script and to the table (section 5.5) |
-| O10 | minor | The second-order margin at the red edge, 29 nm, is smaller than shifts that the tolerance table called harmless | Said in sections 5.6 and 5.9 and on the first-light page: do not use columns beyond 990 nm |
+| O10 | minor | The second-order margin at the red edge, 29 nm, is smaller than shifts that the tolerance table called harmless | Said in sections 5.6 and 5.9 and on the first-light page: do not use columns beyond 990 nm. The second round moved that limit to 970 nm and the margin to 9 nm (Appendix E, R1) |
 | O11 | minor | The light table had a row for 500 nm, which is not on the sensor | Replaced by 520 nm |
 | O12 | minor | The two scripts place the objective's entrance pupil differently | Neither is wrong for its purpose. The scan window keeps 1.9 mm of spare height at the estimated position and 1.1 mm if the pupil were 5 mm deeper, which the design notes now say |
+
+## Appendix E. The second round's findings, one by one
+
+All 29 findings of the first half of the second round (section 10.3), in the reviewers' order. F is the reviewer of the fixes, R is the reviewer of this report.
+
+| | Rated | Finding | What was done |
+|---|---|---|---|
+| F1 | minor | Three cartridge STL files floated 0.03 mm above the bed, although the pages say every part sits on Z = 0 | The build drops each part by the lowest point of its mesh. All 16 files have their lowest point at Z = 0 |
+| F2 | minor | The build guide allowed a gap of 0.9 to 1.2 mm between the hall sensor and its board. At 1.2 mm the sensor's face stands 0.2 mm above the shelf, 0.8 mm from the magnet's path | Guide: 0.9 to 1.0 mm, and the sensor's face must not stand above the top of the shelf |
+| F3 | minor | With the thicker corner post of the first round, the hall sensor's 12.4 mm board had 12.1 mm between the shelf and the post. The piece could not be slid straight on as the guide said | The shelf is 1 mm shorter, which leaves 13.1 mm. A stand-in for the board was added to the model, and the build checks that the piece can be lowered in and slid on. That step of the guide was rewritten |
+| F4 | minor | On the base for 500 lines/mm, the enlarged post of one camera-wall insert stands 2.2 mm proud of the outside of the front wall, and no page said so | Said in section 6.4, on the CAD page and in Appendix D |
+| F5 | minor | The block's hold-down holes allow ±0.4 mm, but the 6.2 mm counterbores around the 5.5 mm screw heads allowed ±0.35 mm. The guide's advice to open a hole with a 4 mm drill would have gained nothing | Counterbores widened to 6.6 mm. The holes are the limit again, and the advice holds |
+| F6 | minor | The underside of the new roof of the lens rest was 35.5 mm above the bed, between two 0.2 mm layers | The roof is 1.6 mm thick, and its underside is at 35.4 mm |
+| F7 | minor | A comment in `parameters.py` said an insert in a post sits half a post width from each wall. The lid post beside the core block sits 2.15 mm from the back wall | Comment corrected |
+| R1 | major | The second-order margin of 29 nm and the rule "not beyond 990 nm" took the filter to block everything below 495 nm. Its edge is a slope: 20% still passes at 490 nm | The filter's data sheet figures are in `parameters.py`, the model counts second-order light from 970 nm, and `optics/margins.py` estimates how strong it is. Sections 5.4, 5.6 and 5.9, the first-light page, the design notes and the optics page were corrected |
+| R2 | minor | "This base is laid out as a mirror image of the old head" was wrong. It is the same hand, so that was no reason for the motor's direction to change | Corrected in sections 7 and 11 and on the first-light page. The direction check stays, with its real reason |
+| R3 | minor | "It works from the PC as it did from the Jetson" claimed more than is known. The previous repository says its firmware has only been run against a simulated rig | Reworded in section 7, in the README, the design notes and the first-light page |
+| R4 | minor | Section 10.4 said the slit's drawing could not be opened, while `parameters.py` tagged five slit dimensions as read from a drawing | The five are tagged as read from the listing: they come from the product page and its dimension figure. Section 10.4 says so |
+| R5 | minor | Section 5.3 said that section 10.4 names the six estimates. It named four | It names all six |
+| R6 | minor | The beam clears the hole in the grating wall behind the cartridge by 1.0 mm, not 0.7 mm | Corrected. `optics/margins.py` writes the three clearances |
+| R7 | minor | "Under 1%" of light lost at the ends of the line at 517 nm came from tracing too few rays. It is 1.1% | The script traces 400 rays, and the tables say 1% |
+| R8 | minor | The pupil table left out the script's worst cases, which lose more than "a few percent" | Two rows added, and the text says up to 14% |
+| R9 | minor | "The beam walks 1.4 mm across the mirror" is the distance from the middle. From end to end it is 2.6 mm | Both are given |
+| R10 | minor | The signal-to-noise column is the square root of the electron count and nothing else | Renamed "best possible", with a sentence on read noise and 8-bit output |
+| R11 | minor | "The resolution is now exactly 4.0 nm" read like a figure to expect on the bench. It is what the slit sets with perfect lenses | Reworded in section 1 |
+| R12 | minor | The previous build's slit was made of two pieces of snap-off knife blade, not of razor blades | Corrected in sections 3 and 8 |
+| R13 | minor | At a back focus of 12 mm the collimator is stopped by the grating wall, not by the end of its thread | Corrected in section 5.9 and in the design notes |
+| R14 | minor | "All the numbers in the documents are written by the scripts" said too much, and the README's commands left out three runs | `optics/margins.py` now writes most of what had been worked out by hand: the clearances, the second-order margin, the depth of field and the focus travel. Appendix B says "most", and the README lists every run |
+| R15 | minor | The mesh and overhang checks could not be repeated, because their script was not in the repository. The firmware row of section 10.2 named "default limits", which the first-light page does not give | The script is in the repository as `tools/overhang_survey.py`. The row was corrected |
+| R16 | minor | "Checks that run on every build" claimed more than `build.py` does: the scan check is another script, 16 STL files take two builds, and the mirror sweep tests named parts and fails on overlap only | Section 10.1 renamed and rewritten, with the script named in each row |
+| R17 | minor | The caption of the exploded view named the wrong colours | Corrected |
+| R18 | minor | The summary said all five adjustments are locked once made. The objective's focus is set again when the working distance changes | Corrected |
+| R19 | minor | The design notes placed the collimator's aperture "in the middle of the lens". The model has it 5 mm behind the lens's front | Corrected |
+| R20 | minor | The first-light page called `EV MOVED` a reply. It is an event that comes after the `OK MOVE` reply | Corrected |
+| R21 | minor | The insert count left none for the practice holes in the fit coupon | One more M3 and one more M2 insert in section 6.6 and in the parts list |
+| R22 | minor | In the PDF, the scan-geometry figure was too small to read, one sentence of Appendix A stood alone on a page, a third of page 1 was empty, and three labels of the exploded view lay over parts | The figure is nearly twice as large, the sentence was moved, the summary table may start on page 1, and the labels were moved |

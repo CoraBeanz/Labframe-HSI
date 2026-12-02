@@ -82,12 +82,12 @@ Then finish the assembly: scan head, port plug and lid (steps 10 to 12).
 
 ## D. The scan mirror
 
-The controller and its firmware are those of the previous build, unchanged. The firmware talks over the ESP32's USB serial port in plain text, so it works from the PC as it did from the Jetson. Its full description is [`firmware/PROTOCOL.md`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/PROTOCOL.md) in the old repository, and [`firmware/tools/mirrorctl.py`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/tools/mirrorctl.py) there is a working client.
+The controller and its firmware are those of the previous build, unchanged. The firmware talks over the ESP32's USB serial port in plain text, so a PC can drive it just as the Jetson was meant to. According to the previous repository it has so far only been run against a simulated rig, so expect to find a thing or two on the real motor. Its full description is [`firmware/PROTOCOL.md`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/PROTOCOL.md) in the old repository, and [`firmware/tools/mirrorctl.py`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/tools/mirrorctl.py) there is a client for it.
 
 The essentials:
 
 - 921600 baud. Keep DTR and RTS released when opening the port, or the board resets.
-- One command per line, one reply per command: `ENABLE`, `HOME`, `MOVE pos=<n>`, `STATUS`, `DISABLE`.
+- One command per line, one reply per command: `ENABLE`, `HOME`, `MOVE pos=<n>`, `STATUS`, `DISABLE`. A reply starts with `OK` or `ERR` and comes at once. When a move or a homing run has finished, a second line follows, an event that starts with `EV`: `EV MOVED` or `EV HOMED`.
 - Positions are in microsteps at 32 microsteps per step. **One microstep swings the view by 0.1125°.**
 - `HOME` finds the magnet with the hall sensor and then parks at position 0. Position 0 is the mirror at 45°: the instrument looks straight out of the scan window.
 
@@ -100,7 +100,7 @@ Numbers for this instrument:
 | Lines in a full scan | 179 (every second position, both ends included) |
 | Hall sensor to position 0 | 711, which is the firmware's default `home_pos` of −711 |
 
-**Check the direction once.** This base is laid out as a mirror image of the old head, so the motor may need to turn the other way to home. After the first `HOME`, look in through the scan window: the mirror should sit at 45°, facing half toward the window and half toward the objective. If it has stopped about 80° away from that, send `CFG dir_inv=1` (or `dir_inv=0` if it was already 1), then `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying.
+**Check the direction once.** The scan chamber is laid out the same way round as the old head, so the firmware's numbers apply as they are. What has not been tried is the firmware on the real motor, so which way the motor turns for a positive step is not known. After the first `HOME`, look in through the scan window: the mirror should sit at 45°, facing half toward the window and half toward the objective. If it has stopped about 80° away from that, send `CFG dir_inv=1` (or `dir_inv=0` if it was already 1), then `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying.
 
 ## E. What to write yourself
 
@@ -108,10 +108,10 @@ Roughly in this order. Each piece is small, and each one shows you something new
 
 1. **Grab a frame** with fixed exposure and gain, and show it.
 2. **Dark frame.** Cover the window, average a few frames, and subtract that from everything after.
-3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is. Once your own scale is fitted, look where 990 nm falls. By design it is 29 nm beyond the red edge of the sensor. If your spectrum sits further toward the red and 990 nm is on the sensor, do not use the columns beyond it: they also receive second-order light from 495 nm upward.
+3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is. Once your own scale is fitted, look where 970 nm falls. By design it is 9 nm, about 25 columns, beyond the red edge of the sensor. If your spectrum sits further toward the red and 970 nm is on the sensor, do not use the columns beyond it: they also receive second-order light, blue-green light of half the wavelength that the yellow filter does not fully stop.
 4. **One line of the scene as spectra.** Average blocks of pixels: about 10 rows by 11 columns is one resolved point.
 5. **Move the mirror** from Python over the serial port: enable, home, move, read the replies.
-6. **Scan.** For each of the 179 positions from −178 to +178 in steps of 2: move, wait for the `EV MOVED` reply, grab a frame, store it. The stack is the data cube.
+6. **Scan.** For each of the 179 positions from −178 to +178 in steps of 2: move, wait for the `EV MOVED` event (it comes after the `OK MOVE` reply, once the mirror has settled), grab a frame, store it. The stack is the data cube.
 7. **White reference.** Scan a white PTFE sheet under the same light and divide by it. That turns raw counts into reflectance and removes the lamp's colour and the sensor's sensitivity curve in one step.
 8. **Smile.** The same lamp line lands on a slightly different column in each row. Fit the wavelength scale per row, or per block of rows.
 

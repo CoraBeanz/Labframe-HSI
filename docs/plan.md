@@ -14,7 +14,7 @@ The finished design is written up in one place in [design_report.md](design_repo
 | 4 | Printable parts in FreeCAD, with an automatic clearance check | Design | done |
 | 5 | Scan geometry check: mirror and window sizes over the whole scan | Design | done |
 | 6 | Order list, print list, assembly, alignment and first-light notes | Design | done |
-| 7 | Independent review of the geometry, the printability and the optics, and its findings fixed ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | done |
+| 7 | Independent review in two rounds, with the findings fixed: first the geometry, the printability and the optics, then the fixes and the documents ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | first round and half of the second done |
 | 8 | Measure the 25 mm lens's back focus and check the camera board ([measure_first.md](measure_first.md)) | You | next |
 | 9 | Order the slit ([bom.md](bom.md)) | You | next |
 | 10 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |

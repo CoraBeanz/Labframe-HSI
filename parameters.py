@@ -83,11 +83,12 @@ M12_PITCH = 0.5
 # --------------------------------------------------------------------------
 # Slit: Thorlabs S50LK (to order)
 # --------------------------------------------------------------------------
-SLIT_W = 0.050                     # [drawing] 50 +/- 3 um
-SLIT_LEN = 10.0                    # [drawing]
-SLIT_DISC_D = 25.4                 # [drawing] 1 inch housing
-SLIT_DISC_T = 2.5                  # [drawing] 0.10 inch
-SLIT_CLEAR_D = 10.5                # [drawing]
+# Its numbers are from the product page. The drawing file itself (a PDF) was not opened.
+SLIT_W = 0.050                     # [listing] 50 +/- 3 um
+SLIT_LEN = 10.0                    # [listing]
+SLIT_DISC_D = 25.4                 # [listing] 1 inch housing
+SLIT_DISC_T = 2.5                  # [listing] 0.10 inch
+SLIT_CLEAR_D = 10.5                # [listing] read off the dimension figure on the product page
 SLIT_FOIL_DEPTH = 0.6              # [estimate] foil below the engraved face, judged from the product photo
 
 # --------------------------------------------------------------------------
@@ -95,7 +96,13 @@ SLIT_FOIL_DEPTH = 0.6              # [estimate] foil below the engraved face, ju
 # --------------------------------------------------------------------------
 FILTER_D = 12.5                    # [drawing] Edmund 54-652, SCHOTT GG-495 (owned)
 FILTER_T = 3.0                     # [drawing]
-FILTER_CUT_ON_NM = 495.0
+FILTER_CUT_ON_NM = 495.0           # [datasheet] SCHOTT GG495: half the light passes here (+/- 6 nm from one melt to the next)
+# The edge is soft, not a wall. SCHOTT's data sheet gives the glass's own transmission through 3 mm
+# (wavelength in nm: fraction), and the share left after the two surface reflections:
+FILTER_INTERNAL_T = {470: 1e-5, 480: 2.765e-3, 490: 0.2183, 495: 0.5, 500: 0.7321, 510: 0.9185, 520: 0.9617}   # [datasheet]
+FILTER_SURFACES_T = 0.92           # [datasheet] reflection factor
+FILTER_LEAK_NM = 485.0             # [design] below this the filter passes under about 2% (0.3% at 480 nm, 20% at 490 nm).
+                                   # Second-order light is counted from where first-order light of twice this lands: 970 nm
 
 GRATING_ORDER = 1
 GRATING_PERIOD_UM = 1000.0 / GRATING_LPMM
@@ -196,6 +203,10 @@ HALL_GAP = 1.0                     # [old CAD] magnet face to sensor face
 HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
 HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.9 mm
                                    # apart, so the shelf still slides in between if its underside (a bridge) sags a little
+HALL_BOARD = (12.4, 14.0, 0.8)     # [old CAD] the old breakout board: along the slide (X), across (Y), thickness
+HALL_BOARD_LEAD = 2.4              # [old CAD] sensor centre to the end of the board that goes under the shelf
+HALL_SHELF_SHORT = 0.85            # [design] the shelf stops this far short of the lead end of the sensor body, so that
+                                   # the board drops in flat between the shelf and the corner post before it slides on
 
 MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
 MOTOR_BOSS = (16.0, 1.5)           # [measured dia / estimated height]
@@ -222,6 +233,7 @@ X_CHAMBER = SHAFT_X - ROTOR_SWING_R - SWING_CLEAR   # inner face of the chamber'
 WINDOW = (24.0, 22.0)              # [design] scan window in the front wall: along X, along Z
 PORT_D = 21.0                      # [design] straight-ahead port in the left wall (plugged when the mirror is in)
 PILASTER = 6.5                     # [design] an insert in a post sits half of this from each wall the post stands against
+                                   # (except the lid post beside the core block: 2.15 mm from the back wall, see BLOCK_SIDE_GAP)
 PILASTER_WALL = 1.6                # [design] plastic round an insert on the free sides of its post
 
 _a = math.radians(45.0 - HOME_DEG)
@@ -278,7 +290,8 @@ INSERT_M3_DEPTH = 7.0
 INSERT_M2_HOLE = 2.85              # [listing] M2 inserts (4 mm long, 3.0 knurl)
 INSERT_M2_DEPTH = 5.0
 M3_CLEAR = 3.4
-M3_HEAD_D = 6.2                    # counterbore for an M3 socket head
+M3_HEAD_D = 6.6                    # counterbore for an M3 socket head (5.5 mm): the head floats further than the
+                                   # shank does in BLOCK_SCREW_CLEAR, so the shank's 0.4 mm is the float there is
 M2_CLEAR = 2.4
 M2_HEAD = (4.2, 2.2)               # counterbore for an M2 socket head: diameter, depth
 LID_T = 2.4

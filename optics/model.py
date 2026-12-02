@@ -220,10 +220,11 @@ def analyse(lpmm=None):
     lam_hi = float(np.interp(half_w, v, wls))
     disp_um_per_nm = float(np.gradient(v, wls)[np.argmin(np.abs(v))] * 1e3)
     nm_per_px = P.PIXEL * 1e3 / disp_um_per_nm
-    # the part of that band that can be used: above the filter's cut-on and below
-    # where second-order light from just above the cut-on starts to overlap
+    # the part of that band that can be used: above the filter's half-power point and below
+    # where second-order light starts to overlap. The filter's edge is soft, so that light
+    # comes from FILTER_LEAK_NM upward, not only from the half-power point
     use_lo = max(lam_lo, float(P.FILTER_CUT_ON_NM))
-    use_hi = min(lam_hi, 2.0 * P.FILTER_CUT_ON_NM)
+    use_hi = min(lam_hi, 2.0 * P.FILTER_LEAK_NM)
     coeff = np.polyfit(v[on] / P.PIXEL, wls[on], 3)       # nm as a cubic in pixels from centre
     fit_err = float(np.max(np.abs(np.polyval(coeff, v[on] / P.PIXEL) - wls[on])))
 
@@ -272,7 +273,7 @@ def analyse(lpmm=None):
             s = m * w * 1e-3 / info["period"]
             row[round(float(w))] = None if abs(s) >= 1 else math.degrees(math.asin(s)) - math.degrees(th)
         orders[m] = row
-    second_order_from_nm = 2 * P.FILTER_CUT_ON_NM
+    second_order_from_nm = 2 * P.FILTER_LEAK_NM
 
     # --- scene side ----------------------------------------------------------
     fov_deg = 2 * math.degrees(math.atan(info["slit_half"] / P.OBJ_F))
@@ -331,6 +332,7 @@ def analyse(lpmm=None):
         other_orders_deg_from_camera_axis=orders,
         camera_half_field_deg=math.degrees(math.atan(half_w / P.CAM_F)),
         second_order_clean_below_nm=second_order_from_nm,
+        second_order_at_half_strength_nm=2 * P.FILTER_CUT_ON_NM,
         scene=scene,
         sensitivities=sens,
         magnification_slit_to_sensor=P.CAM_F / P.COLL_F,
@@ -411,6 +413,10 @@ def figures(out, extra, tag):
     axs[0].plot(px[on], wls[on], color="k")
     axs[0].axhline(P.FILTER_CUT_ON_NM, color="#c58a00", ls=":", lw=1)
     axs[0].text(20, P.FILTER_CUT_ON_NM + 8, "filter cut-on", color="#c58a00", fontsize=8)
+    if lam_hi > out["second_order_clean_below_nm"]:
+        axs[0].axhline(out["second_order_clean_below_nm"], color="#b71c1c", ls=":", lw=1)
+        axs[0].text(20, out["second_order_clean_below_nm"] + 8, "second-order light above here",
+                    color="#b71c1c", fontsize=8)
     axs[0].set_xlabel("pixel column"); axs[0].set_ylabel("wavelength (nm)")
     axs[0].set_title(f"{out['nm_per_pixel']:.2f} nm per pixel at the centre", fontsize=10)
     axs[0].grid(alpha=0.3)

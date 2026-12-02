@@ -23,7 +23,8 @@ import parameters as P  # noqa: E402
 import model as M  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
-RAYS = 96        # rays across the beam in each direction
+RAYS = 400       # rays across the beam in each direction. With fewer than about 200 the small losses
+                 # come out too low: the grid is too coarse to see a thin sliver cut off the edge of the beam
 
 
 def lost_at_end(wavelengths, **build_args):

@@ -14,7 +14,7 @@
       "facets": 23918
     },
     "core_block": {
-      "volume_cm3": 25.6,
+      "volume_cm3": 25.4,
       "print_size_mm": [
         32.0,
         34.0,
@@ -36,7 +36,7 @@
       "facets": 288
     },
     "base": {
-      "volume_cm3": 109.0,
+      "volume_cm3": 108.9,
       "print_size_mm": [
         131.4,
         64.7,
@@ -102,7 +102,7 @@
       "facets": 872
     },
     "core_block_tight": {
-      "volume_cm3": 25.7,
+      "volume_cm3": 25.4,
       "print_size_mm": [
         32.0,
         34.0,
@@ -113,7 +113,7 @@
       "facets": 26794
     },
     "core_block_loose": {
-      "volume_cm3": 25.6,
+      "volume_cm3": 25.3,
       "print_size_mm": [
         32.0,
         34.0,
@@ -168,14 +168,21 @@
       ],
       "gap_to_each_mm": {
         "base": 1.0,
+        "hall_board": 1.55,
         "hall_sensor": 1.0,
         "motor_plate": 0.5,
         "objective_lens": 2.76,
         "port_plug": 1.8
       }
     },
+    "hall_piece_goes_on": {
+      "travel_needed_mm": 3.2,
+      "room_to_spare_mm": 0.65,
+      "max_overlap_sliding_mm3": 0.0,
+      "max_overlap_lowering_mm3": 0.0
+    },
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 58.8
+  "seconds": 61.6
 }

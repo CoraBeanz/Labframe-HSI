@@ -15,7 +15,7 @@ It is built to be easy to put together. Three lenses and the slit sit in one pri
 | Optical design, modelled in Optiland | done |
 | Printable parts, modelled in FreeCAD, with a clearance check | done |
 | Order list, print list, assembly and alignment notes | done |
-| Independent review of the geometry, the printability and the optics, with its findings fixed | done |
+| Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes and the documents | first round and half of the second done |
 | Printed and assembled | not yet |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
@@ -58,6 +58,7 @@ optics/              the optical model (Optiland) and its results
   scan_geometry.py     does the mirror and its window pass the whole beam at every scan angle?
   light_budget.py      how many electrons per pixel to expect
   pupil_sensitivity.py how much the estimated pupil positions of the lenses matter
+  margins.py           how much room is left: openings, red edge, focus, depth of field
   results/             numbers (JSON) and figures from those scripts
 cad/                 the printable parts (FreeCAD, scripted in Python)
   build.py             builds every part, checks clearances, writes the files below
@@ -69,6 +70,7 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, design report
 tools/               how to set up Python and FreeCAD to rebuild everything
+  overhang_survey.py   looks through STL files for plastic with nothing under it
 ```
 
 Each folder has its own README: [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).
@@ -80,15 +82,20 @@ All dimensions live in [`parameters.py`](parameters.py). Each one is marked with
 ```
 python optics/model.py
 python optics/scan_geometry.py
+python optics/light_budget.py
+python optics/pupil_sensitivity.py
+python optics/margins.py
 freecadcmd cad/build.py
 python cad/render.py
 ```
 
-`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, or if an STL is not a closed surface. Setup instructions for Windows are in [tools/README.md](tools/README.md).
+For the 300 lines/mm version, set `HSI_GRATING=300` and run `model.py`, `margins.py`, `build.py` and `render.py` once more.
+
+`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor's piece cannot be put on, or if an STL is not a closed surface. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
 
 ## What this is not
 
-There is no acquisition or analysis software here. The mirror controller's firmware from the previous build already works from a PC and is reused as it is. Reading the camera, calibrating wavelengths and stacking lines into a data cube are left to write step by step, with pointers in [docs/first_light.md](docs/first_light.md).
+There is no acquisition or analysis software here. The mirror controller's firmware from the previous build is reused as it is. It talks plain text over USB, so a PC can drive it. According to its own repository it has so far only been run against a simulated rig. Reading the camera, calibrating wavelengths and stacking lines into a data cube are left to write step by step, with pointers in [docs/first_light.md](docs/first_light.md).
 
 ## License
 

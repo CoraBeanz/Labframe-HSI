@@ -1,0 +1,96 @@
+{
+  "grating_lpmm": 500,
+  "second_order_light": {
+    "counted_from_nm": 970.0,
+    "red_edge_of_sensor_nm": 961.4,
+    "margin_nm": 8.6,
+    "margin_mm": 0.078,
+    "filter_edge_tolerance_nm": 6,
+    "strength": {
+      "961": {
+        "comes_from_nm": 480.5,
+        "filter_passes_percent_there": 0.32,
+        "lands_mm_from_sensor_centre": 1.916,
+        "second_order_as_percent_of_signal": 0.09
+      },
+      "970": {
+        "comes_from_nm": 485.0,
+        "filter_passes_percent_there": 2.26,
+        "lands_mm_from_sensor_centre": 1.998,
+        "second_order_as_percent_of_signal": 0.75
+      },
+      "980": {
+        "comes_from_nm": 490.0,
+        "filter_passes_percent_there": 20.08,
+        "lands_mm_from_sensor_centre": 2.088,
+        "second_order_as_percent_of_signal": 8.66
+      },
+      "990": {
+        "comes_from_nm": 495.0,
+        "filter_passes_percent_there": 46.0,
+        "lands_mm_from_sensor_centre": 2.18,
+        "second_order_as_percent_of_signal": 26.94
+      }
+    },
+    "note": "Strength is second-order light as a share of the first-order signal in the same pixel, for a halogen lamp and a scene that reflects 480 to 495 nm as well as 960 to 990 nm. It rests on the light budget's sensor curve and on an assumed grating efficiency, so it is good to a factor of a few. A negative margin means the limit lies on the sensor: do not use the columns beyond it."
+  },
+  "clearance_at_openings_not_in_the_model_mm": {
+    "field_mask_along_the_slit_mm": 0.68,
+    "field_mask_across_the_slit_mm": 1.18,
+    "bore_behind_the_slit_mm": 1.38,
+    "hole_behind_the_cartridge_mm": 1.01,
+    "note": "Smallest distance from any ray that reaches the sensor to the edge of the opening, over the whole slit and every wavelength on the sensor."
+  },
+  "full_beam_larger_than_opening_by_mm": {
+    "collimator_mm": 0.68,
+    "wall_opening_mm": 0.41,
+    "filter_mm": 0.56,
+    "baffle_mm": 0.52,
+    "grating_mm": 0.36
+  },
+  "depth_of_field": {
+    "focused_at_mm": 1000.0,
+    "blur_allowed_um": 25.0,
+    "image_may_move_um": 80.1,
+    "sharp_from_mm": 649.5,
+    "sharp_to_mm": 2206.4,
+    "blur_at_500_mm_um": 46.6,
+    "blur_at_infinity_um": 45.5
+  },
+  "focus_travel": {
+    "collimator": {
+      "travel_limits_mm": [
+        -2.0,
+        3.0
+      ],
+      "stopped_by": [
+        "end of the thread in the block",
+        "front of the lens meets the grating wall"
+      ],
+      "thread_still_engaged_at_outer_limit_mm": 4.0,
+      "travel_used_with_margin_mm": [
+        -1.7,
+        2.7
+      ],
+      "foil_depth_range_mm": [
+        0.0,
+        1.25
+      ],
+      "back_focus_range_mm": [
+        7.9,
+        11.05
+      ],
+      "print_as_is_for_a_reading_of_mm": [
+        8.5,
+        10.5
+      ]
+    },
+    "objective": {
+      "inward_travel_at_infinity_focus_mm": 1.6,
+      "inward_travel_at_1_m_focus_mm": 1.746,
+      "inward_travel_left_with_the_deepest_foil_mm": 0.95,
+      "front_stands_out_of_the_partition_at_infinity_mm": 5.1,
+      "front_stands_out_of_the_partition_at_1_m_mm": 5.25
+    }
+  }
+}

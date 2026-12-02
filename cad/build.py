@@ -102,7 +102,10 @@ def turned_for_print(shape, turn):
         else:
             s.rotate(V(0, 0, 0), step[0], step[1])
     bb = tight_box(s)
-    s.translate(V(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, -bb.ZMin))
+    # the bed is where the surface really is lowest: a bounding box can sit a few hundredths of a
+    # millimetre below a chamfered part, and the STL would then float above Z = 0
+    z_low = min(p.z for p in s.tessellate(0.05)[0])
+    s.translate(V(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, -z_low))
     return s
 
 
@@ -173,6 +176,7 @@ def main():
         "slit_disc": vendor_mod.slit_disc(), "long_pass_filter": vendor_mod.long_pass_filter(),
         "camera_lens": vendor_mod.camera_lens(), "camera_board": vendor_mod.camera_board(),
         "stepper_motor": scan_mod.motor(), "hall_sensor": scan_mod.hall_sensor(),
+        "hall_board": scan_mod.hall_board(),
         "mirror_clamp": rotor["mirror_clamp"], "mirror": rotor["mirror"], "magnet": rotor["magnet"],
     }
 
@@ -200,8 +204,8 @@ def main():
     report["checks"]["clashes_mm3"] = clashes
 
     # full turn of the scan mirror: nothing may touch it
-    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "port_plug")
-             if k in solids}
+    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "hall_board",
+                                    "port_plug") if k in solids}
     gaps = {k: (1e9, None) for k in fixed}          # smallest gap to each fixed part, and the angle it occurs at
     sweep_clash = 0.0
     for deg in range(0, 360, 5):
@@ -217,6 +221,30 @@ def main():
         "max_overlap_mm3": round(sweep_clash, 3),
         "min_gap_mm": round(gaps[closest][0], 2), "closest": [closest, gaps[closest][1]],
         "gap_to_each_mm": {k: round(g, 2) for k, (g, _) in sorted(gaps.items())}}
+
+    # the old hall sensor and its board have to go on in one piece: flat down between the edge of
+    # the shelf and the corner post, then along the shelf until the sensor meets the end of its pocket
+    chamber = solids["base" + SUFFIX].common(Part.makeBox(
+        P.X_PARTITION - P.X_CHAMBER + 2, P.Y_FENCE - P.Y_BACK + 2, P.WALL_TOP - P.Z_FLOOR + 2,
+        V(P.X_CHAMBER - 1, P.Y_BACK - 1, P.Z_FLOOR - 1)))
+    piece = vendor["hall_sensor"].fuse(vendor["hall_board"])
+    pushed = 0.15                                   # the sensor ends up this far in, against the end of the pocket
+    need = scan_mod.hall_piece_travel() + pushed    # travel from there back to clear of the shelf
+
+    def hall_hit(back, up=0.0):
+        m = piece.copy()
+        m.translate(V(back - pushed, 0, up))
+        return overlap(m, chamber)
+
+    slide = max(hall_hit(need * k / 32.0) for k in range(33))
+    drop = max(hall_hit(need + 0.05, float(up)) for up in range(1, 33, 2))
+    free = need
+    while free < need + 3.0 and hall_hit(free + 0.05) < 0.02:
+        free += 0.05
+    report["checks"]["hall_piece_goes_on"] = {
+        "travel_needed_mm": round(need, 2), "room_to_spare_mm": round(free - need, 2),
+        "max_overlap_sliding_mm3": round(slide, 3), "max_overlap_lowering_mm3": round(drop, 3)}
+    hall_ok = slide < 0.02 and drop < 0.02 and free - need >= 0.3
 
 
     # ---- exports --------------------------------------------------------------
@@ -254,7 +282,7 @@ def main():
         m.write(os.path.join(mdir, name + ".stl"))
 
     report["checks"]["stl_not_closed"] = open_meshes
-    ok = not clashes and sweep_clash < 0.02 and not open_meshes
+    ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok
     report["checks"]["passed"] = ok
     if not SUFFIX:
         write_print_list(report)
@@ -263,6 +291,7 @@ def main():
         json.dump(report, f, indent=2)
     print("clashes:", clashes or "none")
     print("mirror full turn:", report["checks"]["mirror_full_turn"])
+    print("hall piece goes on:", report["checks"]["hall_piece_goes_on"])
     print("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
     print("checks passed" if ok else "CHECKS FAILED")
     if not ok:

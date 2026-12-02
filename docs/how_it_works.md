@@ -45,7 +45,7 @@ Between this lens and the camera lens the light is parallel, and that has a usef
 
 ### 5. Long-pass filter (495 nm)
 
-A yellow glass disc that blocks light below 495 nm. It is there because a grating makes more than one spectrum. The "second order" spectrum is spread twice as far as the first, so second-order light of wavelength λ lands exactly where first-order light of 2λ lands. Without the filter, blue at 430 nm would land on top of the near infrared at 860 nm and the two could not be told apart. With it, the shortest wavelength that gets in is 495 nm, its second order lands where 990 nm would be, and that is past the end of the sensor (961 nm).
+A yellow glass disc that blocks blue light and passes everything from about 495 nm upward. It is there because a grating makes more than one spectrum. The "second order" spectrum is spread twice as far as the first, so second-order light of wavelength λ lands exactly where first-order light of 2λ lands. Without the filter, blue at 430 nm would land on top of the near infrared at 860 nm and the two could not be told apart. The filter's edge is not perfectly sharp: it passes half the light at 495 nm and still about 2% at 485 nm. The second order of 485 nm lands where 970 nm would be, and that is just past the end of the sensor (961 nm).
 
 ### 6. Grating (500 lines per mm)
 

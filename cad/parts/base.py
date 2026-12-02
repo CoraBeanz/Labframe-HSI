@@ -133,8 +133,11 @@ def arm_pilaster_pos():
 
 
 def hall_table():
-    """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs."""
-    x1 = P.HALL_X + P.HALL[1] / 2 + 0.15
+    """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs.
+    The shelf stops short of the lead end of the sensor body: the old breakout
+    board is 12.4 mm long, and it has to drop in flat between the edge of the
+    shelf and the corner post before it slides on (cad/build.py checks that)."""
+    x1 = P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT
     return P.HALL_X - 5.0, x1, P.HALL_Y - 7.6, P.HALL_Y + 7.6
 
 
@@ -210,9 +213,10 @@ def base():
     cuts.append(to_arm(teardrop_x(P.U_WALL - EPS, P.U_PLATE + EPS, P.CAM_WALL_OPENING_D / 2)))
     rb = P.REST_BORE_D / 2
     lift = rb - P.CAM_HEAD_D / 2
-    # (the teardrop's peak is cut off below the top of the ring, so the ring stays closed)
+    # (the teardrop's peak is cut off below the top of the ring, so the ring stays closed.
+    # The cut leaves a 1.6 mm roof whose underside is on a 0.2 mm layer: 35.4 mm above the bed)
     cuts.append(to_arm(teardrop_x(ru0 - EPS, ru1 + EPS, rb, 0.0, lift).common(
-        box(ru0 - 1, ru1 + 1, -rr, rr, -rr, rr - 1.5))))
+        box(ru0 - 1, ru1 + 1, -rr, rr, -rr, rr - 1.6))))
     cuts.append(to_arm(cone_x(ru1 - 0.8, ru1 + EPS, rb, rb + 0.8, 0.0, lift)))
     # heat-set insert holes: block hold-downs, motor plate, lid, camera plate
     for x, y in P.BLOCK_SCREWS:

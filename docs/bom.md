@@ -6,7 +6,7 @@ One part has to be bought.
 
 | Part | Qty | Price | Why |
 |---|---|---|---|
-| [Thorlabs S50LK](https://www.thorlabs.com/thorproduct.cfm?partnumber=S50LK) slit, 50 µm wide, 10 mm long, in a 1 inch disc | 1 | $130.24 | The slit sets both the spectral resolution and the thickness of the line of sight. A made slit is the same width along its whole length, which razor blades are not. The 10 mm length is needed: the instrument uses 3.8 mm of it, and the shorter 3 mm slits would cut the view down. |
+| [Thorlabs S50LK](https://www.thorlabs.com/thorproduct.cfm?partnumber=S50LK) slit, 50 µm wide, 10 mm long, in a 1 inch disc | 1 | $130.24 | The slit sets both the spectral resolution and the thickness of the line of sight. A made slit is the same width along its whole length, which two pieces of blade set by hand are not. The 10 mm length is needed: the instrument uses 3.8 mm of it, and the shorter 3 mm slits would cut the view down. |
 
 Price read from Thorlabs' site on 2026-12-01.
 
@@ -50,6 +50,8 @@ Not used in this build: the galvo kit, the two uxcell M12 holders, the Jetson an
 | M3 washer | 2 | Under the two camera plate screws |
 | M2 × 5 screw | 8 | Camera board (4), motor to its plate (4, the ones already on the motor) |
 | M6 or 1/4"-20 screw | 2 | Through the base's two ears into the table. The slots are 6.6 mm wide and 50 mm apart, so they fit both 25 mm and 1 inch hole grids. There is room for a washer up to 16 mm across. |
+
+The fit coupon has one practice hole for each size of insert. To use them, have one more M3 and one more M2 insert than the table says.
 
 Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep.
 

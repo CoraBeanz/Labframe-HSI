@@ -28,7 +28,7 @@ If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `
 
 ## 3. Stock check
 
-- **11 M3 heat-set inserts** and **4 M2 inserts**. The previous build used 6 and 8.
+- **11 M3 heat-set inserts** and **4 M2 inserts**. The previous build used 6 and 8. One more of each is worth having, for the practice holes in the fit coupon.
 - **11 M3 × 8 screws** and 2 M3 washers.
 
 ## 4. When the slit arrives

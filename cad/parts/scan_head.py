@@ -92,3 +92,25 @@ def motor():
 def hall_sensor():
     lx, ly, t = P.HALL[1], P.HALL[0], P.HALL[2]
     return box(P.HALL_X - lx / 2, P.HALL_X + lx / 2, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2, P.HALL_Z - t, P.HALL_Z)
+
+
+def hall_board():
+    """The old breakout board with the sensor's three leads, as it sits once it
+    is on: against the underside of the shelf, the sensor's leads coming down
+    through it just past the edge of the shelf. Sizes from the old build's CAD."""
+    lx, ly, t = P.HALL_BOARD
+    x0 = P.HALL_X - P.HALL_BOARD_LEAD
+    z1 = P.HALL_Z - P.HALL_SHELF_T                  # underside of the shelf
+    parts = [box(x0, x0 + lx, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2, z1 - t, z1)]
+    xl = P.HALL_X + P.HALL[1] / 2                   # the end of the sensor body the leads leave from
+    zl = P.HALL_Z - P.HALL[2] / 2
+    for dy in (-1.27, 0.0, 1.27):                   # out of the body, then down through the board
+        parts.append(box(xl, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, zl - 0.2, zl + 0.2))
+        parts.append(box(xl + 0.5, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, z1 - t - 1.5, zl + 0.2))
+    return fuse(parts)
+
+
+def hall_piece_travel():
+    """How far back (+X) the sensor and board have to start so that the whole
+    piece is clear of the shelf, counted from where they end up."""
+    return B.hall_table()[1] - (P.HALL_X - P.HALL_BOARD_LEAD)

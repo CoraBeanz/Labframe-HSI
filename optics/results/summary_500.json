@@ -141,7 +141,8 @@
     }
   },
   "camera_half_field_deg": 7.016501744722909,
-  "second_order_clean_below_nm": 990.0,
+  "second_order_clean_below_nm": 970.0,
+  "second_order_at_half_strength_nm": 990.0,
   "scene": {
     "fov_along_slit_deg": 18.209201730804356,
     "line_length_at_1m_mm": 320.51282051282055,
