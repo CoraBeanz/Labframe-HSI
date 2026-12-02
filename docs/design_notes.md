@@ -32,7 +32,8 @@ From [`optics/results/summary_500.json`](../optics/results/summary_500.json) and
 |---|---|---|
 | Camera arm angle | 21.72° | 13.00° |
 | Wavelengths on the sensor | 507 to 961 nm | 348 to 1141 nm |
-| Usable without order overlap | 507 to 961 nm | 495 to 970 nm |
+| Usable without order overlap, with a filter whose edge is at exactly 495 nm | 507 to 961 nm | 495 to 970 nm |
+| Red limit to keep to with any filter | 958 nm | 958 nm |
 | nm per pixel | 0.357 | 0.625 |
 | Spectral resolution (slit image) | 4.0 nm, 11 pixels | 6.7 nm, 11 pixels |
 | Smile at the ends of the slit | 4.1 to 8.6 pixels | 2.3 to 4.7 pixels |
@@ -58,7 +59,7 @@ These are the rules the printed parts follow. They are the answer to "shaky tole
 8. **Nothing needs supports**, and each part prints in the orientation that makes its important surfaces accurate. Both lens threads print standing upright.
 9. **A fit coupon comes first.** Printers differ in how tight they make a fine thread. The coupon has three thread clearances to try, and the core block is provided in all three.
 10. **Screws that get undone go into brass inserts**, not into plastic.
-11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, or if an STL is not one closed surface. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
+11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, if the hall sensor's piece cannot be put on, or if an STL is not one closed surface. It writes no part file unless every check passes. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
 
 ## Adjustments
 

@@ -33,7 +33,7 @@ The slit width sets two things at once:
 - **How thick the line is.** 50 µm seen through a 12 mm lens is an angle of 0.05 / 12 = 4.2 milliradians, or 0.24°. At 1 m that is a line 4.2 mm thick.
 - **How sharp the spectrum is**, because the camera ends up taking a picture of the slit in each colour (see step 8). A narrower slit gives a sharper spectrum and a thinner line, and less light in proportion.
 
-Only the middle 3.8 mm of the slit's length is used. That is what fits on the sensor, and it gives a line 18.2° long: 320 mm at 1 m.
+Only the middle 3.85 mm of the slit's length is used. That is what fits on the sensor, and it gives a line 18.2° long: 320 mm at 1 m.
 
 Just in front of the slit the printed block has a small rectangular window, 3.0 by 5.6 mm, called the field mask. It stops the rest of the objective's image from getting into the spectrograph and bouncing around.
 

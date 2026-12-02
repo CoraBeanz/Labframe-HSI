@@ -24,7 +24,7 @@ The camera plate assumes the Arducam listing's numbers:
 - **Mounting holes 34 mm apart** (centre to centre) in a square, and an M2 screw passes through them.
 - **The board is 38 mm square.** A low rim on the plate surrounds it with 0.3 mm to spare.
 - **Nothing on the lens side of the board is taller than 3 mm**, apart from the lens holder itself. The board sits on standoffs 3 mm high, 6.5 mm across, at the four holes.
-- **The largest picture size the camera offers is 1280 × 800.** Plug it into the PC and look in the Windows Camera app's settings. That confirms the sensor is the OV9281 the design is sized for. The listing's own specification table also names a larger sensor (OV2311, 1600 × 1200). If your camera offers that size, nothing printed changes, because the pixels are the same 3 µm. The middle 1280 × 800 of the picture then behaves exactly as described here. Treat the pixels outside it with caution: they are dimmer, the extra columns at the blue end lie below the filter's edge and stay dark, and those at the red end lie beyond 970 nm, where second-order light mixes in ([first_light.md](first_light.md), item E3).
+- **The largest picture size the camera offers is 1280 × 800.** Plug it into the PC and look in the Windows Camera app's settings. That confirms the sensor is the OV9281 the design is sized for. The listing's own specification table also names a larger sensor (OV2311, 1600 × 1200). If your camera offers that size, nothing printed changes, because the pixels are the same 3 µm. The middle 1280 × 800 of the picture then behaves exactly as described here. Treat the pixels outside it with caution: they are dimmer, the extra columns at the blue end lie below the filter's edge and stay dark, and those at the red end start at 961 nm, beyond the 958 nm limit for second-order light: do not use them ([first_light.md](first_light.md), item E3).
 
 If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `CAM_BOARD` and rebuild: only the camera plate changes. If something on the board is taller than 3 mm, raise `CAM_STANDOFF_H`: that moves the camera wall as well, so the base and the lid change too.
 
@@ -32,12 +32,12 @@ If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `
 
 The base has a shelf that the old hall sensor and its breakout board slide onto ([assembly.md, section 3](assembly.md#3-hall-sensor)). The shelf is drawn for the board of the previous build:
 
-- **12.4 mm long**, measured the way the sensor's leads run. Up to 12.8 mm fits: the board is lowered into a gap of 13.1 mm.
-- **14.0 mm wide.** It goes between two ribs 15.2 mm apart.
+- **12.4 mm long**, from the edge beside the sensor's tip to the opposite edge, where the cable leaves. Up to 12.8 mm fits: the board is lowered into a gap of 13.1 mm.
+- **14.0 mm wide**, measured along the row of the sensor's three leads. It goes between two ribs 15.2 mm apart.
 - **The cable is soldered flat to the board, with no pin header.** There are 7.2 mm of room under the board.
 - **0.8 to 1.0 mm between the back of the sensor and the board**, if the two are already soldered together.
 
-If your board is a little longer or wider, file its edges back where there is no copper. Otherwise set `HALL_BOARD` in `parameters.py` and rebuild: the base changes.
+If your board is a little longer or wider, file its edges back where there is no copper. Otherwise set `HALL_BOARD` in `parameters.py` to its length and width and rebuild: the base changes. For a longer board the shelf ends earlier, and for a wider one its two ribs stand further apart. A board up to 13.3 mm long can be given room that way. Beyond that the build stops and says so, because too little of the shelf would be left under the sensor: shorten the board at the end the cable leaves from.
 
 ## 4. Stock check
 

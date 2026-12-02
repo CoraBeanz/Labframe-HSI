@@ -6,7 +6,7 @@ One part has to be bought.
 
 | Part | Qty | Price | Why |
 |---|---|---|---|
-| [Thorlabs S50LK](https://www.thorlabs.com/thorproduct.cfm?partnumber=S50LK) slit, 50 µm wide, 10 mm long, in a 1 inch disc | 1 | $130.24 | The slit sets both the spectral resolution and the thickness of the line of sight. A made slit is the same width along its whole length, which two pieces of blade set by hand are not. The 10 mm length is needed: the instrument uses 3.8 mm of it, and the shorter 3 mm slits would cut the view down. |
+| [Thorlabs S50LK](https://www.thorlabs.com/thorproduct.cfm?partnumber=S50LK) slit, 50 µm wide, 10 mm long, in a 1 inch disc | 1 | $130.24 | The slit sets both the spectral resolution and the thickness of the line of sight. A made slit is the same width along its whole length, which two pieces of blade set by hand are not. The 10 mm length is needed: the instrument uses 3.85 mm of it, and the shorter 3 mm slits would cut the view down. |
 
 Price read from Thorlabs' site on 2026-12-01.
 
@@ -65,7 +65,8 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 - Calipers.
 - A sharp knife, for paring raised spots and scraping a tight fit, and a piece of fine sandpaper.
 - Kapton tape for the grating film and for tidying the hall sensor cable.
-- For the hall sensor: tweezers or long-nose pliers to lower it in, and a drop of CA glue or hot glue for its board. To free it from the old housing, a small saw and side cutters. If you unsolder it instead, solder and a strip of card or plastic 0.8 to 0.9 mm thick.
+- For the hall sensor: tweezers or long-nose pliers to lower it in, and a drop of CA glue or hot glue for its board. To free it from the old housing, solder and a strip of card or plastic 0.8 to 0.9 mm thick. If you cut it free instead, a small saw and a sharp knife.
+- A multimeter, for the scan controller's first power-up ([first_light.md](first_light.md), section D1). Not needed if the controller has already driven the motor.
 - A torch, to look into the port.
 - A 4 mm drill, only if a hold-down screw of the core block will not start.
 - For the optional blade slit only: a 9 mm snap-off blade, CA glue, a 0.05 mm feeler gauge, a vice or two pairs of flat-nosed pliers to break the blade pieces off square, and eye protection.

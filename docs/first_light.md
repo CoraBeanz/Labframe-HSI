@@ -92,13 +92,20 @@ The controller and its firmware are those of the previous build, unchanged. The 
 
 ### D1. Before the first power-up
 
-Skip this if the controller has already driven this motor. If it has not, or you are not sure, go through "Before the first power-up", "Build and flash" and "First run" in the old `firmware/README.md` first. In short:
+Skip this if the controller has already driven this motor. If it has not, or you are not sure, go through "Before the first power-up", "Build and flash" and "First run" in the old `firmware/README.md` first. You need a multimeter. In short, and in this order:
 
-1. **Turn the motor current down.** The driver module leaves the factory set for over four times the current this motor takes. With the 12 V on and the motor **unplugged**, turn the module's potentiometer down until VREF reads about 0.28 V.
-2. **Never plug or unplug the motor while the 12 V is on.** The voltage spike can kill the driver. That holds for every later time too: 12 V off first, then the motor's plug.
-3. **Flash the firmware** with PlatformIO: `pio run -e esp32dev -t upload` in the old repository's `firmware` folder.
-4. **Switch the 12 V on before the USB cable goes in.** The ESP32 checks the driver once when it starts, and `STATUS` shows `drv=noresp` if the 12 V came later. (`ENABLE` checks again.)
-5. **First run:** `STATUS` should show `drv=ok`. Then `ENABLE` (the motor holds its position), `MOVE rel=32` (the mirror turns one full step, 1.8°) and `MOVE rel=-32`.
+1. **Start with the motor unplugged and the 12 V off.** The motor must not be connected to the controller until its current has been turned down in step 3. If it is plugged in already, unplug it as the rule below this list says.
+2. **Flash the firmware** with PlatformIO, over the USB cable alone: `pio run -e esp32dev -t upload` in the old repository's `firmware` folder.
+3. **Turn the motor current down.** The driver module leaves the factory set for over four times the current this motor takes. With the USB cable in and the motor still **unplugged**, switch the 12 V on. Measure the voltage between the module's potentiometer (the metal of its adjusting screw) and GND, and turn the potentiometer in small steps until it reads about **0.28 V**. The old pages call this voltage VREF.
+4. **Check that the motor stays off while the board starts.** Hold the ESP32's EN button down, which keeps it in reset, and measure the driver module's EN pin against GND. It should read 3.3 V.
+5. **Plug the motor in.** Switch the 12 V off, wait as the rule below says, and pull the USB cable as well. Plug in the motor and the hall sensor. Then switch the 12 V on and plug the USB cable back in.
+6. **First run.** `STATUS` should show `drv=ok`. The ESP32 checks the driver once when it starts, so if it shows `drv=noresp`, the ESP32 started before the 12 V was on: send `REBOOT`, or press the EN button, and give the board a second or two. Then send `ENABLE` (the motor holds its position), `MOVE rel=32` (the mirror turns one full step, 1.8°), `MOVE rel=-32` and `DISABLE` (the motor goes slack).
+
+**Never plug or unplug the motor while the 12 V is on.** The voltage spike can kill the driver. That holds for every later time too. Switch the 12 V off, wait until the supply has drained, and only then touch the motor's plug. On the controller board the green MOTOR PWR LED shows it: wait until it is dark. A breadboard has no such LED: give it ten seconds.
+
+On later days the order of USB and 12 V is not critical. If the USB cable went in first, `STATUS` shows `drv=noresp` until a `REBOOT`, and `ENABLE` checks the driver again in any case.
+
+If `EV FAULT code=drv_reset` comes about half a second after every `ENABLE`, the controller carries firmware from before the old repository's last fix. Fetch its `main` branch and flash again.
 
 If the old scan head and its controller were never put together at all, the [old manual](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md) has the steps that this page and the assembly page take for granted: its chapter "Mirror electronics" (which face of the magnet the sensor answers to, the wiring, the motor current, the first moves) and, under "Assemble the scanner head", the parts "Hall sensor" and "Stepper, magnet and mirror".
 
@@ -108,6 +115,7 @@ If the old scan head and its controller were never put together at all, the [old
 - 921600 baud.
 - Keep DTR and RTS released, or the board can reset every time the port is opened. `serial.Serial("COM5", 921600)` opens the port with both switched on. Do it the way `mirrorctl.py` does: make an empty `serial.Serial()`, set `port`, `baudrate`, `dtr = False` and `rts = False`, and only then call `open()`.
 - Read whole lines and decode them with `errors="replace"`. Skip every line that does not start with `OK`, `ERR` or `EV`: after a reset the board first prints some start-up text at another speed, which arrives as garbage.
+- Only one program can hold the port at a time. Close the PlatformIO monitor before you start `mirrorctl.py` or your own program.
 
 ### D3. The commands
 
@@ -117,19 +125,24 @@ One command per line. Every command gets one reply at once, a line that starts w
 |---|---|---|
 | `STATUS` | `OK STATUS state=... pos=... homed=... hall=... drv=...` | |
 | `ENABLE` | `OK ENABLE drv=ok` | |
-| `HOME` | `OK HOME` | Several `EV HALL ...` lines while it searches, then `EV HOMED ...`. That takes 3 to 15 seconds. If homing fails, the last line is `EV HOME_FAILED reason=...` instead |
+| `HOME` | `OK HOME` | Several `EV HALL ...` lines while it searches, then `EV HOMED ...`. That takes from 3 to about 25 seconds, depending on how wide a stretch of the turn the sensor sees the magnet over. If homing fails, the last line is `EV HOME_FAILED reason=...` instead |
 | `MOVE pos=<n>` | `OK MOVE pos=<n>` | `EV MOVED pos=<n> ...` when the mirror has arrived and settled: a few milliseconds for one scan step |
-| `DISABLE` | `OK DISABLE` | |
+| `STOP` | `OK STOP` | `EV STOPPED ...` when the mirror has braked to a halt. The motor stays on |
+| `DISABLE` | `OK DISABLE` | The motor goes slack at once |
 | `CFG` | `OK CFG` and every setting | |
+| `CFG <name>=<value>` | `OK CFG` and the setting changed | It is lost at the next restart unless `SAVE` follows |
+| `SAVE` | `OK SAVE` | |
+| `REBOOT` | `OK REBOOT` | The board restarts and sends `EV BOOT ...` |
 
 What a first client has to get right:
 
 - **`ENABLE`, then `HOME`, after every power-up, reset or `DISABLE`.** Before `ENABLE`, both `HOME` and `MOVE` answer `ERR ... code=disabled`. After `ENABLE` but before a `HOME` that succeeded, `MOVE` is accepted, but positions are counted from wherever the mirror happened to stand, so a scan would cover the wrong angles. `STATUS` shows `homed=1` when it is safe to scan.
-- **After `OK HOME`, keep reading until a line starts with `EV HOMED` or `EV HOME_FAILED`.** The line after `OK HOME` is not the end: the `EV HALL` lines come first. Send nothing else meanwhile, or the answer is `ERR ... code=busy`.
+- **After `OK HOME`, keep reading until a line starts with `EV HOMED` or `EV HOME_FAILED`.** The line after `OK HOME` is not the end: the `EV HALL` lines come first. Let your program wait 75 seconds before it gives up, as `mirrorctl.py` does. The firmware itself gives up after 60 and says so with `EV HOME_FAILED reason=timeout`. While it is homing, `MOVE`, a second `HOME`, `SAVE` and a `CFG` that changes a setting are refused with `ERR ... code=busy`. `STATUS` still answers.
 - **After `OK MOVE`, keep reading until `EV MOVED`.**
+- **To stop the mirror at any moment, send `DISABLE`.** It cuts the motor current at once, also in the middle of `HOME`. `STOP` brakes the mirror to a halt and leaves the motor on. After `DISABLE` the mirror has to be enabled and homed again.
 - **Stop on `EV FAULT` and on `EV BOOT`.** The first means the driver reported a problem and the motor is off. The second means the board has restarted. Either way, start again with `ENABLE` and `HOME`.
 
-`wait_for()` in `mirrorctl.py` does all of this.
+`mirrorctl.py` shows how to read the replies. Its `readline()` skips the lines that are not part of the protocol, and its `wait_for()` reads until the event it was asked for, or an `EV FAULT`, arrives. It does not stop on `EV BOOT`: it prints a note and waits on. Your own loop should stop there.
 
 If `HOME` ends in `EV HOME_FAILED reason=not_found`, the sensor never saw the magnet. Send `DISABLE`, turn the mirror by its edges through the scan window, and watch `STATUS`: it should show `hall=1` with the magnet over the sensor and `hall=0` everywhere else. If it never shows 1, check the sensor's three wires first, then the gap between the magnet and the sensor, and last whether the magnet is in the right way up (the sensor answers to one pole only).
 
@@ -146,9 +159,11 @@ Positions are in microsteps at 32 microsteps per step. **One microstep swings th
 
 **Check the direction once.** The scan chamber is laid out the same way round as the old head, so the firmware's numbers apply as they are. What has not been tried is the firmware on the real motor, so which way the motor turns for a positive step is not known. After the first `HOME`, look in through the scan window: the mirror should sit at 45°, facing half toward the window and half toward the objective. If it has stopped about 80° away from that, send `CFG dir_inv=1` (or `dir_inv=0` if `CFG` on its own shows that it was already 1), then `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying.
 
-**Centre the view once.** Where position 0 ends up depends on where the sensor sits in its pocket and on how the sensor switches, so expect it to be a degree or two off straight ahead. To trim it, stand something dark and narrow (a strip of tape on white paper, upright) straight in front of the middle of the scan window, about 1 m away. Step the mirror and note the position P at which the picture is darkest. Then send `CFG home_pos=<−711 minus P>`, `SAVE` and `HOME`. If the strip shows at position +12, that is `CFG home_pos=-723`.
+**Centre the view once.** Where position 0 ends up depends on where the sensor sits in its pocket and on how the sensor switches, so expect it to be a degree or two off straight ahead. To trim it, stand something dark and narrow (a strip of tape on white paper, upright) straight in front of the middle of the scan window, about 1 m away. Step the mirror and note the position P at which the picture is darkest. Then set `home_pos` to its present value minus P, and send `SAVE` and `HOME`. `CFG` on its own shows the present value, which is −711 until you change it. If the strip shows at position +12 the first time, that is `CFG home_pos=-723`. A second trim starts from the value the first one set, not from −711.
 
 Two more things from the old `firmware/README.md` ("Calibration") that matter once you assemble data cubes: the angles of the microsteps are not perfectly even (off by up to a few percent of a full step, in a pattern that repeats every 128 microsteps), and the mirror needs about 3 ms to come to rest after a step, which the firmware waits for before it sends `EV MOVED`.
+
+**The motor current drops when the mirror stands still.** Once the mirror has stood for 0.44 s, the firmware eases the current down to half (the setting `ihold`, 50%). Its own `SCAN` command keeps the full current between lines, so that the mirror cannot shift as the current changes. A scan made of single moves, as in item E6, does not get that. Whether the half current moves the mirror by anything that shows is not known. To rule it out when a line takes longer than about 0.4 s, send `CFG ihold=100` before the scan and `CFG ihold=50` after it. The motor then runs as warm as it does in the old build's scans.
 
 ## E. What to write yourself
 

@@ -19,5 +19,5 @@ The figures of the optics are in [optics/results/](../optics/results/) and the p
 Three things on these pages are easy to skip and costly to get wrong:
 
 - **Never touch the slit foil**, and never measure on it ([measure_first.md](measure_first.md), section 5).
-- **Never plug or unplug the motor while its 12 V supply is on** ([first_light.md](first_light.md), section D1).
-- **Print only from the files as they are now.** The base and the core block changed during the reviews.
+- **Turn the motor current down before the motor is plugged into the controller for the first time, and never plug or unplug the motor while its 12 V supply is on** ([first_light.md](first_light.md), section D1).
+- **Print only from the files as they are now.** Every part except the camera plate and the blade slit disc changed during the reviews.

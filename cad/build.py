@@ -17,7 +17,9 @@ its own report (build_report_300.json) and its own meshes (renders/_meshes_300/)
 
 The checks run before anything is written. If one fails, the part files of the
 last good build are left as they are: only the report is written, with
-"passed": false, and the script ends with an error.
+"passed": false, and the script ends with an error. It also ends with an error,
+and writes nothing at all, if parameters.py holds a value the parts cannot be
+made for (a hall sensor board too long for its shelf).
 """
 import json
 import os
@@ -319,4 +321,12 @@ def main():
     say("checks passed")
 
 
-main()
+try:
+    main()
+except ValueError as err:
+    # a value in parameters.py that the parts cannot be made for, such as a hall sensor board
+    # that is too long. It is raised while the parts are made, before anything is written
+    say("BUILD STOPPED: %s" % err)
+    say("No part file was written. The files in cad/stl and cad/step are those of the last build that passed")
+    sys.stdout.flush()
+    sys.exit(1)

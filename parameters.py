@@ -208,19 +208,21 @@ HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall senso
 HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body
 HALL_GAP = 1.0                     # [old CAD] magnet face to the face of the wall the sensor sits in (here: the shelf's top)
 HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
-HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.9 mm
-                                   # apart, so the shelf still slides in between if its underside (a bridge) sags a little
-HALL_BOARD_GAP = 0.9               # [old CAD] back of the sensor to the board (the old wall was 2.5 mm, its pocket 1.6 mm deep)
+HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.8 to
+                                   # 0.9 mm apart, so the shelf still slides in between if its underside (a bridge) sags a little
+HALL_BOARD_GAP = 0.9               # [old CAD] back of the sensor to the board, as the old CAD draws it. The old wall was 2.5 mm
+                                   # and its pocket 1.7 mm deep: a sensor pushed home in that pocket has 0.8 mm
 HALL_POCKET_SIDE = 0.2             # [design] room each side of the sensor body in its pocket
 HALL_POCKET_LEAD_IN = 0.75         # [design] the mouth of the pocket is this much wider each side, at 45 degrees, so that the
                                    # sensor finds its way in when the board is anywhere between the two ribs
 HALL_BOARD = (12.4, 14.0, 0.8)     # [old CAD] the old breakout board: along the slide (X), across (Y), thickness
 HALL_BOARD_LEAD = 2.4              # [old CAD] sensor centre to the end of the board that goes under the shelf
-HALL_SHELF_SHORT = 0.85            # [design] the shelf stops this far short of the lead end of the sensor body, so that
-                                   # the board drops in flat between the shelf and the corner post before it slides on
+HALL_SHELF_SHORT = 0.85            # [design] the shelf stops at least this far short of the lead end of the sensor body, so that
+                                   # the board drops in flat between the shelf and the corner post before it slides on.
+                                   # A board longer than 12.4 mm makes it stop shorter still (hall_table() in cad/parts/base.py)
 
 MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
-MOTOR_BOSS = (16.0, 1.5)           # [measured] the diameter. The height is a guess that nothing rests on: the hole for
+MOTOR_BOSS = (16.0, 1.5)           # [measured in the last build] the diameter. The height is a guess that nothing rests on: the hole for
                                    # the boss goes right through the motor plate
 MOTOR_HOLE_PITCH = 16.0            # [listing] M2
 MOTOR_SHAFT_D = 4.0                # [listing]

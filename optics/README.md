@@ -38,7 +38,8 @@ Scene, scan mirror, 12 mm objective, 50 µm slit, 25 mm collimator, 495 nm long-
 |---|---|---|
 | Camera arm angle | 21.72° | 13.00° |
 | Wavelengths on the sensor | 507 to 961 nm | 348 to 1141 nm |
-| Wavelengths that can be used | 507 to 961 nm | 495 to 970 nm |
+| Wavelengths that can be used, with a filter whose edge is at exactly 495 nm | 507 to 961 nm | 495 to 970 nm |
+| Red limit to keep to with any filter | 958 nm | 958 nm |
 | nm per pixel | 0.357 | 0.625 |
 | Slit image on the sensor | 34 µm, 11 pixels | 32 µm, 11 pixels |
 | Spectral resolution | 4.0 nm | 6.7 nm |

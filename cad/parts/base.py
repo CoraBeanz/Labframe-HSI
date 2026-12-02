@@ -132,13 +132,32 @@ def arm_pilaster_pos():
     return (P.U_WALL - 7.0, P.U_WALL, P.CAM_CLAMP_V - 4.25, P.CAM_CLAMP_V + 4.25)
 
 
+HALL_DROP_CLEAR = 0.65   # room to spare along the slide when the board is lowered between the shelf and the corner post
+HALL_RIB_CLEAR = 0.6     # room each side of the board between the two ribs
+HALL_POCKET_MIN = 1.2    # the shortest pocket floor that still holds the sensor body, which is 3.0 mm long
+
+
+def hall_board_max_len():
+    """The longest breakout board the shelf can be made to take."""
+    post = plate_pilasters()[1][0]
+    return post - HALL_DROP_CLEAR - (P.HALL_X - P.HALL[1] / 2 + HALL_POCKET_MIN)
+
+
 def hall_table():
     """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs.
-    The shelf stops short of the lead end of the sensor body: the old breakout
-    board is 12.4 mm long, and it has to drop in flat between the edge of the
-    shelf and the corner post before it slides on (cad/build.py checks that)."""
-    x1 = P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT
-    return P.HALL_X - 5.0, x1, P.HALL_Y - 7.6, P.HALL_Y + 7.6
+    The shelf stops short of the lead end of the sensor body: the breakout
+    board (P.HALL_BOARD, 12.4 mm long in the old build) has to drop in flat
+    between the edge of the shelf and the corner post before it slides on
+    (cad/build.py checks that). A longer board makes the shelf end earlier,
+    a wider one moves the ribs apart."""
+    length, width = P.HALL_BOARD[0], P.HALL_BOARD[1]
+    if length > hall_board_max_len() + 1e-9:
+        raise ValueError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: "
+                         "shorten the board at the end the cable leaves from" % (length, hall_board_max_len()))
+    post = plate_pilasters()[1][0]                  # the face of the corner post at the partition and the back wall
+    x1 = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post - length - HALL_DROP_CLEAR)
+    half = width / 2 + HALL_RIB_CLEAR
+    return P.HALL_X - 5.0, x1, P.HALL_Y - half, P.HALL_Y + half
 
 
 # --------------------------------------------------------------------------
