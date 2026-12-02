@@ -15,11 +15,17 @@ From printed parts to an instrument ready for first light. Allow an evening.
 | Pad | The raised platform just behind the partition, with two insert holes and a hexagonal pocket |
 | Grating wall | The thick cross wall with two slots in its top |
 | Camera wall | The angled end wall with the large teardrop-shaped opening |
-| Port | The round hole in the end wall of the scan chamber, opposite the partition |
+| End wall | The short wall of the scan chamber opposite the partition |
+| Port | The round hole in the end wall. A plug closes it at the end |
+| Hall shelf | A small shelf low in the scan chamber, on two ribs. The hall sensor goes on it (section 3) |
+
+![Cut top view with the parts and walls named](../cad/renders/section_top.png)
+
+*The instrument cut at the height of the optical axis and seen from above, with the names used on this page. The coloured lines are light of three wavelengths on its way from the scene to the sensor.*
 
 ## 1. Print
 
-Follow [cad/PRINT_LIST.md](../cad/PRINT_LIST.md). Black PETG or PLA, matte if you have it.
+Follow [cad/PRINT_LIST.md](../cad/PRINT_LIST.md). Black PETG or PLA, matte if you have it. Print the motor plate in PETG if you can: the motor runs warm, 1 to 2 W, and the previous build's notes expect PLA next to it to soften over time.
 
 1. **Print the fit coupon first.** It has three lens threads marked with one, two and three notches (0.2, 0.3 and 0.4 mm of clearance). Wrap one turn of PTFE tape round the thread of the 12 mm lens and of the 25 mm lens, as they will have in the block, and screw both into each thread. Either face of the coupon will do: all three threads have the same lead-in at both ends as the block has. Pick the thread both lenses turn in smoothly by hand with the least wobble:
 
@@ -59,18 +65,27 @@ Start with the two in the pad. They are the awkward ones: they sit 41 mm down in
 
 Do this first, while the scan chamber is empty.
 
-The sensor and its little breakout board come from the previous build. There the sensor body sits in a pocket on the inside of the housing wall and the board is screwed to the outside, with the sensor's three leads soldered to the board through a slot in the wall. The slot is closed all round, so the two do not come away together as they are. Undo the board's M2 screw, then free them in one of two ways:
+![Where the hall sensor goes: the scan chamber from above, and a cut through the sensor](../cad/renders/hall_shelf.png)
 
-- **Cut the old wall.** If the old housing is not needed again, nibble the wall away around the sensor with side cutters until the leads are free, keeping the cutters well clear of the leads. The sensor and board stay one piece, and nothing has to be soldered.
-- **Unsolder.** To keep the old housing whole, heat the three sensor joints on the board one after another and ease the board off the leads, then push the sensor out of its pocket toward the inside. Solder the two back together on the bench the same way round as before: the leads bent as they are, the printed face of the sensor pointing away from the board, and the same lead in the hole with the square pad. Hold a strip of 1 mm card or plastic between the back of the sensor and the board while you solder, and press the sensor down onto it. That gap has to end up between 0.9 and 1.0 mm. The floor of the new pocket slides into it, and with a wider gap the sensor's face would stand above the top of the shelf, nearer the magnet than it should be.
+*Left: the empty scan chamber from above. Right: a cut through the middle of the sensor, seen from the back wall. The pale copy of the sensor and board shows where the piece is lowered to before it slides onto the shelf. The magnet comes later, with the scan head: it is drawn to show the gap.*
 
-Low in the scan chamber is a small shelf on two ribs. It has a pocket in its top surface that is open on the side toward the partition.
+The sensor and its little breakout board come from the previous build. There the sensor body sits in a pocket on the inside of the housing wall and the board lies on the outside, with the sensor's three leads soldered to the board through a slot in the wall. The slot is closed all round, so the two do not come away together as they are. Undo the board's M2 screw first. If the board is also held by a dot of glue, slide a knife under it. Then free the two in one of two ways:
 
-1. Hold the piece level, with the sensor on top, its printed face up, the board underneath, and the sensor's end pointing away from the partition. Lower it into the chamber between the edge of the shelf and the post in the corner of the partition and the back wall. The board is 12.4 mm long and there are 13.1 mm between the two, so it goes down flat with a little to spare, and it binds if it is held askew. Stop when the board is just lower than the underside of the shelf.
+- **Cut the old wall.** If the old housing is not needed again, this keeps the sensor and board in one piece, and nothing has to be soldered. The sensor sits about 14 mm in from the nearest edge of the housing, so a small saw is quicker than side cutters: saw out the patch of wall that carries it. On the bench, nibble away the wall on the **lead side** of the sensor, the side where its three leads go through, keeping the cutters well clear of the leads. A strip of wall is then still caught between the back of the sensor and the board. It slides out toward the sensor's tip.
+- **Unsolder.** To keep the old housing whole, heat the three sensor joints on the board one after another and ease the board off the leads, then push the sensor out of its pocket toward the inside. Solder the two back together on the bench the same way round as before: the leads bent as they are, the printed face of the sensor pointing away from the board, and the same lead in the hole with the square pad. While you solder, hold a spacer between the back of the sensor and the board and press the sensor down onto it. The spacer is a strip of card or plastic that your calipers read as 0.8 to 0.9 mm thick.
+
+**If the sensor was never fitted to the old housing**, there is nothing to free. Bend its three leads 90° toward its back (away from the printed face) about 0.5 mm below the body, and solder the board on over the same spacer. Which lead goes to which pad, and how the cable is soldered on flat without a pin header, is in the section ["Hall sensor"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#hall-sensor) of the previous build's manual.
+
+Either way, the gap between the back of the sensor and the board has to end up **between 0.8 and 1.0 mm**. The floor of the new pocket is 0.6 mm thick and slides into that gap. With a gap over 1.0 mm the sensor's face would stand above the top of the shelf, nearer the magnet than it should be. A piece cut out of the old housing has about 0.9 mm, the thickness of the old wall there.
+
+Low in the scan chamber is a small shelf on two ribs. It has a pocket in its top surface that is open on the side toward the partition, and the mouth of the pocket is widened to guide the sensor in.
+
+1. Grip the board by its free end with tweezers or long-nose pliers. Hold the piece level, with the sensor on top, its printed face up, the board underneath, and the sensor's tip pointing away from the partition. Lower it into the chamber between the edge of the shelf and the post in the corner of the partition and the back wall. The board is 12.4 mm long and there are 13.1 mm between the two, so it goes down flat with a little to spare, and it binds if it is held askew. Stop when the board is just lower than the underside of the shelf.
 2. Slide the piece about 3 mm away from the partition. The sensor body goes into the pocket on top of the shelf. The board goes underneath the shelf, between the ribs. The shelf takes the place of the wall the sensor sat in before. Only the first 3 mm of the board end up under the shelf. The rest, with the cable, stays in front of it, toward the partition.
-3. Push it in until the sensor body stops against the end of the pocket. The floor of the pocket is 0.6 mm thick, which leaves a little room for the sag that the underside of a printed shelf always has. If the piece still will not go on, do not bend the leads to make room: scrape the underside of the shelf where the board goes.
-4. Push the board up against the underside of the shelf and fix it there with a small drop of CA glue or hot glue. Then look across the top of the shelf: the sensor's face must be level with it or a little below, not above. The magnet passes 1.0 mm over the shelf.
-5. Run the cable along the floor to the back wall and up the wall. It has to go up the wall between 3 and 10 mm nearer the partition than the edge of the shelf, because that is where the notch in the motor plate comes down later. Tape it flat to the wall with Kapton tape, so it can never lean into the path of the mirror.
+3. Push it in until the sensor body **stops against the closed end of the pocket**. That stop decides where the sensor sits along the magnet's path, and with it the angle at which the mirror finds home, so make sure the sensor reaches it. The pocket is 0.2 mm wider than the sensor on each side, and under the sensor there is about 0.3 mm of play for the sag that the underside of a printed shelf always has. If the piece will not go on, do not bend the leads to make room: scrape the underside of the shelf where the board goes, or the sides of the pocket.
+4. Push the board up against the underside of the shelf and **look across the top of the shelf before you glue anything**. The sensor's face must be level with the shelf's top or a little below it, not above. The magnet passes 1.0 mm over the shelf. If the face stands above the shelf, the gap between the sensor and the board is too large: take the piece out again and solder the sensor closer to the board.
+5. Fix the board with a small drop of CA glue or hot glue in the corner between the edge of the shelf and the board, on either side of the sensor. That is the only part of the joint you can reach from above.
+6. Run the cable along the floor to the back wall and up the wall. It has to go up the wall between 3 and 10 mm nearer the partition than the edge of the shelf, because that is where the notch in the motor plate comes down later. Tape it flat to the wall with Kapton tape, so it can never lean into the path of the mirror.
 
 ## 4. Core block
 
@@ -80,11 +95,18 @@ Low in the scan chamber is a small shelf on two ribs. It has a pocket in its top
 
 The block has a **front** face (it was on the print bed) and a **rear** face. The rear is the one nearer the small insert hole in the top.
 
-1. **Collimator.** Wrap one turn of PTFE tape round the thread of the 25 mm lens. Screw its threaded end into the rear of the block. Stop when there is a 2 mm gap between the block and the lens's shoulder (the step up to its 17 mm head). That is its rough focus position. It gets its final focus later.
+1. **Collimator.** Wrap one turn of PTFE tape round the thread of the 25 mm lens. Screw its threaded end into the rear of the block. Stop when the gap between the block and the lens's shoulder (the step up to its 17 mm head) is **your measured back focus minus 7 mm**: 2 mm for a back focus of 9 mm. That is its rough focus position. It gets its final focus later.
 2. **Slit.** Hold the disc by its rim. Lower it into the slot with the face **nearer the foil toward the front** of the block (toward the finger recess), and with the slit standing upright. It settles onto the two ramps.
 3. **Clamp.** The clamp is a short bar with a hooked nose at one end. Put it on top of the block with the nose hanging into the slot behind the disc and the screw hole over the insert. Fit an M3 × 8 and tighten it gently, just until the disc no longer turns under a fingertip. The nose pushes the disc down onto the ramps and forward onto its seat.
 
 The slit foil is delicate. Never touch it or blow on it with canned air.
+
+**With the blade stand-in instead of the bought slit.** The printed `blade_slit_disc` has a recess 18.6 × 10.6 mm in one face, an opening for the light in the middle of it, and a notch in its rim.
+
+1. Make two pieces of 9 mm snap-off blade, each 10 mm long **with square ends**. The blade's own snap lines are slanted, and a piece snapped along them does not fit the recess. Grip the blade flat in a vice or in flat-nosed pliers at the line where it is to break, and bend the free end over with a second pair of pliers. It breaks along the jaws. Wear eye protection.
+2. Lay both pieces in the recess with their sharp edges facing each other over the middle of the opening and the 0.05 mm leaf of the feeler gauge between them.
+3. Glue each piece by its back, the blunt edge, with a small drop of CA glue. Keep the glue away from the sharp edges. Pull the leaf out when the glue has set.
+4. The disc goes into the block as the real slit does, with the **blades toward the front** of the block and the **notch up**.
 
 ## 5. Core block into the base
 
@@ -99,7 +121,7 @@ Those three surfaces, the pad, the front wall and the partition, fix where the b
 
 1. Wrap one turn of PTFE tape round the thread of the 12 mm lens.
 2. Reach into the scan chamber and pass the lens, thread first, through the round hole in the partition. Screw it into the block.
-3. Stop when its front face stands about **5.2 mm** out from the partition into the scan chamber (reach in through the port with the depth rod of the calipers). That is its rough focus position for a scene 1 m away. From there it can still be screwed in another 1.7 mm before its head meets the block.
+3. Screw it in gently until its head stops against the block, then back it out **three and a half turns**. That is its rough focus position for a scene 1 m away: its head is then 1.7 mm clear of the block, and its front face stands about 5.2 mm out from the partition into the scan chamber. If you would rather measure, lay a straight edge across the port on the outside of the end wall: from there it is 37.2 mm to the partition and about 32 mm to the front of the lens.
 
 ## 7. Filter and grating
 
@@ -126,17 +148,20 @@ Stop here and go to [first_light.md](first_light.md). The focus and alignment st
 
 ![The scan chamber from above with the motor removed](../cad/renders/scan_chamber_top.png)
 
-*Looking down into the instrument with the lid, the motor and the motor plate removed. The mirror (light blue) sits at 45° in front of the objective. The scan window is in the wall at the top of the picture.*
+*Looking down into the instrument with the lid, the motor and the motor plate removed. The mirror (light blue) sits at 45° in front of the objective, on its red clamp. The scan window is in the wall at the top of the picture. The dark green board with the black sensor, half hidden under the clamp, is the hall sensor of section 3.*
 
 Once the objective is focused:
 
-1. The motor has to come off the old lid, and the mirror clamp has to come off its shaft to do that. Before sliding the clamp off, mark the shaft at the top of the clamp with a pen.
+If the old scan head was never put together, steps 2 to 4 of ["Stepper, magnet and mirror"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#stepper-magnet-and-mirror) in the previous build's manual come first: the magnet is glued into the clamp with its working face out, and the mirror onto the clamp's pad. Then carry on at step 2 here, and set the clamp on the shaft so that its top is 0.5 mm below the plate.
+
+1. The motor has to come off the old lid, and the mirror clamp has to come off its shaft to do that. Switch the 12 V supply off before you unplug the motor from the controller: plugging or unplugging the motor with the 12 V on can kill the driver. Before sliding the clamp off, mark the shaft at the top of the clamp with a pen.
 2. Put the motor on the **motor plate**: the motor on the smooth top side, its shaft down through the big hole, its screws coming up from below with their heads in the pockets. Use the same four M2 × 5 screws as before. Point the motor's cable toward the plate's notched edge.
 3. Slide the clamp back onto the shaft up to your mark and tighten it. The top of the clamp should be about 0.5 mm below the plate. Which way the mirror faces does not matter: homing finds it.
 4. Turn the shaft by hand through a full turn to check nothing rubs.
 5. Lower the whole head into the scan chamber, notched edge toward the back wall, with the hall sensor cable coming up through the notch. The plate rests on the three posts.
 6. Fix it with three M3 × 8.
-7. Push the **port plug** into the port. Its spigot is 0.6 mm smaller than the hole, so it goes in easily. A turn of tape round the spigot holds it if it falls out. If it is tight, sand the spigot.
+7. Check that the mirror turns freely where it now is. With the motor unplugged, reach through the scan window and turn the mirror a full turn by its edges, never by its coated face. It must clear the hall sensor, the sensor's cable and the objective all the way round. The magnet passes 1.0 mm over the shelf and the clamp's top 0.5 mm under the motor plate, so nothing may sag or stand up there.
+8. Push the **port plug** into the port. Its spigot is 0.6 mm smaller than the hole, so it goes in easily. A turn of tape round the spigot holds it if it falls out. If it is tight, sand the spigot.
 
 ## 11. Lid
 
@@ -144,10 +169,19 @@ Lower the lid on. Its tongue drops into the filter slot and a small pad sits ove
 
 The scan chamber needs no separate cover: the motor plate closes it.
 
+![The finished instrument cut along the optical axis](../cad/renders/section_side.png)
+
+*The finished instrument cut along the optical axis and seen from the back wall. From the left: the port plug, the mirror under its motor, the objective, the core block with the slit and its clamp, the collimator, the filter and the grating cartridge in their slots under the lid's tongue and pad, and the camera lens with the camera behind it.*
+
 ## 12. Mounting and wiring
 
 - Screw the base to the table through its two ears, or put it on a tripod. Point the scan window at the scene, about 1 m away.
-- Plug the motor and the hall sensor into the scan controller as in the previous build, connect its 12 V supply, and plug its USB cable and the camera's into the PC.
+- With the 12 V supply off, plug the motor and the hall sensor into the scan controller as in the previous build. Then switch the 12 V on, and plug the controller's USB cable and the camera's into the PC. Never plug or unplug the motor while the 12 V is on.
+- If the controller has never driven this motor, read section D1 of [first_light.md](first_light.md) before the first power-up.
+
+![The finished instrument](../cad/renders/assembly.png)
+
+*The finished instrument from the scan window side.*
 
 Then carry on with the scanning part of [first_light.md](first_light.md).
 

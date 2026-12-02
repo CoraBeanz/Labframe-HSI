@@ -10,13 +10,14 @@ One part has to be bought.
 
 Price read from Thorlabs' site on 2026-12-01.
 
-While it ships, the printed `blade_slit_disc` takes two pieces of snap-off blade glued a feeler gauge (0.05 mm) apart. It is the same size as the real slit and puts the blade edges in the same plane, so everything can be assembled, focused and tried with it.
+While it ships, the printed `blade_slit_disc` takes two pieces of snap-off blade glued a feeler gauge (0.05 mm) apart. It is the same size as the real slit and puts the blade edges in the same plane, so everything can be assembled, focused and tried with it. How to make it is in [assembly.md, section 4](assembly.md#4-core-block).
+
+Every build also needs **PTFE thread tape** (plumber's tape, about $2): one turn goes on each lens thread. Buy a roll if there is none in the house.
 
 ## Worth having, all optional
 
 | Part | About | When you would want it |
 |---|---|---|
-| PTFE thread tape (plumber's tape) | $2 | One turn on each lens thread takes up play and holds focus. Recommended. |
 | M3 × 8 socket-head screws | $8 for an assortment | The build needs 11. The previous build only used a couple, so check your stock. |
 | 1/4"-20 hex nut | under $1 | To stand the instrument on a camera tripod. It drops into a pocket under the core block. |
 | M12 × 0.5 tap | $10 to $15 | Only if your printer cannot make a clean lens thread: print the tight block and run the tap through. |
@@ -36,7 +37,8 @@ While it ships, the printed `blade_slit_disc` takes two pieces of snap-off blade
 | NEMA 8 stepper (StepperOnline 8HS11-0204S) with the printed mirror clamp, the 20 × 20 × 3 mm mirror and the 5 mm magnet | Scan mirror | Used exactly as it is. The clamp's STL is in [`cad/stl/reused/`](../cad/stl/reused/) in case it needs reprinting. |
 | A3144 hall sensor on its small breakout board | Mirror homing | Its leads pass through the wall of the old housing, so either that wall is cut away or the sensor is unsoldered from the board and soldered back. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
 | Scan controller board (ESP32-DevKitC, TMC2209) and the 12 V supply | Mirror controller | Firmware unchanged. Plugs into the PC by USB. |
-| Halogen work light, CFL bulb, neon tester, white PTFE sheet | Light and calibration | |
+| Halogen work light, CFL bulb, white PTFE sheet | Light and calibration | |
+| Neon tester | Not used by any step here | Its lines between 585 and 725 nm can add points to the wavelength scale later. |
 
 Not used in this build: the galvo kit, the two uxcell M12 holders, the Jetson and its camera.
 
@@ -57,10 +59,13 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 
 ## Consumables and tools
 
-- Soldering iron, for the heat-set inserts. A long, thin tip helps: two of the inserts sit 41 mm down inside the base.
+- PTFE thread tape, for every lens thread.
+- Soldering iron, for the heat-set inserts. A long, thin tip helps: two of the inserts sit 41 mm down inside the base. A flat piece of metal to press on each insert while it cools.
 - 2.5 mm hex key with a long arm (the core block's hold-down screws sit 28 mm down their holes), and a 1.5 mm key for M2.
 - Calipers.
+- A sharp knife, for paring raised spots and scraping a tight fit, and a piece of fine sandpaper.
 - Kapton tape for the grating film and for tidying the hall sensor cable.
-- A drop of CA glue or hot glue for the hall sensor board. Side cutters to free the sensor from the old housing, or a strip of 1 mm card if you unsolder it instead.
+- For the hall sensor: tweezers or long-nose pliers to lower it in, and a drop of CA glue or hot glue for its board. To free it from the old housing, a small saw and side cutters. If you unsolder it instead, solder and a strip of card or plastic 0.8 to 0.9 mm thick.
+- A torch, to look into the port.
 - A 4 mm drill, only if a hold-down screw of the core block will not start.
-- For the optional blade slit only: a snap-off blade, CA glue and a 0.05 mm feeler gauge.
+- For the optional blade slit only: a 9 mm snap-off blade, CA glue, a 0.05 mm feeler gauge, a vice or two pairs of flat-nosed pliers to break the blade pieces off square, and eye protection.

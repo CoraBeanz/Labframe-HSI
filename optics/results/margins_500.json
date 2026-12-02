@@ -5,19 +5,23 @@
     "red_edge_of_sensor_nm": 961.4,
     "margin_nm": 8.6,
     "margin_mm": 0.078,
-    "filter_edge_tolerance_nm": 6,
+    "filter_edge_tolerance_nm": 6.0,
+    "limit_for_an_individual_filter_nm": [
+      958.0,
+      982.0
+    ],
     "strength": {
       "961": {
-        "comes_from_nm": 480.5,
-        "filter_passes_percent_there": 0.32,
-        "lands_mm_from_sensor_centre": 1.916,
-        "second_order_as_percent_of_signal": 0.09
+        "comes_from_nm": 480.7,
+        "filter_passes_percent_there": 0.43,
+        "lands_mm_from_sensor_centre": 1.92,
+        "second_order_as_percent_of_signal": 0.12
       },
       "970": {
         "comes_from_nm": 485.0,
-        "filter_passes_percent_there": 2.26,
+        "filter_passes_percent_there": 4.61,
         "lands_mm_from_sensor_centre": 1.998,
-        "second_order_as_percent_of_signal": 0.75
+        "second_order_as_percent_of_signal": 1.54
       },
       "980": {
         "comes_from_nm": 490.0,
@@ -32,7 +36,30 @@
         "second_order_as_percent_of_signal": 26.94
       }
     },
-    "note": "Strength is second-order light as a share of the first-order signal in the same pixel, for a halogen lamp and a scene that reflects 480 to 495 nm as well as 960 to 990 nm. It rests on the light budget's sensor curve and on an assumed grating efficiency, so it is good to a factor of a few. A negative margin means the limit lies on the sensor: do not use the columns beyond it."
+    "for_filters_at_the_ends_of_the_tolerance": {
+      "edge_6_nm_low": {
+        "same_limit_falls_at_nm": 958.0,
+        "margin_to_red_edge_of_sensor_nm": -3.4,
+        "second_order_reaches_1_percent_at_nm": 957.3,
+        "second_order_at_red_edge_of_sensor_percent": 2.35,
+        "second_order_at_the_nominal_limit_percent": 8.35
+      },
+      "nominal": {
+        "same_limit_falls_at_nm": 970.0,
+        "margin_to_red_edge_of_sensor_nm": 8.6,
+        "second_order_reaches_1_percent_at_nm": 968.2,
+        "second_order_at_red_edge_of_sensor_percent": 0.12,
+        "second_order_at_the_nominal_limit_percent": 1.54
+      },
+      "edge_6_nm_high": {
+        "same_limit_falls_at_nm": 982.0,
+        "margin_to_red_edge_of_sensor_nm": 20.6,
+        "second_order_reaches_1_percent_at_nm": 979.1,
+        "second_order_at_red_edge_of_sensor_percent": 0.01,
+        "second_order_at_the_nominal_limit_percent": 0.06
+      }
+    },
+    "note": "Strength is second-order light as a share of the first-order signal in the same pixel, for a halogen lamp, a scene that reflects 480 to 495 nm as well as 960 to 990 nm, and a filter whose edge is at exactly 495 nm. It rests on the light budget's sensor curve and on an assumed grating efficiency, so it is good to a factor of a few. The limit itself moves by twice the edge error of the individual filter. A negative margin means the limit lies on the sensor: do not use the columns beyond it."
   },
   "clearance_at_openings_not_in_the_model_mm": {
     "field_mask_along_the_slit_mm": 0.68,
@@ -64,9 +91,11 @@
         3.0
       ],
       "stopped_by": [
-        "end of the thread in the block",
+        "end of the thread in the block, and the lens's shoulder on the rear of the block",
         "front of the lens meets the grating wall"
       ],
+      "inward_limit_assumes_a_thread_on_the_lens_of_mm": 9.0,
+      "if_that_thread_is_shorter": "each 0.1 mm less takes 0.1 mm off the inward travel and adds 0.1 mm to the smallest back focus that works",
       "thread_still_engaged_at_outer_limit_mm": 4.0,
       "travel_used_with_margin_mm": [
         -1.7,

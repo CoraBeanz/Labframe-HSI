@@ -15,12 +15,12 @@ Why the instrument is the way it is. [how_it_works.md](how_it_works.md) explains
 | Choice | Reason | What was considered instead |
 |---|---|---|
 | Push-broom spectrograph: slit, collimator, transmission grating, camera lens | It is the simplest layout that gives a full spectrum per pixel, and every optical part for it is already owned. | Nothing else fits the owned parts. |
-| A bought 50 µm slit (Thorlabs S50LK) | A slit of even width is the single biggest step up in quality: the spectral resolution and the brightness become the same all along the line. It also comes as a 1 inch disc, which is easy to seat. | Razor blades, as in the previous build. A printed disc for two blade pieces is still included for a first look while the slit ships. |
+| A bought 50 µm slit (Thorlabs S50LK) | A slit of even width is the single biggest step up in quality: the spectral resolution and the brightness become the same all along the line. It also comes as a 1 inch disc, which is easy to seat. | Two pieces of snap-off knife blade, as in the previous build. A printed disc for two blade pieces is still included for a first look while the slit ships. |
 | 12 mm lens as the objective | Its light leaves within 6° of the axis, so it all gets through the spectrograph without a field lens. See the throughput figures in [optics/README.md](../optics/README.md). | The 16 mm lens loses 18 to 27% at the ends of the line. |
 | 16 mm lens as the camera lens, in the camera board's own holder | The holder already sets the lens squarely over the sensor. Nothing printed sits between lens and sensor. | A printed M12 holder for the sensor: one more thread to get right. |
 | The camera lens is the aperture stop | No extra stop part is needed. The spectrograph accepts f/3.2 from the slit and the f/2 objective fills that. There is plenty of room along the slit. Across it there is about 5% to spare at the red end of the spectrum, where the accepted cone leans off the axis. So a small pupil mismatch costs little. | A printed stop washer on the objective, as in the previous build. |
 | 500 lines/mm film grating | Owned. Puts 507 to 961 nm on the sensor at 0.36 nm per pixel. | A 300 lines/mm glass grating is an optional upgrade, see below. |
-| GG-495 long-pass filter | Owned. Keeps second-order light off the sensor over the whole range. | |
+| GG-495 long-pass filter | Owned. As designed, it keeps second-order light off the sensor over the whole range. How much is in hand is in the tolerance section below. | |
 | Stepper-driven scan mirror, reused whole | Motor, clamp, mirror, magnet, hall sensor, controller board and firmware all exist. The firmware talks plain text over USB, so a PC can drive it. | The galvo kit: it needs a ±15 V supply and an analog drive signal, and its mirrors are small. It can come later if speed matters. |
 | Arducam B0332 (OV9281) as the sensor | Mono, global shutter, shows up on a PC as an ordinary USB camera. | The previous camera needed the Jetson. |
 
@@ -35,14 +35,14 @@ From [`optics/results/summary_500.json`](../optics/results/summary_500.json) and
 | Usable without order overlap | 507 to 961 nm | 495 to 970 nm |
 | nm per pixel | 0.357 | 0.625 |
 | Spectral resolution (slit image) | 4.0 nm, 11 pixels | 6.7 nm, 11 pixels |
-| Smile at the ends of the slit | 4.2 to 8.4 pixels | 2.4 to 4.6 pixels |
-| Keystone at the ends of the slit | 2.8 pixels | 1.1 pixels |
+| Smile at the ends of the slit | 4.1 to 8.6 pixels | 2.3 to 4.7 pixels |
+| Keystone at the ends of the slit | 3.1 pixels | 1.2 pixels |
 | Zero order lands | 6.2 mm from the sensor centre | 3.6 mm from the sensor centre |
 | Field along the slit | 18.2° | 18.2° |
 | Line thickness | 4.2 mrad (0.24°) | 4.2 mrad |
 | f-number accepted at the slit | 3.2 | 3.2 |
 
-Smile is how far a spectral line has curved sideways by the end of the slit. Keystone is how much longer the picture of the slit is at the two ends of the spectrum than in its middle, at one end of the line. For 300 lines/mm both are given for the usable range.
+Smile is how far a spectral line has curved sideways by the end of the slit. Keystone is how much longer the picture of the slit is at the two ends of the spectrum than in its middle, at one end of the line. Both are given for the very ends of the usable range: 507 to 961 nm, and 495 to 970 nm for 300 lines/mm.
 
 ## Mechanical principles
 
@@ -83,11 +83,13 @@ There are five. Each is made once and then locked, except the objective focus.
 | Slit turned in its plane, 1° | Spectral lines lean 15 pixels top to bottom | Slit clocking |
 | Objective focus | ±80 µm before the line blurs | A sixth of a turn of the lens |
 | Camera lens and collimator focus | ±20 µm at the sensor, ±50 µm at the collimator | A tenth of a turn of the collimator |
-| 25 mm lens back focus different from 9 mm | Works from about 8 to 11 mm. At 7 mm the lens reaches the end of the thread, and at 12 mm its front meets the grating wall | Collimator focus travel: 2 mm inward, 3 mm outward |
+| 25 mm lens back focus different from 9 mm | Works from about 8 to 11 mm. At 7 mm the lens reaches the end of the thread and its shoulder meets the block, and at 12 mm its front meets the grating wall. A thread on the lens shorter than 9.0 mm takes as much off the inward travel | Collimator focus travel: 2 mm inward, 3 mm outward |
 | Slit foil depth in its disc | Any depth from 0 to 1.25 mm works, which is every depth it can have if the face nearer the foil points at the objective | Objective and collimator focus |
 | Scan mirror height on the shaft, 1 mm | Nothing: 4 mm of spare mirror above and below the beam | |
 
-The first three rows add up if they happen to push the same way. That matters at one place only. The yellow filter's edge is a slope, not a wall: through its 3 mm of glass it passes half the light at 495 nm, 20% at 490 nm, about 2% at 485 nm and 0.3% at 480 nm. Second-order light of 485 nm lands where 970 nm lands, and by design that is 9 nm (0.08 mm) beyond the red edge of the sensor. Any one of the three rows can use that up. If the built spectrum comes out shifted toward the red, the last columns see 970 nm and beyond, with some second-order blue-green light on top: under 1% of the signal at 970 nm, of the order of 10% at 980 nm, more beyond. Wavelength calibration shows where 970 nm falls: do not use columns beyond it. The same shift brings as many columns into use at the other end of the spectrum. [`optics/margins.py`](../optics/margins.py) works these figures out. The strengths are rough, good to a factor of a few.
+The first three rows add up if they happen to push the same way. That matters at one place only. The yellow filter's edge is a slope, not a wall: a filter whose edge sits at exactly 495 nm passes about half the light there, 20% at 490 nm, about 5% at 485 nm and 0.4% at 481 nm. Second-order light of 485 nm lands where 970 nm lands, and by design that is 9 nm (0.08 mm) beyond the red edge of the sensor. Either of the first two rows alone can use that up, and the third nearly (8 nm). So can a camera lens whose focal length is 4% short, or a film that is 1% coarser than 500 lines/mm. If the built spectrum comes out shifted toward the red, the last columns see 970 nm and beyond, with some second-order blue-green light on top: about 1.5% of the signal at 970 nm, about 9% at 980 nm, more beyond. Those columns are lost, about 3 for every nm of shift beyond the first 9, and nothing is gained at the blue end in exchange.
+
+The filter itself moves the limit as well. The edge of an individual filter may sit 6 nm either side of 495 nm, and the limit moves by twice that: it lies anywhere from 958 to 982 nm. With a filter at the low end, even a build that comes out exactly as drawn has about 2% second-order light in its last 10 columns. So the rule is: wavelength calibration shows where 958 nm falls, and the columns beyond it are not used. [`optics/margins.py`](../optics/margins.py) works these figures out. The strengths are rough, good to a factor of a few.
 
 The back focus and the foil depth share the collimator's travel. The collimator has to move by (back focus − 9 mm) + (foil depth − 0.6 mm), and that sum has to stay between −1.7 and +2.7 mm to leave a little room for finding focus. The objective follows the foil depth alone. At the deepest foil it still has 0.95 mm of travel in hand, more than the 0.6 mm that the tolerances on its own drawing can add up to.
 
@@ -108,7 +110,7 @@ This is an estimate, good to a factor of two or three. The sensor's sensitivity 
 
 - A work light with a reflector, pointed at the scene, gives about four times more than a bare bulb.
 - The camera sends 8-bit video, so single pixels at these levels are only a few counts. Use the camera's gain, longer exposures (100 to 200 ms per line is fine for a still scene), and add pixels together. Adding the 11 × 10 pixels of one resolved element costs no detail.
-- A full 179-line scan at 100 ms per line takes about 20 seconds.
+- A full 179-line scan at 100 ms per line takes about 40 seconds, because the camera runs freely and the frame that was being exposed while the mirror stepped has to be thrown away ([first_light.md](first_light.md), item E6).
 - A blazed glass grating would give two to three times more light than the film.
 
 ## Stray light

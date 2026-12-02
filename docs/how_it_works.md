@@ -22,7 +22,7 @@ The mirror, its clamp, the motor, the magnet and hall sensor for homing, and the
 
 This lens makes a small, upside-down image of the scene on the slit. It is focused for a scene 1 m away.
 
-Why the 12 mm lens and not the 16 mm one: the light has to leave this lens heading nearly straight down the axis, because the next lens along is only so big. The 12 mm lens (Commonlands CIL122) sends its light out within 6° of the axis. The 16 mm lens sends it out at up to 17°, and a quarter of the light from the ends of the line would miss the next lens. The model shows this in [throughput_500.png](../optics/results/throughput_500.png). Many spectrographs add a "field lens" at the slit to fix this. Choosing the right objective makes that extra part unnecessary.
+Why the 12 mm lens and not the 16 mm one: the light has to leave this lens heading nearly straight down the axis, because the camera lens further along is only so big. The 12 mm lens (Commonlands CIL122) sends its light out within 6° of the axis. The 16 mm lens sends it out at up to 17°, and a quarter of the light from the ends of the line would miss the camera lens. The model shows this in [throughput_500.png](../optics/results/throughput_500.png). Many spectrographs add a "field lens" at the slit to fix this. Choosing the right objective makes that extra part unnecessary.
 
 ### 3. Slit (50 µm wide, 10 mm long)
 
@@ -45,7 +45,7 @@ Between this lens and the camera lens the light is parallel, and that has a usef
 
 ### 5. Long-pass filter (495 nm)
 
-A yellow glass disc that blocks blue light and passes everything from about 495 nm upward. It is there because a grating makes more than one spectrum. The "second order" spectrum is spread twice as far as the first, so second-order light of wavelength λ lands exactly where first-order light of 2λ lands. Without the filter, blue at 430 nm would land on top of the near infrared at 860 nm and the two could not be told apart. The filter's edge is not perfectly sharp: it passes half the light at 495 nm and still about 2% at 485 nm. The second order of 485 nm lands where 970 nm would be, and that is just past the end of the sensor (961 nm).
+A yellow glass disc that blocks blue light and passes everything from about 495 nm upward. It is there because a grating makes more than one spectrum. The "second order" spectrum is spread twice as far as the first, so second-order light of wavelength λ lands exactly where first-order light of 2λ lands. Without the filter, blue at 430 nm would land on top of the near infrared at 860 nm and the two could not be told apart. The filter's edge is not perfectly sharp: it passes about half the light at 495 nm and still about 5% at 485 nm. The second order of 485 nm lands where 970 nm would be, and that is just past the end of the sensor (961 nm). The edge of an individual filter may sit up to 6 nm either side of 495 nm, so the safe habit is not to use the last 10 columns at the red end: see item E3 of [first_light.md](first_light.md).
 
 ### 6. Grating (500 lines per mm)
 
@@ -107,7 +107,7 @@ Under a lamp with a smooth spectrum the whole frame is lit, brightest in the mid
 
 Two small distortions are built into any simple spectrograph, and the model predicts how big they are here:
 
-- **Smile.** A spectral line is slightly curved, like a bracket. Its ends are 4 to 8 pixels (1.5 to 3 nm) away from where its middle is. The right-hand plot above shows the curve.
+- **Smile.** A spectral line is slightly curved, like a bracket. Its ends are 4 to 9 pixels (1.5 to 3 nm) away from where its middle is. The right-hand plot above shows the curve.
 - **Keystone.** The picture along the slit is very slightly longer at both ends of the spectrum than in its middle, by about 3 pixels at each end of the line.
 
 Both are fixed and repeatable, so they are measured once with a lamp and corrected in software.
@@ -116,7 +116,7 @@ Both are fixed and repeatable, so they are measured once with a lamp and correct
 
 1. Home the mirror, then move it to the start of the scan.
 2. Take a frame. That is one line of the scene, with a spectrum for every point along it.
-3. Step the mirror two microsteps and take the next frame.
+3. Step the mirror two microsteps, let the frame that was being exposed during the step go by, and take the next one.
 4. After 179 frames, stack them. The result has three axes: scan line, position along the slit, wavelength.
 
 The detail the instrument can really resolve is coarser than the pixel counts suggest, because of the slit:
@@ -135,4 +135,4 @@ In practice this means: use a bright halogen lamp close to the scene, expect exp
 
 ## Where the numbers come from
 
-Every number on this page is computed by [`optics/model.py`](../optics/model.py) from the values in [`parameters.py`](../parameters.py), and written to [`optics/results/summary_500.json`](../optics/results/summary_500.json). The reasoning behind the choices is in [design_notes.md](design_notes.md).
+Most numbers on this page are computed by [`optics/model.py`](../optics/model.py) from the values in [`parameters.py`](../parameters.py), and written to [`optics/results/summary_500.json`](../optics/results/summary_500.json). The filter figures come from [`optics/margins.py`](../optics/margins.py) and the light figures from [`optics/light_budget.py`](../optics/light_budget.py). The reasoning behind the choices is in [design_notes.md](design_notes.md).

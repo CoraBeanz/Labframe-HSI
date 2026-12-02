@@ -10,6 +10,8 @@ Two programs are involved:
 | The CAD build | FreeCAD's own command-line Python | FreeCAD 1.1 |
 | The overhang survey of the STL files, optional | Python with NumPy, SciPy and trimesh | trimesh 5.2, SciPy 1.18 |
 
+Running the instrument itself needs neither of them. For the camera and the mirror, `pip install opencv-python pyserial numpy` is enough: see [docs/first_light.md](../docs/first_light.md).
+
 ## Windows
 
 ### Python
@@ -39,7 +41,7 @@ FreeCAD 1.1 installs a command-line program next to the normal one. Run the buil
 "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" cad\build.py
 ```
 
-It takes about a minute, most of it on the lens threads, and ends with `checks passed`.
+It takes about a minute, most of it on the lens threads, and ends with `checks passed`. If a check fails it says which one, writes no part file, and leaves the files of the last good build where they are.
 
 Then the pictures, with the Python environment from above:
 
@@ -92,12 +94,34 @@ After a change to `parameters.py`, run all six. `optics/pupil_sensitivity.py` is
 
 ## Looking for overhangs in the STL files
 
-[`overhang_survey.py`](overhang_survey.py) cuts each STL into small cubes and lists every patch of plastic that has nothing under it: where it is, how large, and whether it is a bridge held at both ends or hangs from one side. It also says whether each file is one closed body and where its lowest point is.
+[`overhang_survey.py`](overhang_survey.py) cuts each STL into small cubes and lists every patch of plastic that has nothing under it. It also says whether each file is one closed body and where its lowest point is.
 
 ```
 pip install trimesh scipy
 python tools/overhang_survey.py cad/stl/*.stl
 python tools/overhang_survey.py --cell 0.1 cad/stl/core_block.stl
+python tools/overhang_survey.py --all cad/stl/base.stl
 ```
 
-The second line is for the core block, which prints at 0.1 mm layers. The script finds the places worth looking at. It does not replace a slicer's preview.
+The second line is for the core block, which prints at 0.1 mm layers. A line of the list looks like this one, the underside of the hall sensor's shelf in `base.stl`:
+
+```
+underside at  11.00  bridge   82.9 mm2  reach  7.60 mm  span  15.2 mm  along  90 deg  x [-54.2, -48.8]  y [-10.0, 4.6]
+```
+
+| Word | Meaning |
+|---|---|
+| `underside at` | How high the underside of the patch is above the bed, in mm |
+| `bridge` | Straight lines in one direction cross the whole patch and end on supported plastic at both ends, so a printer can lay its threads along them. `span` is the longest of those lines and `along` is their direction, as an angle from the X axis of the STL |
+| `cantilever` | The patch hangs from one side only |
+| `partial` | Neither of the two: for example a corner that is held on two adjacent sides |
+| `reach` | How far the farthest point of the patch is from the plastic that carries it |
+
+How to read the list. The top of a round hole that prints lying on its side shows as a run of short cantilevers, one per layer, each reaching less than about 1.5 mm, and ends in a small bridge. That is the hole's stepped roof, and it prints. What deserves a second look is a cantilever with a long reach, or a bridge with a long span. On the files as they are, the longest bridge is 26.8 mm (in the core block), no cantilever reaches more than 1.0 mm, and the four `partial` patches are the corners of the core block's 9 mm bore, 1.4 mm.
+
+Two limits to know:
+
+- A span that runs at a slant across the cubes can read up to 0.4 mm too long. The roof of the lens rest stands on the angled camera arm: it is 4.2 mm across and is listed with 4.6 mm.
+- Single-layer patches under 1 mm² that reach less than 0.6 mm are left out, because the staircase of an ordinary chamfer makes thousands of them. That also hides an overhang that is steeper than 45° but narrow (under about 5 mm wide), however tall it is. `--all` lists those too.
+
+The script finds the places worth looking at. It does not replace a slicer's preview.

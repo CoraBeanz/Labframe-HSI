@@ -44,13 +44,17 @@ BACK_FOCUS_READING_ERROR = 0.5   # mm, a caliper reading of a lens's back focus
 
 
 # ---- 1. second-order light ---------------------------------------------------
-def filter_transmission(nm):
-    """GG-495, 3 mm, with its two surface reflections. Straight lines through
-    the logarithm of the data-sheet points, which are 10 nm apart."""
+def filter_transmission(nm, edge_shift_nm=0.0):
+    """GG-495, 3 mm, with its two surface reflections. The data-sheet points are
+    10 nm apart. Between them the curve is carried the way the makers of filter
+    glass plot it, as straight lines in log(-log(transmission)): that reproduces
+    the table's own points from their neighbours, which straight lines in the
+    logarithm do not (they give 40% at 495 nm from 490 and 500 nm, the table 50%).
+    edge_shift_nm moves the whole edge, as from one melt of the glass to the next."""
     pts = sorted(P.FILTER_INTERNAL_T.items())
     xs = [p[0] for p in pts]
-    ys = [math.log(p[1]) for p in pts]
-    return P.FILTER_SURFACES_T * math.exp(float(np.interp(nm, xs, ys)))
+    ys = [math.log(-math.log(p[1])) for p in pts]
+    return P.FILTER_SURFACES_T * math.exp(-math.exp(float(np.interp(nm - edge_shift_nm, xs, ys))))
 
 
 def qe(nm):
@@ -72,34 +76,67 @@ def sensor_position_mm(nm):
     return P.CAM_F * math.tan(math.asin(nm * 1e-3 / P.GRATING_PERIOD_UM) - theta)
 
 
+def second_order_share(nm, edge_shift_nm=0.0):
+    """Second-order light as a fraction of the first-order signal in the pixel that first-order
+    light of this wavelength lands on. Photons per nm from the lamp, the filter, the sensor, the
+    grating order, and half the light per pixel because second order spreads each nanometre over
+    twice the distance."""
+    half = nm / 2.0
+    lamp = (LB.blackbody_fraction_per_nm(half, LB.LAMP_TEMP_K) * half) / (LB.blackbody_fraction_per_nm(nm, LB.LAMP_TEMP_K) * nm)
+    return (lamp * filter_transmission(half, edge_shift_nm) / filter_transmission(nm, edge_shift_nm)
+            * qe(half) / qe(nm) * SECOND_ORDER_VS_FIRST * 0.5)
+
+
+def _reaches(level, edge_shift_nm):
+    """The wavelength at which second-order light reaches this share of the signal."""
+    lo, hi = 900.0, 2 * max(P.FILTER_INTERNAL_T)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if second_order_share(mid, edge_shift_nm) < level else (lo, mid)
+    return (lo + hi) / 2
+
+
 def second_order(summary):
     lo, hi = summary["band_on_sensor_nm"]
     edge_mm = P.SENSOR_W / 2
     rows = {}
-    for nm in sorted({round(hi), 2 * P.FILTER_LEAK_NM, 980.0, 2 * P.FILTER_CUT_ON_NM}):
+    for nm in sorted({round(hi, 1), 2 * P.FILTER_LEAK_NM, 980.0, 2 * P.FILTER_CUT_ON_NM}):
         half = nm / 2.0
         if half > max(P.FILTER_INTERNAL_T):
             continue                  # far above the filter's edge second order is as strong as it gets: no estimate
-        # photons per nm from the lamp, the filter, the sensor, the grating order, and half the
-        # light per pixel because second order spreads each nanometre over twice the distance
-        lamp = (LB.blackbody_fraction_per_nm(half, LB.LAMP_TEMP_K) * half) / (LB.blackbody_fraction_per_nm(nm, LB.LAMP_TEMP_K) * nm)
-        ratio = lamp * filter_transmission(half) / filter_transmission(nm) * qe(half) / qe(nm) * SECOND_ORDER_VS_FIRST * 0.5
         rows[int(round(nm))] = dict(comes_from_nm=round(half, 1),
                                     filter_passes_percent_there=round(100 * filter_transmission(half), 2),
                                     lands_mm_from_sensor_centre=round(sensor_position_mm(nm), 3),
-                                    second_order_as_percent_of_signal=round(100 * ratio, 2))
+                                    second_order_as_percent_of_signal=round(100 * second_order_share(nm), 2))
     start = 2 * P.FILTER_LEAK_NM
+    # an individual filter: its edge may sit FILTER_EDGE_TOL_NM either side of the nominal 495 nm,
+    # and second-order light then starts twice that far from the nominal limit
+    tol = P.FILTER_EDGE_TOL_NM
+    filters = {}
+    for label, shift in (("edge_%.0f_nm_low" % tol, -tol), ("nominal", 0.0), ("edge_%.0f_nm_high" % tol, tol)):
+        limit = start + 2 * shift
+        at_edge = second_order_share(hi, shift) if hi / 2.0 <= max(P.FILTER_INTERNAL_T) else None
+        filters[label] = dict(
+            same_limit_falls_at_nm=round(limit, 1),
+            margin_to_red_edge_of_sensor_nm=round(limit - hi, 1),
+            second_order_reaches_1_percent_at_nm=round(_reaches(0.01, shift), 1),
+            second_order_at_red_edge_of_sensor_percent=None if at_edge is None else round(100 * at_edge, 2),
+            second_order_at_the_nominal_limit_percent=round(100 * second_order_share(start, shift), 2))
     return dict(
         counted_from_nm=start,
         red_edge_of_sensor_nm=round(hi, 1),
         margin_nm=round(start - hi, 1),
         margin_mm=round(sensor_position_mm(start) - edge_mm, 3),
-        filter_edge_tolerance_nm=6,
+        filter_edge_tolerance_nm=tol,
+        limit_for_an_individual_filter_nm=[start - 2 * tol, start + 2 * tol],
         strength=rows,
+        for_filters_at_the_ends_of_the_tolerance=filters,
         note="Strength is second-order light as a share of the first-order signal in the same pixel, for a "
-             "halogen lamp and a scene that reflects 480 to 495 nm as well as 960 to 990 nm. It rests on the "
-             "light budget's sensor curve and on an assumed grating efficiency, so it is good to a factor of "
-             "a few. A negative margin means the limit lies on the sensor: do not use the columns beyond it.")
+             "halogen lamp, a scene that reflects 480 to 495 nm as well as 960 to 990 nm, and a filter whose "
+             "edge is at exactly 495 nm. It rests on the light budget's sensor curve and on an assumed grating "
+             "efficiency, so it is good to a factor of a few. The limit itself moves by twice the edge error of "
+             "the individual filter. A negative margin means the limit lies on the sensor: do not use the "
+             "columns beyond it.")
 
 
 # ---- 2 and 3. openings ---------------------------------------------------------
@@ -195,7 +232,9 @@ def depth_of_field(summary):
 def focus_travel():
     # The collimator sits (back focus) behind the foil. Its nominal place assumes COLL_BFL and
     # SLIT_FOIL_DEPTH, so it has to move by (back focus - COLL_BFL) + (foil depth - SLIT_FOIL_DEPTH).
-    inward, outward = -P.COLL_TRAVEL_IN, P.GWALL_GAP          # thread runs out / lens front meets the grating wall
+    # inward the thread runs out, and the lens's shoulder meets the rear of the block: the same place
+    # for a lens with COLL_THREAD_LEN of thread. Outward the front of the lens meets the grating wall
+    inward, outward = -min(P.COLL_TRAVEL_IN, P.COLL_SHOULDER_GAP), P.GWALL_GAP
     lo, hi = inward + TRAVEL_MARGIN, outward - TRAVEL_MARGIN
     d0, d1 = FOIL_DEPTH_RANGE
     bfl_min = P.COLL_BFL + lo - (d0 - P.SLIT_FOIL_DEPTH)
@@ -204,7 +243,11 @@ def focus_travel():
     return dict(
         collimator=dict(
             travel_limits_mm=[inward, outward],
-            stopped_by=["end of the thread in the block", "front of the lens meets the grating wall"],
+            stopped_by=["end of the thread in the block, and the lens's shoulder on the rear of the block",
+                        "front of the lens meets the grating wall"],
+            inward_limit_assumes_a_thread_on_the_lens_of_mm=P.COLL_THREAD_LEN,
+            if_that_thread_is_shorter="each 0.1 mm less takes 0.1 mm off the inward travel and adds 0.1 mm to the "
+                                      "smallest back focus that works",
             thread_still_engaged_at_outer_limit_mm=round(P.X_BLOCK_REAR - (P.COLL_BFL + outward), 2),
             travel_used_with_margin_mm=[round(lo, 2), round(hi, 2)],
             foil_depth_range_mm=[d0, d1],
@@ -239,6 +282,14 @@ def main():
     for nm, r in s["strength"].items():
         print(f"   at {nm} nm: from {r['comes_from_nm']} nm, where the filter passes "
               f"{r['filter_passes_percent_there']}%: about {r['second_order_as_percent_of_signal']}% of the signal")
+    print(f"an individual filter (edge within {s['filter_edge_tolerance_nm']:.0f} nm of 495 nm) moves that limit to "
+          f"between {s['limit_for_an_individual_filter_nm'][0]:.0f} and {s['limit_for_an_individual_filter_nm'][1]:.0f} nm:")
+    for label, r in s["for_filters_at_the_ends_of_the_tolerance"].items():
+        at_edge = r["second_order_at_red_edge_of_sensor_percent"]
+        print(f"   {label}: limit at {r['same_limit_falls_at_nm']} nm (margin {r['margin_to_red_edge_of_sensor_nm']} nm), "
+              f"1% reached at {r['second_order_reaches_1_percent_at_nm']} nm, "
+              + ("" if at_edge is None else f"{at_edge}% at the red edge of the sensor, ")
+              + f"{r['second_order_at_the_nominal_limit_percent']}% at {s['counted_from_nm']:.0f} nm")
     print("clearance at the openings left out of the model (mm):",
           {k: v for k, v in out["clearance_at_openings_not_in_the_model_mm"].items() if k != "note"})
     print("full beam larger than each opening by (mm):", out["full_beam_larger_than_opening_by_mm"])

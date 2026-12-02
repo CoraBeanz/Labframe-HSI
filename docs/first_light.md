@@ -2,7 +2,7 @@
 
 This page takes the assembled instrument to its first spectrum, through the four focus and alignment steps, and on to scanning. It describes what to do and what to expect to see. The code to do it is yours to write: there is a list of the pieces at the end.
 
-Everything runs from the PC over two USB cables: the camera, and the scan controller from the previous build.
+Everything runs from the PC over two USB cables: the camera, and the scan controller from the previous build. For Python on the PC, `pip install opencv-python pyserial numpy` covers both.
 
 ## A. The camera on its own
 
@@ -13,7 +13,7 @@ Do this before the camera goes on the instrument ([assembly.md](assembly.md), st
 3. **Focus at infinity.** Point it out of a window at something at least 50 m away and turn the lens until it is as sharp as it gets. The spectrograph feeds this lens parallel light, which is what light from far away is. This sets the camera for the whole life of the instrument, so take a minute over it. The tolerance is about a twentieth of a turn.
 4. Note which way up the board is when the picture is upright. The long side of the picture has to end up horizontal on the instrument.
 
-Things to know about this camera for later:
+Things to know about this camera, from section B on:
 
 - It offers two video formats. **YUY2** is uncompressed and gives 10 frames per second at full size. **MJPG** is compressed and gives up to 100. Compression damages faint spectra, so use YUY2 for measurements.
 - The video is 8-bit: 256 grey levels.
@@ -22,10 +22,12 @@ Things to know about this camera for later:
 
 ## B. First spectrum
 
+**Write item E1 first** (the list is at the end of this page): a few lines of Python that show the camera's live picture in YUY2, with auto exposure off and the exposure and gain set by you. Everything in sections B and C is judged on that picture. The Windows Camera app will do for a first look, but it chooses the exposure itself, so its picture cannot be compared from one minute to the next.
+
 With the instrument assembled as far as step 8 of the assembly page (no scan head, no port plug, lid resting loosely on top):
 
 1. Put a lamp or a sheet of white paper lit by the halogen lamp in front of the **port**, the round hole at the end of the scan chamber. With the mirror out, the instrument looks straight out through it.
-2. Start with a long exposure and some gain.
+2. Start with a long exposure, about a tenth of a second (−3 or −4 in OpenCV on Windows), and raise the gain until something shows.
 
 You should see the whole picture light up, brightest somewhere in the middle and fading toward the left and right edges. Left to right is wavelength, with 507 nm at one edge and 961 nm at the other. Top to bottom is position along the slit. The spectrum fills the sensor in both directions, so there are no edges to see. It fades at the blue end because the filter cuts in and a halogen lamp is weak there, and at the infrared end because the sensor is.
 
@@ -42,7 +44,7 @@ If the picture is black:
 
 ## C. Focus and alignment
 
-Four adjustments, in this order. Each one is judged on the screen.
+Four adjustments, in this order. Each one is judged on the screen. For C1 and C3 the lid has to come off while you turn something: shade the instrument or dim the room for that, and put the lid back to look.
 
 ### C1. Collimator focus (the 25 mm lens)
 
@@ -50,25 +52,25 @@ Four adjustments, in this order. Each one is judged on the screen.
 
 **On screen:** bright vertical stripes.
 
-**Do:** take the lid off, turn the collimator's head a little with a fingertip, put the lid back, look. Work in eighths of a turn. The stripes get narrower, then wider again. Leave it where they are narrowest. A well-focused line is about 11 pixels wide, which is the image of the slit itself.
+**Do:** take the lid off, turn the collimator's head a little with a fingertip, put the lid back, look. Work in eighths of a turn. The stripes get narrower, then wider again. If they only get wider, you are turning the wrong way. Leave the lens where they are narrowest. A well-focused line is about 11 pixels wide, which is the image of the slit itself.
 
-Shade the instrument or dim the room while the lid is off.
+If you lose your place, go back to the rough position of assembly step 4.1 (a gap between the block and the lens's shoulder of your measured back focus minus 7 mm) and start again. The sharpest point is within about two turns of it.
 
 ### C2. Camera clocking (the camera plate)
 
-**Light:** halogen on white paper in front of the port, with a dark thread or a strip of tape stretched **horizontally** across the paper.
+**Light:** halogen on white paper about 1 m in front of the port. Stick a strip of dark tape 15 to 20 mm wide **horizontally** across the paper, at a height that puts it near the middle of the picture. A dark thread also works, but its streak is fainter.
 
-**On screen:** the lit picture with a thin dark streak running across it from left to right.
+**On screen:** the lit picture with a dark band running across it from left to right. Its edges are soft, because the objective is only roughly focused so far.
 
-**Do:** with the two plate screws just loose, turn the plate until the streak stays on the same pixel row from the left edge of the picture to the right. Tighten the screws. The spectrum now runs exactly along the pixel rows.
+**Do:** with the two plate screws just loose, turn the plate until one edge of the band stays on the same pixel row from the left edge of the picture to the right. Within 2 or 3 rows is enough: one resolved point of the picture is about 10 rows tall. Tighten the screws. The spectrum now runs along the pixel rows.
 
 ### C3. Slit clocking (the slit disc)
 
 **Light:** the fluorescent lamp again.
 
-**On screen:** the vertical stripes. Each one is slightly curved, like a bracket. That curve is normal (it is the "smile", 4 to 8 pixels at the ends) and is corrected later in software.
+**On screen:** the vertical stripes. Each one is slightly curved, like a bracket. That curve is normal (it is the "smile", 4 to 9 pixels at the two ends of the spectrum) and is corrected later in software.
 
-**Do:** loosen the slit clamp a quarter turn. Turn the disc with a fingertip in the recess in front of it until the stripes stand upright: the top and the bottom of each stripe should be the same distance off to the side of its middle. Tighten the clamp gently.
+**Do:** take the lid off and loosen the slit clamp a quarter turn. Turn the disc with a fingertip in the recess in front of it, put the lid back and look, until the stripes stand upright: the top and the bottom of each stripe should be the same distance off to the side of its middle. Within 2 or 3 pixels is enough, because the wavelength scale is fitted row by row later (item E8) and takes up what is left. Tighten the clamp gently.
 
 ### C4. Objective focus (the 12 mm lens)
 
@@ -82,16 +84,58 @@ Then finish the assembly: scan head, port plug and lid (steps 10 to 12).
 
 ## D. The scan mirror
 
-The controller and its firmware are those of the previous build, unchanged. The firmware talks over the ESP32's USB serial port in plain text, so a PC can drive it just as the Jetson was meant to. According to the previous repository it has so far only been run against a simulated rig, so expect to find a thing or two on the real motor. Its full description is [`firmware/PROTOCOL.md`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/PROTOCOL.md) in the old repository, and [`firmware/tools/mirrorctl.py`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/tools/mirrorctl.py) there is a client for it.
+The controller and its firmware are those of the previous build, unchanged. The firmware talks over the ESP32's USB serial port in plain text, so a PC can drive it just as the Jetson was meant to. According to the previous repository it has so far only been run against a simulated rig, so expect to find a thing or two on the real motor. Three files in the old repository describe it:
 
-The essentials:
+- [`firmware/README.md`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/README.md): the wiring, the first power-up, flashing and the first run.
+- [`firmware/PROTOCOL.md`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/PROTOCOL.md): every command and every reply.
+- [`firmware/tools/mirrorctl.py`](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/firmware/tools/mirrorctl.py): a small client in Python. It is a good pattern for your own code, and handy for the checks below: `python mirrorctl.py -p COM5 STATUS`.
 
-- 921600 baud. Keep DTR and RTS released when opening the port, or the board resets.
-- One command per line, one reply per command: `ENABLE`, `HOME`, `MOVE pos=<n>`, `STATUS`, `DISABLE`. A reply starts with `OK` or `ERR` and comes at once. When a move or a homing run has finished, a second line follows, an event that starts with `EV`: `EV MOVED` or `EV HOMED`.
-- Positions are in microsteps at 32 microsteps per step. **One microstep swings the view by 0.1125°.**
-- `HOME` finds the magnet with the hall sensor and then parks at position 0. Position 0 is the mirror at 45°: the instrument looks straight out of the scan window.
+### D1. Before the first power-up
 
-Numbers for this instrument:
+Skip this if the controller has already driven this motor. If it has not, or you are not sure, go through "Before the first power-up", "Build and flash" and "First run" in the old `firmware/README.md` first. In short:
+
+1. **Turn the motor current down.** The driver module leaves the factory set for over four times the current this motor takes. With the 12 V on and the motor **unplugged**, turn the module's potentiometer down until VREF reads about 0.28 V.
+2. **Never plug or unplug the motor while the 12 V is on.** The voltage spike can kill the driver. That holds for every later time too: 12 V off first, then the motor's plug.
+3. **Flash the firmware** with PlatformIO: `pio run -e esp32dev -t upload` in the old repository's `firmware` folder.
+4. **Switch the 12 V on before the USB cable goes in.** The ESP32 checks the driver once when it starts, and `STATUS` shows `drv=noresp` if the 12 V came later. (`ENABLE` checks again.)
+5. **First run:** `STATUS` should show `drv=ok`. Then `ENABLE` (the motor holds its position), `MOVE rel=32` (the mirror turns one full step, 1.8°) and `MOVE rel=-32`.
+
+If the old scan head and its controller were never put together at all, the [old manual](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md) has the steps that this page and the assembly page take for granted: its chapter "Mirror electronics" (which face of the magnet the sensor answers to, the wiring, the motor current, the first moves) and, under "Assemble the scanner head", the parts "Hall sensor" and "Stepper, magnet and mirror".
+
+### D2. The port on Windows
+
+- The controller shows up as a COM port: look under "Ports (COM & LPT)" in Device Manager. If nothing appears when you plug it in, install the USB driver for the chip on your ESP32 board: CP210x on a genuine DevKitC, CH340 or CH9102 on many clones.
+- 921600 baud.
+- Keep DTR and RTS released, or the board can reset every time the port is opened. `serial.Serial("COM5", 921600)` opens the port with both switched on. Do it the way `mirrorctl.py` does: make an empty `serial.Serial()`, set `port`, `baudrate`, `dtr = False` and `rts = False`, and only then call `open()`.
+- Read whole lines and decode them with `errors="replace"`. Skip every line that does not start with `OK`, `ERR` or `EV`: after a reset the board first prints some start-up text at another speed, which arrives as garbage.
+
+### D3. The commands
+
+One command per line. Every command gets one reply at once, a line that starts with `OK` or `ERR`. Things that happen later arrive as lines of their own that start with `EV`.
+
+| Send | Reply at once | Later |
+|---|---|---|
+| `STATUS` | `OK STATUS state=... pos=... homed=... hall=... drv=...` | |
+| `ENABLE` | `OK ENABLE drv=ok` | |
+| `HOME` | `OK HOME` | Several `EV HALL ...` lines while it searches, then `EV HOMED ...`. That takes 3 to 15 seconds. If homing fails, the last line is `EV HOME_FAILED reason=...` instead |
+| `MOVE pos=<n>` | `OK MOVE pos=<n>` | `EV MOVED pos=<n> ...` when the mirror has arrived and settled: a few milliseconds for one scan step |
+| `DISABLE` | `OK DISABLE` | |
+| `CFG` | `OK CFG` and every setting | |
+
+What a first client has to get right:
+
+- **`ENABLE`, then `HOME`, after every power-up, reset or `DISABLE`.** Before `ENABLE`, both `HOME` and `MOVE` answer `ERR ... code=disabled`. After `ENABLE` but before a `HOME` that succeeded, `MOVE` is accepted, but positions are counted from wherever the mirror happened to stand, so a scan would cover the wrong angles. `STATUS` shows `homed=1` when it is safe to scan.
+- **After `OK HOME`, keep reading until a line starts with `EV HOMED` or `EV HOME_FAILED`.** The line after `OK HOME` is not the end: the `EV HALL` lines come first. Send nothing else meanwhile, or the answer is `ERR ... code=busy`.
+- **After `OK MOVE`, keep reading until `EV MOVED`.**
+- **Stop on `EV FAULT` and on `EV BOOT`.** The first means the driver reported a problem and the motor is off. The second means the board has restarted. Either way, start again with `ENABLE` and `HOME`.
+
+`wait_for()` in `mirrorctl.py` does all of this.
+
+If `HOME` ends in `EV HOME_FAILED reason=not_found`, the sensor never saw the magnet. Send `DISABLE`, turn the mirror by its edges through the scan window, and watch `STATUS`: it should show `hall=1` with the magnet over the sensor and `hall=0` everywhere else. If it never shows 1, check the sensor's three wires first, then the gap between the magnet and the sensor, and last whether the magnet is in the right way up (the sensor answers to one pole only).
+
+### D4. Numbers for this instrument
+
+Positions are in microsteps at 32 microsteps per step. **One microstep swings the view by 0.1125°.** `HOME` finds the magnet with the hall sensor and then parks at position 0. Position 0 is the mirror at 45°: the instrument looks straight out of the scan window, give or take a degree or two until the view is centred as described below.
 
 | | Microsteps |
 |---|---|
@@ -100,18 +144,24 @@ Numbers for this instrument:
 | Lines in a full scan | 179 (every second position, both ends included) |
 | Hall sensor to position 0 | 711, which is the firmware's default `home_pos` of −711 |
 
-**Check the direction once.** The scan chamber is laid out the same way round as the old head, so the firmware's numbers apply as they are. What has not been tried is the firmware on the real motor, so which way the motor turns for a positive step is not known. After the first `HOME`, look in through the scan window: the mirror should sit at 45°, facing half toward the window and half toward the objective. If it has stopped about 80° away from that, send `CFG dir_inv=1` (or `dir_inv=0` if it was already 1), then `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying.
+**Check the direction once.** The scan chamber is laid out the same way round as the old head, so the firmware's numbers apply as they are. What has not been tried is the firmware on the real motor, so which way the motor turns for a positive step is not known. After the first `HOME`, look in through the scan window: the mirror should sit at 45°, facing half toward the window and half toward the objective. If it has stopped about 80° away from that, send `CFG dir_inv=1` (or `dir_inv=0` if `CFG` on its own shows that it was already 1), then `SAVE`, and `HOME` again. The mirror has room to turn a full circle, so nothing is harmed by trying.
+
+**Centre the view once.** Where position 0 ends up depends on where the sensor sits in its pocket and on how the sensor switches, so expect it to be a degree or two off straight ahead. To trim it, stand something dark and narrow (a strip of tape on white paper, upright) straight in front of the middle of the scan window, about 1 m away. Step the mirror and note the position P at which the picture is darkest. Then send `CFG home_pos=<−711 minus P>`, `SAVE` and `HOME`. If the strip shows at position +12, that is `CFG home_pos=-723`.
+
+Two more things from the old `firmware/README.md` ("Calibration") that matter once you assemble data cubes: the angles of the microsteps are not perfectly even (off by up to a few percent of a full step, in a pattern that repeats every 128 microsteps), and the mirror needs about 3 ms to come to rest after a step, which the firmware waits for before it sends `EV MOVED`.
 
 ## E. What to write yourself
 
 Roughly in this order. Each piece is small, and each one shows you something new on the screen.
 
-1. **Grab a frame** with fixed exposure and gain, and show it.
+1. **Grab a frame** with fixed exposure and gain, and show it live. Sections B and C use this.
 2. **Dark frame.** Cover the window, average a few frames, and subtract that from everything after.
-3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is. Once your own scale is fitted, look where 970 nm falls. By design it is 9 nm, about 25 columns, beyond the red edge of the sensor. If your spectrum sits further toward the red and 970 nm is on the sensor, do not use the columns beyond it: they also receive second-order light, blue-green light of half the wavelength that the yellow filter does not fully stop.
+3. **Wavelength scale.** Take a frame of the fluorescent lamp, add up the middle rows into one curve, and find the pixel positions of its peaks. Fit a curve through (pixel, known wavelength). The optical model gives a first guess to find the lines with: in [`optics/results/summary_500.json`](../optics/results/summary_500.json), `pixel_to_nm_cubic` is the wavelength as a cubic in pixels counted from the centre column. The sign of the pixel count depends on which way up the camera is.
+
+   Once your own scale is fitted, look where the red end of it falls. Beyond a certain wavelength the columns also receive second-order light: blue-green light of half the wavelength, which the yellow filter does not fully stop. For a filter whose edge sits at exactly 495 nm that limit is 970 nm, which by design is 9 nm, about 25 columns, beyond the red edge of the sensor. The edge of an individual filter may sit up to 6 nm either side of 495 nm, and that moves the limit by twice as much: anywhere from 958 to 982 nm. So the safe rule for any filter is **not to use the columns beyond 958 nm**. In a build that comes out as drawn those are the last 10 columns or so. You can look for second-order light directly: light the white paper with an LED lamp alone. A white LED gives out almost no infrared, so whatever shows in the columns beyond about 800 nm in that frame is second-order or stray light.
 4. **One line of the scene as spectra.** Average blocks of pixels: about 10 rows by 11 columns is one resolved point.
-5. **Move the mirror** from Python over the serial port: enable, home, move, read the replies.
-6. **Scan.** For each of the 179 positions from −178 to +178 in steps of 2: move, wait for the `EV MOVED` event (it comes after the `OK MOVE` reply, once the mirror has settled), grab a frame, store it. The stack is the data cube.
+5. **Move the mirror** from Python over the serial port: open the port as in D2, then enable, home and move, reading the replies as in D3.
+6. **Scan.** For each of the 179 positions from −178 to +178 in steps of 2: move, wait for `EV MOVED`, read and **throw away the frame that was on its way**, keep the next one and store it. The camera runs freely and nothing ties it to the mirror, so the first frame to arrive after a move began its exposure before the mirror got there, and a capture program may be holding older frames in a queue as well. To find out how many frames to throw away, put something recognisable in the scene, make one large move (from −178 to +178), and count the frames until the picture has changed completely. The stack of kept frames is the data cube.
 7. **White reference.** Scan a white PTFE sheet under the same light and divide by it. That turns raw counts into reflectance and removes the lamp's colour and the sensor's sensitivity curve in one step.
 8. **Smile.** The same lamp line lands on a slightly different column in each row. Fit the wavelength scale per row, or per block of rows.
 
@@ -119,4 +169,4 @@ The previous repository has a complete calibration package (`calibration/`) buil
 
 ## How much light to expect
 
-See the last section of [how_it_works.md](how_it_works.md). In short: use the halogen lamp close to the scene, expect exposures of 30 to 200 ms per line, and add pixels together. With 100 ms per line a full scan takes about 20 seconds.
+See the last section of [how_it_works.md](how_it_works.md). In short: use the halogen lamp close to the scene, expect exposures of 30 to 200 ms per line, and add pixels together. At 100 ms per line, with one frame thrown away after every mirror step, a full scan of 179 lines takes about 40 seconds. With two thrown away it takes about a minute.

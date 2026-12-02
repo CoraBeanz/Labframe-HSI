@@ -24,7 +24,7 @@ python optics/pupil_sensitivity.py
 python optics/margins.py
 ```
 
-For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland). `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget, the pupil check and the margins read its summary file. `pupil_sensitivity.py` and `margins.py` need Optiland too. `pupil_sensitivity.py` is the slow one, a minute or two, because it traces 400 rays for each of its cases.
+For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland). `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget, the pupil check and the margins read its summary file. `pupil_sensitivity.py` and `margins.py` need Optiland too. `pupil_sensitivity.py` is the slow one, a minute or two, because it traces a grid of 400 by 400 rays for each of its cases.
 
 ## The layout
 
@@ -42,17 +42,17 @@ Scene, scan mirror, 12 mm objective, 50 µm slit, 25 mm collimator, 495 nm long-
 | nm per pixel | 0.357 | 0.625 |
 | Slit image on the sensor | 34 µm, 11 pixels | 32 µm, 11 pixels |
 | Spectral resolution | 4.0 nm | 6.7 nm |
-| Smile at the ends of the slit | 4.2 to 8.4 pixels | 2.4 to 4.6 pixels |
-| Keystone at the ends of the slit | 2.8 pixels | 1.1 pixels |
+| Smile at the ends of the slit | 4.1 to 8.6 pixels | 2.3 to 4.7 pixels |
+| Keystone at the ends of the slit | 3.1 pixels | 1.2 pixels |
 | Field along the slit | 18.2° (320 mm at 1 m) | the same |
 | Line thickness | 4.2 mrad (4.2 mm at 1 m) | the same |
 | Slit length in use | 3.85 mm of the 10 mm | the same |
 | Cone accepted at the slit | f/3.2 | the same |
-| Free of second-order light | over the whole range | below 970 nm |
+| Free of second-order light, with a filter whose edge is at exactly 495 nm | over the whole range, with 9 nm in hand | below 970 nm |
 
-The usable range starts at the filter's edge, 495 nm, where half the light passes. It ends at 970 nm, where second-order light begins. The filter's edge is a slope, not a wall: it still passes 20% at 490 nm and about 2% at 485 nm, and second-order light of 485 nm lands where first-order light of 970 nm lands. `model.py` therefore counts second-order light from twice 485 nm (`FILTER_LEAK_NM` in `parameters.py`). The 300 lines/mm sensor reaches beyond both ends, so its resolution, smile and keystone are given for 495 to 970 nm. For the 500 lines/mm film the sensor ends at 961 nm, 9 nm short of the limit. See [Margins](#margins) below.
+The usable range starts at the filter's edge, 495 nm, where about half the light passes. It ends at 970 nm, where second-order light begins. The filter's edge is a slope, not a wall: a filter whose edge sits at exactly 495 nm still passes 20% at 490 nm and about 5% at 485 nm, and second-order light of 485 nm lands where first-order light of 970 nm lands. `model.py` therefore counts second-order light from twice 485 nm (`FILTER_LEAK_NM` in `parameters.py`). Those are the figures of a nominal filter. The edge of an individual one may sit 6 nm either side, which puts the limit anywhere from 958 to 982 nm. The 300 lines/mm sensor reaches beyond both ends, so its resolution, smile and keystone are given for 495 to 970 nm. For the 500 lines/mm film the sensor ends at 961 nm, 9 nm short of the nominal limit. See [Margins](#margins) below.
 
-Smile is how far a spectral line has curved sideways by the end of the slit. Keystone is how much longer the picture of the slit is at the two ends of the spectrum than in its middle, counted at one end of the line. The whole 800 pixel line grows by twice that.
+Smile is how far a spectral line has curved sideways by the end of the slit. Keystone is how much longer the picture of the slit is at the two ends of the spectrum than in its middle, counted at one end of the line. The whole 800 pixel line grows by twice that. Both are given for the very ends of the usable range (`smile_px_at_the_ends_of_the_usable_range` and `keystone_spread_px_over_the_whole_usable_range` in the summary file). The plot below and the per-wavelength entries of the summary stop 10 nm inside each end, where the smile is 4.2 to 8.4 pixels and the keystone 2.8 (2.4 to 4.6 and 1.1 for 300 lines/mm).
 
 ### Wavelength scale and smile
 
@@ -100,18 +100,20 @@ Three more openings exist in the CAD and are left out of the model because the b
 
 | | |
 |---|---|
-| Second-order light is counted from | 970 nm, which is 9 nm (0.08 mm) beyond the red edge of the sensor |
-| Second-order light as a share of the signal | about 0.1% at the red edge, under 1% at 970 nm, about 9% at 980 nm, about 27% at 990 nm |
+| Second-order light is counted from | 970 nm for a filter whose edge is at exactly 495 nm. That is 9 nm (0.08 mm) beyond the red edge of the sensor |
+| Second-order light as a share of the signal, for that filter | about 0.1% at the red edge, 1.5% at 970 nm, about 9% at 980 nm, about 27% at 990 nm |
+| With the filter's edge 6 nm low, the end of its tolerance | The limit falls at 958 nm, 3.4 nm inside the red edge of the sensor: the last 10 columns carry about 2% second-order light |
+| With the filter's edge 6 nm high | The limit falls at 982 nm, and the share at the red edge is 0.01% |
 | Beam to the edge of the field mask | 0.7 mm along the slit, 1.2 mm across it |
 | Beam to the bore behind the slit | 1.4 mm |
 | Beam to the hole behind the cartridge | 1.0 mm |
 | Full beam larger than the opening, in radius, at the corners of the picture | collimator 0.7 mm, wall opening 0.4 mm, filter 0.6 mm, hole behind the filter 0.5 mm, grating 0.4 mm |
 | Sharp, with the objective focused at 1 m | from 0.65 m to 2.2 m |
-| Collimator focus travel | 2.0 mm inward, to the end of the thread, and 3.0 mm outward, to the grating wall |
-| Back focus of the 25 mm lens that can be taken up | 7.9 to 11.05 mm, for a slit foil 0 to 1.25 mm deep in its disc. A caliper reading of 8.5 to 10.5 mm means print as it is |
+| Collimator focus travel | 2.0 mm inward, where the lens reaches the end of the thread and its shoulder meets the block at the same moment, and 3.0 mm outward, to the grating wall. The inward figure assumes 9.0 mm of thread on the lens: each 0.1 mm less takes 0.1 mm off it |
+| Back focus of the 25 mm lens that can be taken up | 7.9 to 11.05 mm, for a slit foil 0 to 1.25 mm deep in its disc and 9.0 mm of thread. A reading of 8.5 to 10.5 mm means print as it is |
 | Objective focus travel left with the deepest foil | 0.95 mm |
 
-The strengths of the second-order light are rough, good to a factor of a few. They rest on SCHOTT's data sheet for the filter glass (`FILTER_INTERNAL_T` in `parameters.py`), on a halogen lamp, on the light budget's sensor curve, and on the assumption that the film is half as efficient in second order as in first. The edge of an individual filter may also sit 6 nm either side of 495 nm. The rule that follows does not depend on those figures: do not use columns that the wavelength calibration places beyond 970 nm.
+The strengths of the second-order light are rough, good to a factor of a few. They rest on SCHOTT's data sheet for the filter glass (`FILTER_INTERNAL_T` in `parameters.py`), read between its points the way glass makers do it (on the double logarithm of the transmission, which keeps the shape of the edge), on a halogen lamp, on the light budget's sensor curve, and on the assumption that the film is half as efficient in second order as in first. Where the limit lies depends on the individual filter, as the table says. The rule that holds for any filter within its tolerance: do not use columns that the wavelength calibration places beyond 958 nm.
 
 For the 300 lines/mm grating the 970 nm limit lies on the sensor, so the script reports a negative margin there.
 
@@ -139,4 +141,4 @@ The pupil positions of the lenses are estimates (marked `[estimate]` in `paramet
 | The collimator's aperture sits 15 mm behind its front | 9% at 517 nm, 7% at 740 nm, 14% at 951 nm |
 | The collimator's aperture sits at its front | none at 517 nm, 3% at 951 nm |
 
-So the objective has room to spare up to about 12°. The camera lens's pupil and the collimator's aperture cost more light in the corners of the picture the deeper they sit in their lenses: up to 14% in the worst case tried. It is a smooth fall-off in every case, and dividing by a white reference removes it. The script traces 400 rays per case. With fewer, the small losses come out too small.
+So the objective has room to spare up to about 12°. The camera lens's pupil and the collimator's aperture cost more light in the corners of the picture the deeper they sit in their lenses: up to 14% in the worst case tried. It is a smooth fall-off in every case, and dividing by a white reference removes it. The script traces a grid of 400 by 400 rays per case. With a coarser grid, the small losses come out too small.

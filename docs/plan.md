@@ -14,12 +14,12 @@ The finished design is written up in one place in [design_report.md](design_repo
 | 4 | Printable parts in FreeCAD, with an automatic clearance check | Design | done |
 | 5 | Scan geometry check: mirror and window sizes over the whole scan | Design | done |
 | 6 | Order list, print list, assembly, alignment and first-light notes | Design | done |
-| 7 | Independent review in two rounds, with the findings fixed: first the geometry, the printability and the optics, then the fixes and the documents ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | first round and half of the second done |
-| 8 | Measure the 25 mm lens's back focus and check the camera board ([measure_first.md](measure_first.md)) | You | next |
+| 7 | Independent review in two rounds, with the findings fixed: first the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | done. The fixes for the last 63 findings have not had a second look |
+| 8 | Measure the 25 mm lens's back focus and thread, and check the camera board and the hall sensor's board ([measure_first.md](measure_first.md)) | You | next |
 | 9 | Order the slit ([bom.md](bom.md)) | You | next |
 | 10 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |
 | 11 | Assemble ([assembly.md](assembly.md)). The printed blade slit allows this before the real slit arrives | You | |
-| 12 | First light, focus and alignment ([first_light.md](first_light.md)) | You | |
+| 12 | First light, focus and alignment, and the first power-up of the mirror controller ([first_light.md](first_light.md)) | You | |
 | 13 | Basic code: grab frames, wavelength scale, drive the mirror, scan a cube | You | |
 
 ## What was decided along the way
@@ -38,7 +38,7 @@ The finished design is written up in one place in [design_report.md](design_repo
 Things to feed back into `parameters.py` once the real parts are in hand, so the model matches the instrument:
 
 - The measured back focus of the 25 mm lens (`COLL_BFL`).
-- The depth of the slit foil in its disc (`SLIT_FOIL_DEPTH`).
+- The gap between the core block and the collimator's shoulder once it is focused. With the back focus it tells how deep the slit foil sits in its disc, without anything touching the foil: `SLIT_FOIL_DEPTH` is that gap, minus the back focus, plus 7.6 mm.
 - Which thread clearance fitted (`THREAD_CLEARANCE`).
 - The measured wavelength range and resolution, to compare with [`optics/results/summary_500.json`](../optics/results/summary_500.json).
 

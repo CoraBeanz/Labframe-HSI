@@ -11,7 +11,13 @@ Writes, for the default build:
     cad/labframe_hsi.FCStd    the assembly, to open in FreeCAD
     cad/build_report.json     sizes, volumes and the results of the checks
     cad/PRINT_LIST.md         the table of parts to print, in print order
-The 300 lines/mm build only writes the two parts that differ (base_300, lid_300).
+    cad/renders/_meshes/      meshes in the assembly frame, for cad/render.py
+The 300 lines/mm build only writes the two parts that differ (base_300, lid_300),
+its own report (build_report_300.json) and its own meshes (renders/_meshes_300/).
+
+The checks run before anything is written. If one fails, the part files of the
+last good build are left as they are: only the report is written, with
+"passed": false, and the script ends with an error.
 """
 import json
 import os
@@ -118,12 +124,18 @@ def tight_box(shape):
         return shape.BoundBox
 
 
-def write_stl(shape, path):
+def say(*words):
+    """print, and push it out at once: FreeCAD's console drops what is still
+    waiting when a script ends with an error and its output goes to a file."""
+    print(*words, flush=True)
+
+
+def print_mesh(shape):
+    """The triangles that go into the STL, and whether they make one closed
+    surface, as a slicer needs: no open seams, no edges shared by three faces."""
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.02, AngularDeflection=0.2, Relative=False)
-    mesh.write(path)
-    # a slicer needs one closed surface: no open seams, no edges shared by three faces
     closed = mesh.isSolid() and not mesh.hasNonManifolds() and mesh.countComponents() == 1
-    return mesh.CountFacets, closed
+    return mesh, closed
 
 
 def write_print_list(report):
@@ -168,7 +180,7 @@ def main():
             continue
         shapes[name] = fn()
         notes[name], turns[name], in_assembly[name], needed[name] = note, turn, assembled, need
-        print("built %-28s %6.1f cm3" % (name, shapes[name].Volume / 1000.0))
+        say("built %-28s %6.1f cm3" % (name, shapes[name].Volume / 1000.0))
 
     rotor = scan_mod.rotor_parts(0.0)
     vendor = {
@@ -223,35 +235,35 @@ def main():
         "gap_to_each_mm": {k: round(g, 2) for k, (g, _) in sorted(gaps.items())}}
 
     # the old hall sensor and its board have to go on in one piece: flat down between the edge of
-    # the shelf and the corner post, then along the shelf until the sensor meets the end of its pocket
+    # the shelf and the corner post, then along the shelf until the sensor meets the end of its pocket.
+    # The stand-in has the old part's own gap between sensor and board, so the floor of the pocket is
+    # tested as well. It is slid on at two heights: board against the shelf, and in the middle of its play
     chamber = solids["base" + SUFFIX].common(Part.makeBox(
         P.X_PARTITION - P.X_CHAMBER + 2, P.Y_FENCE - P.Y_BACK + 2, P.WALL_TOP - P.Z_FLOOR + 2,
         V(P.X_CHAMBER - 1, P.Y_BACK - 1, P.Z_FLOOR - 1)))
     piece = vendor["hall_sensor"].fuse(vendor["hall_board"])
-    pushed = 0.15                                   # the sensor ends up this far in, against the end of the pocket
-    need = scan_mod.hall_piece_travel() + pushed    # travel from there back to clear of the shelf
+    need = scan_mod.hall_piece_travel()             # travel from where it ends up back to clear of the shelf
+    play = P.HALL_BOARD_GAP - P.HALL_POCKET_FLOOR   # up and down, while the pocket's floor is between sensor and board
 
     def hall_hit(back, up=0.0):
         m = piece.copy()
-        m.translate(V(back - pushed, 0, up))
+        m.translate(V(back, 0, up))
         return overlap(m, chamber)
 
-    slide = max(hall_hit(need * k / 32.0) for k in range(33))
+    slide = max(hall_hit(need * k / 32.0, up) for k in range(33) for up in (0.0, -play / 2))
     drop = max(hall_hit(need + 0.05, float(up)) for up in range(1, 33, 2))
     free = need
     while free < need + 3.0 and hall_hit(free + 0.05) < 0.02:
         free += 0.05
     report["checks"]["hall_piece_goes_on"] = {
         "travel_needed_mm": round(need, 2), "room_to_spare_mm": round(free - need, 2),
+        "play_up_and_down_mm": round(play, 2),
         "max_overlap_sliding_mm3": round(slide, 3), "max_overlap_lowering_mm3": round(drop, 3)}
-    hall_ok = slide < 0.02 and drop < 0.02 and free - need >= 0.3
+    hall_ok = slide < 0.02 and drop < 0.02 and free - need >= 0.3 and play >= 0.2
 
-
-    # ---- exports --------------------------------------------------------------
-    for sub in ("stl", "step"):
-        os.makedirs(os.path.join(HERE, sub), exist_ok=True)
+    # ---- the print meshes, still in memory ---------------------------------------
     doc = App.newDocument("labframe_hsi")
-    open_meshes = []
+    open_meshes, to_write = [], []
     for name, shape in shapes.items():
         export = (not SUFFIX) or name in ONLY_VARIANT
         printed = turned_for_print(shape, turns[name])
@@ -260,42 +272,51 @@ def main():
                  "print_size_mm": [round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
                  "needed": needed[name], "print": notes[name]}
         if export:
-            entry["facets"], closed = write_stl(printed, os.path.join(HERE, "stl", name + ".stl"))
+            mesh, closed = print_mesh(printed)
+            entry["facets"] = mesh.CountFacets
             if not closed:
                 open_meshes.append(name)
-            shape.exportStep(os.path.join(HERE, "step", name + ".step"))
+            to_write.append((name, shape, mesh))
             report["parts"][name] = entry
         if in_assembly[name]:
             doc.addObject("Part::Feature", name).Shape = shape
     for name, shape in vendor.items():
         doc.addObject("Part::Feature", "bought_" + name).Shape = shape
     doc.recompute()
-    if not SUFFIX:
-        Part.makeCompound([o.Shape for o in doc.Objects]).exportStep(os.path.join(HERE, "step", "assembly.step"))
-        doc.saveAs(os.path.join(HERE, "labframe_hsi.FCStd"))
-
-    # meshes in the assembly frame, for the pictures (cad/render.py); not kept in git
-    mdir = os.path.join(HERE, "renders", "_meshes" + SUFFIX)
-    os.makedirs(mdir, exist_ok=True)
-    for name, shape in list(solids.items()):
-        m = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.04, AngularDeflection=0.3, Relative=False)
-        m.write(os.path.join(mdir, name + ".stl"))
 
     report["checks"]["stl_not_closed"] = open_meshes
     ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok
     report["checks"]["passed"] = ok
-    if not SUFFIX:
-        write_print_list(report)
+    say("clashes:", clashes or "none")
+    say("mirror full turn:", report["checks"]["mirror_full_turn"])
+    say("hall piece goes on:", report["checks"]["hall_piece_goes_on"])
+    say("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
+
+    # ---- write the files, but only of a design that passed -------------------------
+    if ok:
+        for sub in ("stl", "step"):
+            os.makedirs(os.path.join(HERE, sub), exist_ok=True)
+        for name, shape, mesh in to_write:
+            mesh.write(os.path.join(HERE, "stl", name + ".stl"))
+            shape.exportStep(os.path.join(HERE, "step", name + ".step"))
+        if not SUFFIX:
+            Part.makeCompound([o.Shape for o in doc.Objects]).exportStep(os.path.join(HERE, "step", "assembly.step"))
+            doc.saveAs(os.path.join(HERE, "labframe_hsi.FCStd"))
+            write_print_list(report)
+        # meshes in the assembly frame, for the pictures (cad/render.py); not kept in git
+        mdir = os.path.join(HERE, "renders", "_meshes" + SUFFIX)
+        os.makedirs(mdir, exist_ok=True)
+        for name, shape in list(solids.items()):
+            m = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.04, AngularDeflection=0.3, Relative=False)
+            m.write(os.path.join(mdir, name + ".stl"))
     report["seconds"] = round(time.time() - t0, 1)
     with open(os.path.join(HERE, "build_report%s.json" % SUFFIX), "w") as f:
         json.dump(report, f, indent=2)
-    print("clashes:", clashes or "none")
-    print("mirror full turn:", report["checks"]["mirror_full_turn"])
-    print("hall piece goes on:", report["checks"]["hall_piece_goes_on"])
-    print("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
-    print("checks passed" if ok else "CHECKS FAILED")
     if not ok:
+        say("CHECKS FAILED: no part file was written. The files in cad/stl and cad/step are those of the last build that passed")
+        sys.stdout.flush()
         sys.exit(1)
+    say("checks passed")
 
 
 main()

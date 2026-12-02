@@ -51,6 +51,11 @@
     "951": 402.8185353856285
   },
   "keystone_spread_px": 2.8182583976642945,
+  "smile_px_at_the_ends_of_the_usable_range": {
+    "507.5": 4.090942814083028,
+    "961.4": 8.554674914576696
+  },
+  "keystone_spread_px_over_the_whole_usable_range": 3.0988022901166232,
   "throughput": {
     "CIL122": {
       "relative": {

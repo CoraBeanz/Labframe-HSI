@@ -250,6 +250,13 @@ def analyse(lpmm=None):
         smile[round(float(w))] = (v1 - v0) / P.PIXEL
         keystone[round(float(w))] = x1 / P.PIXEL
     ks = np.array(list(keystone.values()))
+    # the same two at the very ends of the usable range (the probes above stop 10 nm short of them)
+    smile_ends, ks_all = {}, list(ks)
+    for w in (use_lo, use_hi):
+        x0, v0 = chief(o, info, 0.0, w * 1e-3)
+        x1, v1 = chief(o, info, 1.0, w * 1e-3)
+        smile_ends[round(float(w), 1)] = (v1 - v0) / P.PIXEL
+        ks_all.append(x1 / P.PIXEL)
 
     # --- throughput: with and without the low-CRA objective ----------------
     hxs = np.linspace(0.0, 1.0, 6)
@@ -327,6 +334,8 @@ def analyse(lpmm=None):
         smile_px_at_slit_end=smile,
         keystone_px_at_slit_end=keystone,
         keystone_spread_px=float(ks.max() - ks.min()),
+        smile_px_at_the_ends_of_the_usable_range=smile_ends,
+        keystone_spread_px_over_the_whole_usable_range=float(max(ks_all) - min(ks_all)),
         throughput=tp,
         beam_radius_on_parts_mm=fp,
         other_orders_deg_from_camera_axis=orders,

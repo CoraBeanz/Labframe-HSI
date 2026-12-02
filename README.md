@@ -2,11 +2,11 @@
 
 A small, 3D-printable hyperspectral line-scan camera that sits on the bench and looks at a robot arm (an SO-101) and the things around it. It records a spectrum from 507 to 961 nm for every point of the scene.
 
-It is built to be easy to put together. Three lenses and the slit sit in one printed bore, every part has one face it seats on, and only five things are ever adjusted. It reuses the lenses, filter, grating film, mirror, motor and controller of the [previous build](https://github.com/CoraBeanz/linescan-hyperspectral-splatting). The only part that has to be bought is a 50 µm slit.
+It is built to be easy to put together. Two lenses and the slit sit in one printed bore, every part has one face it seats on, and only five things are ever adjusted. It reuses the lenses, filter, grating film, mirror, motor and controller of the [previous build](https://github.com/CoraBeanz/linescan-hyperspectral-splatting). The only part that has to be bought is a 50 µm slit.
 
-![Top view cut through the optical axis, with the light path drawn in](cad/renders/section_top.png)
+![Top view cut through the optical axis, with the light path drawn in and the parts named](cad/renders/section_top.png)
 
-*The instrument cut open at the height of the optical axis, seen from above. Light comes in at the top left, turns at the scan mirror, and ends on the camera sensor at the right. Green is 517 nm, red is 740 nm and dark red is 951 nm: both ends and the middle of the range.*
+*The instrument cut open at the height of the optical axis, seen from above, with its parts and walls named. Light comes in at the top left, turns at the scan mirror, and ends on the camera sensor at the right. Green is 517 nm, red is 740 nm and dark red is 951 nm: both ends and the middle of the range.*
 
 ## Status
 
@@ -15,7 +15,7 @@ It is built to be easy to put together. Three lenses and the slit sit in one pri
 | Optical design, modelled in Optiland | done |
 | Printable parts, modelled in FreeCAD, with a clearance check | done |
 | Order list, print list, assembly and alignment notes | done |
-| Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes and the documents | first round and half of the second done |
+| Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through | done: 125 findings, none a blocker. The fixes for the last 63 have not had a second look |
 | Printed and assembled | not yet |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
@@ -39,7 +39,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 ## Where to start
 
 1. **Understand it.** [docs/how_it_works.md](docs/how_it_works.md) walks through the light path one part at a time, with the handful of formulas behind the numbers above.
-2. **Measure two things** before printing: [docs/measure_first.md](docs/measure_first.md).
+2. **Measure three things** before printing: [docs/measure_first.md](docs/measure_first.md).
 3. **Order the slit**: [docs/bom.md](docs/bom.md) lists what to buy and what you already own.
 4. **Print**: [cad/PRINT_LIST.md](cad/PRINT_LIST.md), starting with the small fit coupon.
 5. **Assemble**: [docs/assembly.md](docs/assembly.md).
@@ -68,16 +68,16 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   labframe_hsi.FCStd   the assembly, to open in FreeCAD
   PRINT_LIST.md        what to print and how (written by build.py)
   renders/             pictures (written by render.py)
-docs/                plan, explanation, order list, assembly, first light, design report
+docs/                plan, explanation, order list, assembly, first light, design report (index in docs/README.md)
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
 ```
 
-Each folder has its own README: [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).
+Each folder has its own README: [docs/](docs/README.md), [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).
 
 ## Changing something
 
-All dimensions live in [`parameters.py`](parameters.py). Each one is marked with where it came from: a vendor drawing, a caliper measurement, an estimate, or a design choice. Change a number there and rebuild:
+All dimensions live in [`parameters.py`](parameters.py). Each one is marked with where it came from: a vendor's drawing, listing or data sheet, a caliper measurement, the previous build's CAD or firmware, an estimate, or a design choice. Change a number there and rebuild:
 
 ```
 python optics/model.py
@@ -91,7 +91,7 @@ python cad/render.py
 
 For the 300 lines/mm version, set `HSI_GRATING=300` and run `model.py`, `margins.py`, `build.py` and `render.py` once more.
 
-`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor's piece cannot be put on, or if an STL is not a closed surface. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
+`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor's piece cannot be put on, or if an STL is not a closed surface. It runs those checks before it writes anything, so the files in `cad/stl/` are always those of a build that passed. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
 
 ## What this is not
 

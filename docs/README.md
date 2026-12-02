@@ -1,0 +1,23 @@
+# The documents
+
+Read them in this order the first time. After that each one stands on its own.
+
+| Page | What it is for |
+|---|---|
+| [how_it_works.md](how_it_works.md) | The light path, one part at a time, with the few formulas behind the numbers |
+| [measure_first.md](measure_first.md) | Three things to measure and one stock check before a long print |
+| [bom.md](bom.md) | What to order (one slit), what is reused from the previous build, the screws, the tools |
+| [PRINT_LIST.md](../cad/PRINT_LIST.md) | What to print and how. Written by `cad/build.py` |
+| [assembly.md](assembly.md) | From printed parts to an instrument ready for first light |
+| [first_light.md](first_light.md) | The first spectrum, the four focus and alignment steps, the scan mirror and its controller, and the list of code to write |
+| [design_notes.md](design_notes.md) | Why each choice was made, the numbers, the tolerances |
+| [plan.md](plan.md) | The steps of the project and where each one stands |
+| [design_report.md](design_report.md) | Everything in one document: the design, how it was checked, what the reviews found, and what is still open |
+
+The figures of the optics are in [optics/results/](../optics/results/) and the pictures of the assembly in [cad/renders/](../cad/renders/).
+
+Three things on these pages are easy to skip and costly to get wrong:
+
+- **Never touch the slit foil**, and never measure on it ([measure_first.md](measure_first.md), section 5).
+- **Never plug or unplug the motor while its 12 V supply is on** ([first_light.md](first_light.md), section D1).
+- **Print only from the files as they are now.** The base and the core block changed during the reviews.

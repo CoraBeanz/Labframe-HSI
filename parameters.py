@@ -6,11 +6,14 @@ here, so a caliper measurement only ever has to be typed in once.
 Units: millimetres and degrees unless a name says otherwise.
 
 Each value carries a note on where it came from:
-    [drawing]   vendor drawing or datasheet, read on 2026-12-01
-    [listing]   vendor listing text
-    [measured]  the builder's calipers, 2026-12-01 (rough: "about 9 mm")
-    [estimate]  not published and not yet measured (docs/measure_first.md)
-    [design]    a choice made in this design
+    [drawing]       vendor drawing, read on 2026-12-01
+    [listing]       vendor listing text
+    [datasheet]     the maker's data sheet (filter glass, hall sensor)
+    [measured]      the builder's calipers, 2026-12-01 (rough: "about 9 mm")
+    [old CAD]       the previous build's CAD model, which its parts were made from
+    [old firmware]  a default of the previous build's firmware
+    [estimate]      not published and not yet measured (docs/measure_first.md)
+    [design]        a choice made in this design
 
 Only the standard library is used, so the same file imports in plain Python
 and in FreeCAD's Python.
@@ -77,8 +80,8 @@ CAM_HEAD_LEN = CAM_MTTL - CAM_REAR_TO_IMAGE - CAM_THREAD_LEN   # 4.4
 CAM_EP_DEPTH = 5.0                 # [estimate] entrance pupil behind the front vertex
 CAM_CRA_DEG = 17.0                 # [listing] the reason this lens is not the objective
 
-M12_MAJOR = 12.0
-M12_PITCH = 0.5
+M12_MAJOR = 12.0                   # [listing] all three lenses are M12 x 0.5 (S-mount)
+M12_PITCH = 0.5                    # [listing]
 
 # --------------------------------------------------------------------------
 # Slit: Thorlabs S50LK (to order)
@@ -96,15 +99,18 @@ SLIT_FOIL_DEPTH = 0.6              # [estimate] foil below the engraved face, ju
 # --------------------------------------------------------------------------
 FILTER_D = 12.5                    # [drawing] Edmund 54-652, SCHOTT GG-495 (owned)
 FILTER_T = 3.0                     # [drawing]
-FILTER_CUT_ON_NM = 495.0           # [datasheet] SCHOTT GG495: half the light passes here (+/- 6 nm from one melt to the next)
+FILTER_CUT_ON_NM = 495.0           # [datasheet] SCHOTT GG495: the glass itself passes half the light here
+FILTER_EDGE_TOL_NM = 6.0           # [datasheet] the edge of one filter may sit this far either side of that
 # The edge is soft, not a wall. SCHOTT's data sheet gives the glass's own transmission through 3 mm
 # (wavelength in nm: fraction), and the share left after the two surface reflections:
 FILTER_INTERNAL_T = {470: 1e-5, 480: 2.765e-3, 490: 0.2183, 495: 0.5, 500: 0.7321, 510: 0.9185, 520: 0.9617}   # [datasheet]
 FILTER_SURFACES_T = 0.92           # [datasheet] reflection factor
-FILTER_LEAK_NM = 485.0             # [design] below this the filter passes under about 2% (0.3% at 480 nm, 20% at 490 nm).
-                                   # Second-order light is counted from where first-order light of twice this lands: 970 nm
+FILTER_LEAK_NM = 485.0             # [design] here a filter with its edge at exactly 495 nm passes about 5% (0.3% at 480 nm,
+                                   # 20% at 490 nm). Second-order light is counted from where first-order light of twice this
+                                   # wavelength lands, 970 nm: there it is of the order of 1% of the signal (optics/margins.py).
+                                   # An individual filter moves that limit by twice its own edge error
 
-GRATING_ORDER = 1
+GRATING_ORDER = 1                  # [design] the first order is the one that is used
 GRATING_PERIOD_UM = 1000.0 / GRATING_LPMM
 CART_W = 30.0                      # [design] grating cartridge, across
 CART_H = 38.0                      # [design] tall: 33 in the slot plus a 5 mm grip tab
@@ -199,21 +205,26 @@ MAGNET_R = 8.0                     # [old CAD] magnet centre from the shaft axis
 HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall sensor when the mirror is turned this far
                                    # counter-clockwise (seen from above) from its 45 degree working angle
 HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body
-HALL_GAP = 1.0                     # [old CAD] magnet face to sensor face
+HALL_GAP = 1.0                     # [old CAD] magnet face to the face of the wall the sensor sits in (here: the shelf's top)
 HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
 HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.9 mm
                                    # apart, so the shelf still slides in between if its underside (a bridge) sags a little
+HALL_BOARD_GAP = 0.9               # [old CAD] back of the sensor to the board (the old wall was 2.5 mm, its pocket 1.6 mm deep)
+HALL_POCKET_SIDE = 0.2             # [design] room each side of the sensor body in its pocket
+HALL_POCKET_LEAD_IN = 0.75         # [design] the mouth of the pocket is this much wider each side, at 45 degrees, so that the
+                                   # sensor finds its way in when the board is anywhere between the two ribs
 HALL_BOARD = (12.4, 14.0, 0.8)     # [old CAD] the old breakout board: along the slide (X), across (Y), thickness
 HALL_BOARD_LEAD = 2.4              # [old CAD] sensor centre to the end of the board that goes under the shelf
 HALL_SHELF_SHORT = 0.85            # [design] the shelf stops this far short of the lead end of the sensor body, so that
                                    # the board drops in flat between the shelf and the corner post before it slides on
 
 MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
-MOTOR_BOSS = (16.0, 1.5)           # [measured dia / estimated height]
+MOTOR_BOSS = (16.0, 1.5)           # [measured] the diameter. The height is a guess that nothing rests on: the hole for
+                                   # the boss goes right through the motor plate
 MOTOR_HOLE_PITCH = 16.0            # [listing] M2
 MOTOR_SHAFT_D = 4.0                # [listing]
 MOTOR_SHAFT_LEN = 10.0             # [listing]
-MOTOR_STEP_DEG = 1.8
+MOTOR_STEP_DEG = 1.8               # [listing]
 MICROSTEPS = 32                    # [old firmware] its default setting `usteps`
 SCAN_LINE_STEP = 2                 # [design] microsteps between image lines: the view moves about one slit width
 SCAN_HALF_RANGE_DEG = 20.0         # [design] the view swings +/- this; the mirror turns half as far
@@ -239,16 +250,17 @@ PILASTER_WALL = 1.6                # [design] plastic round an insert on the fre
 _a = math.radians(45.0 - HOME_DEG)
 HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # hall sensor centre (magnet position at home)
 HALL_Y = SHAFT_Y - MAGNET_R * math.cos(_a)
-HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # sensor face = top of the hall shelf
+HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # top of the hall shelf. The sensor's face is level with it or just below
+HALL_FACE_Z = HALL_Z - HALL_SHELF_T + HALL_BOARD_GAP + HALL[2]   # with the board up against the shelf's underside: 0.1 mm below
 
 # ---- grating wall (part of the base): filter slot, baffle, cartridge slot ----
 GWALL_GAP = 3.0                    # [design] collimator front to the wall (room if its back focus is longer)
-GWALL_SKIN = 1.2
+GWALL_SKIN = 1.2                   # [design] plastic in front of the filter slot
 FILTER_SLOT_W = FILTER_T + 0.7     # [design] loose on purpose: glass filters vary a few tenths in thickness,
                                    # and a plate that leans in parallel light changes nothing
-GWALL_SEPTUM = 1.0
+GWALL_SEPTUM = 1.0                 # [design] plastic between the filter slot and the cartridge slot
 CART_SLOT_W = CART_T + 0.4
-GWALL_REAR_SKIN = 1.0
+GWALL_REAR_SKIN = 1.0              # [design] plastic behind the cartridge slot
 GWALL_TOP = 16.0                   # [design] top of the grating wall above the axis
 BAFFLE_D = 11.6                    # [design] aperture between the filter and the grating: the filter overlaps it all round
 GWALL_FRONT_D = 12.2               # [design] opening in front of the filter: wider than the hole behind the filter
@@ -266,7 +278,7 @@ CAM_LENS_STANDOFF = 6.0            # [design] grating to the front of the camera
 ARM_TO_SENSOR = CAM_LENS_STANDOFF + CAM_MTTL
 ARM_TO_PCB = ARM_TO_SENSOR + CAM_SENSOR_ABOVE_PCB
 CAM_STANDOFF_H = 3.0               # [design] PCB face above the camera plate
-CAM_PLATE_T = 3.0
+CAM_PLATE_T = 3.0                  # [design]
 CAM_PLATE = (60.0, 45.0)           # [design] camera plate: sideways, tall
 U_PLATE = ARM_TO_PCB - CAM_STANDOFF_H - CAM_PLATE_T      # camera wall outer face = plate seat
 U_WALL = U_PLATE - WALL_T                                # camera wall inner face
@@ -279,23 +291,23 @@ V_WALL_NEG = -31.0                 # [design] inner face of the arm compartment'
 V_FLANGE = 31.0                    # [design] the camera wall runs out to here on the front side
 REST_U = (8.0, 10.2)               # [design] lens rest ring, supports the head of the camera lens
 REST_BORE_D = CAM_HEAD_D + 0.5     # [design] 0.25 mm of room each side: this hole prints on its side
-REST_OD = 20.0
+REST_OD = 20.0                     # [design]
 
 # --------------------------------------------------------------------------
 # Printing allowances (tune with the fit-test coupon)
 # --------------------------------------------------------------------------
 THREAD_CLEARANCE = float(os.environ.get("HSI_THREAD_CLEARANCE", "0.30"))  # added to the M12 diameter
 INSERT_M3_HOLE = 4.5               # [listing] hole for the M3 heat-set inserts on hand (6 mm long, 5.0 knurl)
-INSERT_M3_DEPTH = 7.0
+INSERT_M3_DEPTH = 7.0              # [design] 1 mm deeper than the insert
 INSERT_M2_HOLE = 2.85              # [listing] M2 inserts (4 mm long, 3.0 knurl)
-INSERT_M2_DEPTH = 5.0
-M3_CLEAR = 3.4
-M3_HEAD_D = 6.6                    # counterbore for an M3 socket head (5.5 mm): the head floats further than the
+INSERT_M2_DEPTH = 5.0              # [design] 1 mm deeper than the insert
+M3_CLEAR = 3.4                     # [design]
+M3_HEAD_D = 6.6                    # [design] counterbore for an M3 socket head (5.5 mm): the head floats further than the
                                    # shank does in BLOCK_SCREW_CLEAR, so the shank's 0.4 mm is the float there is
-M2_CLEAR = 2.4
-M2_HEAD = (4.2, 2.2)               # counterbore for an M2 socket head: diameter, depth
-LID_T = 2.4
-LID_LIP = (1.2, 3.0, 0.3)          # lip under the lid: thickness, depth, clearance to the walls
+M2_CLEAR = 2.4                     # [old CAD] as in the old lid's motor pad
+M2_HEAD = (4.2, 2.2)               # [old CAD] counterbore for an M2 socket head: diameter, depth
+LID_T = 2.4                        # [design]
+LID_LIP = (1.2, 3.0, 0.3)          # [design] lip under the lid: thickness, depth, clearance to the walls
 
 
 def arm_vectors(theta_deg=None):

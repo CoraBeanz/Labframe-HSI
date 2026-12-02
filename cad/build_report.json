@@ -44,7 +44,7 @@
       ],
       "needed": "yes",
       "print": "Floor on the bed. 0.2 mm layers, 3 walls, 15% infill, no supports.",
-      "facets": 5864
+      "facets": 5872
     },
     "camera_plate": {
       "volume_cm3": 8.3,
@@ -168,21 +168,22 @@
       ],
       "gap_to_each_mm": {
         "base": 1.0,
-        "hall_board": 1.55,
-        "hall_sensor": 1.0,
+        "hall_board": 1.65,
+        "hall_sensor": 1.1,
         "motor_plate": 0.5,
         "objective_lens": 2.76,
         "port_plug": 1.8
       }
     },
     "hall_piece_goes_on": {
-      "travel_needed_mm": 3.2,
+      "travel_needed_mm": 3.05,
       "room_to_spare_mm": 0.65,
+      "play_up_and_down_mm": 0.3,
       "max_overlap_sliding_mm3": 0.0,
       "max_overlap_lowering_mm3": 0.0
     },
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 61.6
+  "seconds": 84.0
 }

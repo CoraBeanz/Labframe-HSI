@@ -23,7 +23,7 @@ The printable parts, written as Python scripts for FreeCAD. One command builds e
 
 Parts that are bought or reused (lenses, slit, filter, camera, motor, mirror clamp, mirror, hall sensor and its board) are drawn as simple stand-ins in [`parts/vendor.py`](parts/vendor.py) and [`parts/scan_head.py`](parts/scan_head.py), for the clearance check and the pictures. The mirror clamp of the previous build is reused unchanged: its STL is in [`stl/reused/`](stl/reused/).
 
-![Cut at the optical axis, seen from above](renders/section_top.png)
+![Cut at the optical axis, seen from above, with the parts and walls named](renders/section_top.png)
 
 ## Details worth knowing
 
@@ -39,7 +39,9 @@ Parts that are bought or reused (lenses, slit, filter, camera, motor, mirror cla
 
 **The scan chamber.** The mirror, its clamp and the motor are those of the previous build. The clearance check turns the mirror through a full circle in 5° steps. At each step it intersects the mirror, its clamp and the magnet with the six fixed parts around them (the base, the motor plate, the objective, the hall sensor, its board and the port plug) and measures the gap to each. Nothing touches. The smallest gap to the base is the 1.0 mm between the underside of the clamp, where the magnet is, and the shelf that carries the hall sensor, which is meant to be that close. The top of the clamp runs 0.5 mm under the motor plate, also on purpose. The port plug is 1.8 mm away and the objective 2.8 mm.
 
-**The hall sensor's shelf.** The sensor of the previous build comes with its breakout board, soldered to it by three leads. The sensor sits in a pocket on top of the shelf and the board goes underneath, so the piece has to be lowered in beside the shelf and then slid on. The board is 12.4 mm long. The shelf therefore stops 13.1 mm short of the post in the corner of the partition and the back wall. `build.py` moves a stand-in for the sensor and its board along that path, and stops if it touches the base or has less than 0.3 mm of room to spare. It has 0.65 mm.
+**The hall sensor's shelf.** The sensor of the previous build comes with its breakout board, soldered to it by three leads. The sensor sits in a pocket on top of the shelf and the board goes underneath, so the piece has to be lowered in beside the shelf and then slid on. The board is 12.4 mm long. The shelf therefore stops 13.1 mm short of the post in the corner of the partition and the back wall. The closed end of the pocket is the stop for the sensor's body. It sets where the sensor sits along the magnet's path, so the pocket has no allowance at that end. It is 0.2 mm wider than the sensor on each side, and its mouth is widened by 0.75 mm each side at 45° to guide the sensor in. `build.py` moves a stand-in for the sensor and its board along the path at two heights. It stops if the stand-in touches the base, if it has less than 0.3 mm of room to spare along the path, or less than 0.2 mm of play up and down. It has 0.65 mm and 0.3 mm. With the board up against the underside of the shelf, the sensor's face is 0.1 mm below the top of the shelf, 1.1 mm from the magnet.
+
+![How the hall sensor goes onto its shelf](renders/hall_shelf.png)
 
 **Screw inserts.** Every M3 heat-set insert has at least 1.6 mm of plastic round it, also on the free sides of the posts that carry the motor plate and the lid. On `base.stl` the post of one camera-wall insert therefore shows on the outside of the front wall, as a rib that stands 2.2 mm proud from the floor up to just above the axis.
 
@@ -58,7 +60,7 @@ python cad/render.py           # the pictures in renders/
 | Thread clearance | environment variable `HSI_THREAD_CLEARANCE=0.35` | the clearance of `core_block.stl` |
 | Anything else | edit [`parameters.py`](../parameters.py) | every script reads it |
 
-`build.py` prints `checks passed` at the end. It stops with an error instead if any two parts overlap by more than 0.02 mm³, if the mirror touches anything during a full turn, if the hall sensor's piece cannot be put on, or if an STL does not come out as one closed surface. The results are also written to [`build_report.json`](build_report.json).
+`build.py` prints `checks passed` at the end. It stops with an error instead if any two parts overlap by more than 0.02 mm³, if the mirror touches anything during a full turn, if the hall sensor's piece cannot be put on, or if an STL does not come out as one closed surface. The checks run before anything is written: after a failed check no part file is written, so the files in `stl/` and `step/` are always those of the last build that passed. The results, also those of a failed build, are written to [`build_report.json`](build_report.json), or to [`build_report_300.json`](build_report_300.json) for the 300 lines/mm build.
 
 To look through the STL files for plastic with nothing under it, and to see that each one is a closed body sitting on Z = 0:
 
@@ -67,7 +69,7 @@ python tools/overhang_survey.py cad/stl/*.stl
 python tools/overhang_survey.py --cell 0.1 cad/stl/core_block.stl     # the block prints at 0.1 mm layers
 ```
 
-It needs trimesh and SciPy. It finds the places worth looking at in a slicer's preview, and does not replace that preview.
+It needs trimesh and SciPy. It finds the places worth looking at in a slicer's preview, and does not replace that preview. How to read its list is in [tools/README.md](../tools/README.md#looking-for-overhangs-in-the-stl-files).
 
 ## What `build.py` writes
 
@@ -79,6 +81,8 @@ It needs trimesh and SciPy. It finds the places worth looking at in a slicer's p
 | `labframe_hsi.FCStd` | The assembly as a FreeCAD document |
 | `PRINT_LIST.md` | The print table |
 | `build_report.json` | Volumes, print sizes and the results of the checks |
+| `build_report_300.json` | The same for the 300 lines/mm build |
+| `renders/_meshes/`, `renders/_meshes_300/` | Meshes of every part in its place, for `render.py`. Not kept in git |
 
 ## How the scripts are organised
 
@@ -94,7 +98,7 @@ parts/
   extras.py        fit coupon and blade slit disc
   vendor.py        stand-ins for the bought parts
 build.py           builds, checks, exports
-render.py          pictures (PyVista)
+render.py          pictures (PyVista): whole views, cut views, and two with the parts and walls named
 ```
 
 Everything is modelled in the assembly's own coordinates, so a part's script shows directly where it sits:

@@ -90,23 +90,28 @@ def motor():
 
 
 def hall_sensor():
+    """The old A3144 as it sits once its board is up against the underside of
+    the shelf: its face is then 0.1 mm below the top of the shelf."""
     lx, ly, t = P.HALL[1], P.HALL[0], P.HALL[2]
-    return box(P.HALL_X - lx / 2, P.HALL_X + lx / 2, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2, P.HALL_Z - t, P.HALL_Z)
+    return box(P.HALL_X - lx / 2, P.HALL_X + lx / 2, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2,
+               P.HALL_FACE_Z - t, P.HALL_FACE_Z)
 
 
 def hall_board():
     """The old breakout board with the sensor's three leads, as it sits once it
     is on: against the underside of the shelf, the sensor's leads coming down
-    through it just past the edge of the shelf. Sizes from the old build's CAD."""
+    through it just past the edge of the shelf. Sizes from the old build's CAD,
+    the gap between sensor and board included. Its cable, its capacitor and its
+    holes are left out."""
     lx, ly, t = P.HALL_BOARD
     x0 = P.HALL_X - P.HALL_BOARD_LEAD
-    z1 = P.HALL_Z - P.HALL_SHELF_T                  # underside of the shelf
+    z1 = P.HALL_FACE_Z - P.HALL[2] - P.HALL_BOARD_GAP      # top of the board = underside of the shelf
     parts = [box(x0, x0 + lx, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2, z1 - t, z1)]
     xl = P.HALL_X + P.HALL[1] / 2                   # the end of the sensor body the leads leave from
-    zl = P.HALL_Z - P.HALL[2] / 2
-    for dy in (-1.27, 0.0, 1.27):                   # out of the body, then down through the board
+    zl = P.HALL_FACE_Z - P.HALL[2] / 2
+    for dy in (-1.27, 0.0, 1.27):                   # out of the body, then down through the board, 1 mm proud
         parts.append(box(xl, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, zl - 0.2, zl + 0.2))
-        parts.append(box(xl + 0.5, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, z1 - t - 1.5, zl + 0.2))
+        parts.append(box(xl + 0.5, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, z1 - t - 1.0, zl + 0.2))
     return fuse(parts)
 
 

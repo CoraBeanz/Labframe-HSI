@@ -9,7 +9,7 @@ It prints floor down with no supports. Seen from above:
     camera wall   at the end of the camera arm; the camera plate bolts to its outside
 """
 import Part
-from common import (P, box, cone_x, cut, cyl_x, cyl_z, fuse, hexagon_z, line_hit_y, prism_xz,
+from common import (P, box, cone_x, cut, cyl_x, cyl_z, fuse, hexagon_z, line_hit_y, prism_xy, prism_xz,
                     teardrop_x, to_arm, check, EPS)
 from FreeCAD import Vector as V
 
@@ -231,9 +231,17 @@ def base():
     cuts.append(hexagon_z(zb + 1.5, P.BLOCK_BOTTOM + EPS, 11.5))
     cuts.append(cyl_z(zb - 1, zb + 2, 3.4))
     # hall sensor pocket, open toward +X so sensor and breakout slide on together. Its floor is
-    # thinner than the gap between the old sensor and its board, which leaves room for bridge sag
-    cuts.append(box(P.HALL_X - P.HALL[1] / 2 - 0.15, hx1 + EPS, P.HALL_Y - P.HALL[0] / 2 - 0.2,
-                    P.HALL_Y + P.HALL[0] / 2 + 0.2, P.HALL_Z - P.HALL_SHELF_T + P.HALL_POCKET_FLOOR, P.HALL_Z + EPS))
+    # thinner than the gap between the old sensor and its board, which leaves room for bridge sag.
+    # The closed end is the stop that sets where the sensor sits along the magnet's path, so it has
+    # no allowance. The mouth is widened at 45 degrees so that the sensor finds its way in
+    px0, pw = P.HALL_X - P.HALL[1] / 2, P.HALL[0] / 2 + P.HALL_POCKET_SIDE
+    pz0, pz1 = P.HALL_Z - P.HALL_SHELF_T + P.HALL_POCKET_FLOOR, P.HALL_Z + EPS
+    cuts.append(box(px0, hx1 + EPS, P.HALL_Y - pw, P.HALL_Y + pw, pz0, pz1))
+    li = P.HALL_POCKET_LEAD_IN
+    for s in (-1, 1):
+        ys = P.HALL_Y + s * pw
+        wedge = [(hx1 - li, ys - s * EPS), (hx1 + EPS, ys - s * EPS), (hx1 + EPS, ys + s * (li + EPS))]
+        cuts.append(prism_xy(wedge if s > 0 else wedge[::-1], pz0, pz1))       # counter-clockwise both times
     # table screw slots
     for xc in EARS_X:
         yc = y_out - 8.5
