@@ -12,6 +12,7 @@ Each value carries a note on where it came from:
     [measured]      the builder's calipers, 2026-12-01 (rough: "about 9 mm")
     [old CAD]       the previous build's CAD model, which its parts were made from
     [old firmware]  a default of the previous build's firmware
+    [measured in the last build]  marked as measured in the previous build's CAD
     [estimate]      not published and not yet measured (docs/measure_first.md)
     [design]        a choice made in this design
 
