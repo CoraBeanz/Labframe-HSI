@@ -17,10 +17,11 @@ its own report (build_report_300.json) and its own meshes (renders/_meshes_300/)
 
 The checks run before anything is written. If one fails, the part files of the
 last good build are left as they are: only the report is written, with
-"passed": false, and the script ends with an error. It also ends with an error,
-and writes nothing at all, if parameters.py holds a value the parts cannot be
-made for (a hall sensor board too long or too wide for its shelf). Any other
-error ends it with the Python traceback and an error code as well.
+"passed": false, and the script ends with an error. It also ends with an error
+and a plain message, and writes nothing at all, if parameters.py holds a size
+of the hall sensor's board that its shelf cannot be made for (HALL_BOARD,
+HALL_BOARD_LEAD). Any other error ends it with the Python traceback and an
+error code as well.
 """
 import json
 import os
@@ -332,18 +333,18 @@ def main():
 
 
 try:
-    base_mod.hall_board_size()      # a wrong HALL_BOARD is reported before any part is made
+    base_mod.hall_board_check()     # a wrong HALL_BOARD or HALL_BOARD_LEAD is reported before any part is made
     main()
-except ValueError as err:
-    # a value in parameters.py that the parts cannot be made for, such as a hall sensor board
-    # that is too long. It is raised while the parts are made, before anything is written
+except base_mod.HallBoardError as err:
+    # a size of the hall sensor's board that the shelf cannot be made for, such as a board
+    # that is too long. It is raised before any part is made, so nothing is written
     say("BUILD STOPPED: %s" % err)
     say("No part file was written. The files in cad/stl and cad/step are those of the last build that passed")
     sys.stdout.flush()
     sys.exit(1)
 except Exception:
-    # anything else is a fault in a script or in a value that is not a number. Without this,
-    # freecadcmd prints the error and still ends with code 0
+    # anything else is a fault in a script or in another value of parameters.py, such as a size
+    # of zero. Without this, freecadcmd prints the error and still ends with code 0
     traceback.print_exc(file=sys.stdout)
     say("BUILD FAILED with the error above. Part files may be missing or half written: "
         "run the build again once it is fixed, or restore cad/ with git")

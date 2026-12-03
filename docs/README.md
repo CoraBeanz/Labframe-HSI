@@ -20,5 +20,5 @@ Four things on these pages are easy to skip and costly to get wrong:
 
 - **Never touch the slit foil**, and never measure on it ([measure_first.md](measure_first.md), section 5).
 - **Turn the motor current down before the motor is plugged into the controller for the first time, and never plug or unplug the motor while its 12 V supply is on** ([first_light.md](first_light.md), section D1).
-- **Unplug the hall sensor from the controller before you cut or solder on it, and test its three joints for solder bridges before it is plugged in again** ([assembly.md](assembly.md#3-hall-sensor), section 3).
+- **Unplug the hall sensor from the controller before you measure, cut or solder on it, and test its three lines for a short before it is plugged in again** ([assembly.md](assembly.md#3-hall-sensor), section 3).
 - **Print only from the files as they are now.** Every part except the camera plate and the blade slit disc changed during the reviews.

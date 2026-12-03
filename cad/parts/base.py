@@ -139,6 +139,14 @@ HALL_DROP_CLEAR = 0.65   # room to spare along the slide when the board is lower
 HALL_RIB_CLEAR = 0.6     # room each side of the board between the two ribs
 HALL_RIB_T = 1.6         # thickness of each rib
 HALL_POCKET_MIN = 1.2    # the shortest pocket floor that still holds the sensor body, which is 3.0 mm long
+HALL_BOARD_MIN = 6.0     # no board is smaller than this either way: the mouth of the pocket alone is 6.0 mm wide.
+#                          It catches a slipped decimal point, such as 1.4 for 14.0
+HALL_UNDER_MIN = 2.0     # the least length of board that has to lie under the shelf, where it is pushed up and glued
+
+
+class HallBoardError(ValueError):
+    """HALL_BOARD or HALL_BOARD_LEAD has a value that the shelf cannot be made for.
+    cad/build.py ends with the message alone for this error, and with a traceback for any other."""
 
 
 def _down(x):
@@ -163,16 +171,19 @@ def hall_board_size():
     good = (isinstance(board, (tuple, list)) and len(board) == 3
             and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in board))
     if not good:
-        raise ValueError("HALL_BOARD has to be three numbers above zero: the board's length, width and thickness "
-                         "in mm, as in (12.4, 14.0, 0.8). It is %r" % (board,))
+        raise HallBoardError("HALL_BOARD has to be three numbers above zero: the board's length, width and thickness "
+                             "in mm, as in (12.4, 14.0, 0.8). It is %r" % (board,))
     length, width = float(board[0]), float(board[1])
+    if min(length, width) < HALL_BOARD_MIN - 1e-9:
+        raise HallBoardError("HALL_BOARD is %.2f mm long and %.2f mm wide. No board is smaller than %.1f mm either "
+                             "way: check the two numbers, they are in mm" % (length, width, HALL_BOARD_MIN))
     if length > hall_board_max_len() + 1e-9:
-        raise ValueError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: "
-                         "shorten the board at the end the cable leaves from" % (length, _down(hall_board_max_len())))
+        raise HallBoardError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: shorten "
+                             "the board at the end the cable leaves from" % (length, _down(hall_board_max_len())))
     if width > hall_board_max_width() + 1e-9:
-        raise ValueError("HALL_BOARD is %.2f mm wide. The shelf can be made to take %.2f mm at most, or one of its "
-                         "ribs would stand in the back wall: file the board's long edges back" %
-                         (width, _down(hall_board_max_width())))
+        raise HallBoardError("HALL_BOARD is %.2f mm wide. The shelf can be made to take %.2f mm at most, or one of "
+                             "its ribs would stand in the back wall: file back the two edges at the ends of the row "
+                             "of three leads, where they carry no copper" % (width, _down(hall_board_max_width())))
     return length, width
 
 
@@ -183,12 +194,30 @@ def hall_table():
     between the edge of the shelf and the corner post before it slides on
     (cad/build.py checks that). A longer board makes the shelf end earlier,
     a wider one moves the ribs apart, and with them the bridge under the
-    shelf grows. A board too long or too wide raises a ValueError."""
+    shelf grows. A board too long or too wide raises a HallBoardError."""
     length, width = hall_board_size()
     post = plate_pilasters()[1][0]                  # the face of the corner post at the partition and the back wall
     x1 = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post - length - HALL_DROP_CLEAR)
     half = width / 2 + HALL_RIB_CLEAR
     return P.HALL_X - 5.0, x1, P.HALL_Y - half, P.HALL_Y + half
+
+
+def hall_board_check():
+    """Raises a HallBoardError with a plain message if the shelf cannot be made for
+    P.HALL_BOARD and P.HALL_BOARD_LEAD. cad/build.py calls it before any part is made.
+    The board's edge beside the sensor's tip lies at HALL_X - HALL_BOARD_LEAD, and the row of
+    lead holes 2.2 mm beyond the middle of the sensor (cad/parts/scan_head.py, hall_board())."""
+    x1 = hall_table()[1]                            # checks HALL_BOARD as well
+    lead = P.HALL_BOARD_LEAD
+    if not (isinstance(lead, (int, float)) and not isinstance(lead, bool) and math.isfinite(lead)):
+        raise HallBoardError("HALL_BOARD_LEAD has to be one number in mm, as in 2.4. It is %r" % (lead,))
+    under = x1 - (P.HALL_X - lead)                  # the length of board under the shelf once the piece is on
+    if under < HALL_UNDER_MIN - 1e-9:
+        least = math.ceil((HALL_UNDER_MIN - (x1 - P.HALL_X) + 2.2) * 100.0 - 1e-6) / 100.0
+        raise HallBoardError("HALL_BOARD_LEAD is %.2f: only %.2f mm of the board would lie under the shelf, and "
+                             "%.1f mm is needed to hold it. For a board of this length the row of lead holes has "
+                             "to be at least %.2f mm from the board's edge beside the sensor's tip" %
+                             (lead, under, HALL_UNDER_MIN, least))
 
 
 # --------------------------------------------------------------------------
