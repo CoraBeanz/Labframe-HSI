@@ -15,7 +15,7 @@ It is built to be easy to put together. Two lenses and the slit sit in one print
 | Optical design, modelled in Optiland | done |
 | Printable parts, modelled in FreeCAD, with a clearance check | done |
 | Order list, print list, assembly and alignment notes | done |
-| Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then three checks of the newest fixes, each of the fixes the one before it led to | done: 191 findings, none a blocker. No reviewer has seen the fixes for the last 21 |
+| Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then four checks of the newest fixes, each of the fixes the one before it led to | done: 196 findings, none a blocker. The fourth check found five, all minor |
 | Printed and assembled | not yet |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 

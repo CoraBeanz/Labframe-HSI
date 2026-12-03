@@ -178,12 +178,14 @@ def hall_board_size():
         raise HallBoardError("HALL_BOARD is %.2f mm long and %.2f mm wide. No board is smaller than %.1f mm either "
                              "way: check the two numbers, they are in mm" % (length, width, HALL_BOARD_MIN))
     if length > hall_board_max_len() + 1e-9:
-        raise HallBoardError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: shorten "
-                             "the board at the end the cable leaves from" % (length, _down(hall_board_max_len())))
+        raise HallBoardError("HALL_BOARD is %.2f mm long (its first number). The shelf can be made to take %.2f mm "
+                             "at most: shorten the board at the end the cable leaves from" %
+                             (length, _down(hall_board_max_len())))
     if width > hall_board_max_width() + 1e-9:
-        raise HallBoardError("HALL_BOARD is %.2f mm wide. The shelf can be made to take %.2f mm at most, or one of "
-                             "its ribs would stand in the back wall: file back the two edges at the ends of the row "
-                             "of three leads, where they carry no copper" % (width, _down(hall_board_max_width())))
+        raise HallBoardError("HALL_BOARD is %.2f mm wide (its second number). The shelf can be made to take %.2f mm "
+                             "at most, or one of its ribs would stand in the back wall: file back the two edges at "
+                             "the ends of the row of three leads, where they carry no copper" %
+                             (width, _down(hall_board_max_width())))
     return length, width
 
 
@@ -217,7 +219,7 @@ def hall_board_check():
         raise HallBoardError("HALL_BOARD_LEAD is %.2f: only %.2f mm of the board would lie under the shelf, and "
                              "%.1f mm is needed to hold it. For a board of this length the row of lead holes has "
                              "to be at least %.2f mm from the board's edge beside the sensor's tip" %
-                             (lead, under, HALL_UNDER_MIN, least))
+                             (lead, max(0.0, _down(under)), HALL_UNDER_MIN, least))
 
 
 # --------------------------------------------------------------------------

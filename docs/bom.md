@@ -67,7 +67,7 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 - Calipers.
 - A sharp knife, for paring raised spots and scraping a tight fit, and a piece of fine sandpaper.
 - Kapton tape for the grating film and for tidying the hall sensor cable.
-- For the hall sensor: tweezers or long-nose pliers to lower it in, and a drop of CA glue or hot glue for its board. To free it from the old housing, solder, desoldering braid or a solder sucker, a magnifier, and a strip of card or plastic 0.8 to 0.9 mm thick. If you cut it free instead, a small saw and a sharp knife. If it was never soldered to its board, side cutters for its leads.
+- For the hall sensor: tweezers or long-nose pliers to lower it in, a drop of CA glue or hot glue for its board, a magnifier, and a strip of card or plastic 0.8 to 0.9 mm thick. To unsolder it from the old housing, solder, and desoldering braid or a solder sucker. If you cut it free instead, a small saw and a sharp knife. If it was never soldered to its board, solder, and side cutters for its leads.
 - A multimeter: to test the hall sensor's three lines for a short before it is plugged in ([assembly.md](assembly.md), section 3), and for the scan controller's first power-up ([first_light.md](first_light.md), section D1). With it, a small screwdriver for the driver's potentiometer and a female jumper wire to hold the meter's ground probe on the controller board.
 - Two strips of card 0.5 mm thick, to set the mirror clamp's height on the shaft ([assembly.md](assembly.md), section 10).
 - A fine file, only if the hall sensor's board or the motor's screws have to be shortened.

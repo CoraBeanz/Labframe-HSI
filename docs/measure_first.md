@@ -30,7 +30,7 @@ If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `
 
 ## 3. The hall sensor's board
 
-**If the old head is still wired to its controller, take the sensor off the controller first**, as the first paragraph of [section 3 of the assembly page](assembly.md#3-hall-sensor) says: the 12 V off, the USB cable out, then the sensor's plug. While it is plugged in, its joints carry the 5 V of the USB port, and a caliper jaw laid across them is a short.
+**If the old head is still wired to its controller, take the sensor off the controller first**, as [section 3 of the assembly page](assembly.md#3-hall-sensor) says under "Take the sensor off the controller before you touch it": the 12 V off, the USB cable out, then the sensor's plug. While it is plugged in, its joints carry the 5 V of the USB port, and a caliper jaw laid across them is a short.
 
 The base has a shelf that the old hall sensor and its breakout board slide onto ([assembly.md, section 3](assembly.md#3-hall-sensor)). The shelf is drawn for the board of the previous build:
 
