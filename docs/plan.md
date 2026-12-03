@@ -14,7 +14,7 @@ The finished design is written up in one place in [design_report.md](design_repo
 | 4 | Printable parts in FreeCAD, with an automatic clearance check | Design | done |
 | 5 | Scan geometry check: mirror and window sizes over the whole scan | Design | done |
 | 6 | Order list, print list, assembly, alignment and first-light notes | Design | done |
-| 7 | Independent review in two rounds, with the findings fixed: first the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then four checks of the newest fixes, each of the fixes the one before it led to ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | done: 196 findings, none a blocker. The fourth check found five, all minor |
+| 7 | Independent review in two rounds, with the findings fixed: first the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then five checks of the newest fixes, each of the fixes the one before it led to ([design_report.md](design_report.md#103-independent-review), section 10.3) | Design | done: 204 findings, none a blocker. The last two checks found five and eight, all minor |
 | 8 | Measure the 25 mm lens's back focus and thread, and check the camera board and the hall sensor's board ([measure_first.md](measure_first.md)) | You | next |
 | 9 | Order the slit ([bom.md](bom.md)). When it arrives: never let anything touch its foil ([measure_first.md](measure_first.md), section 5) | You | next |
 | 10 | Print the fit coupon, pick the thread fit, print the parts ([PRINT_LIST.md](../cad/PRINT_LIST.md)) | You | |
