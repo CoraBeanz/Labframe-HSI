@@ -19,12 +19,14 @@ The checks run before anything is written. If one fails, the part files of the
 last good build are left as they are: only the report is written, with
 "passed": false, and the script ends with an error. It also ends with an error,
 and writes nothing at all, if parameters.py holds a value the parts cannot be
-made for (a hall sensor board too long for its shelf).
+made for (a hall sensor board too long or too wide for its shelf). Any other
+error ends it with the Python traceback and an error code as well.
 """
 import json
 import os
 import sys
 import time
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,15 +37,23 @@ import MeshPart  # noqa: E402
 import Part  # noqa: E402
 from FreeCAD import Vector as V  # noqa: E402
 
-from common import P  # noqa: E402
-from parts import base as base_mod  # noqa: E402
-from parts import camera_plate as cam_mod  # noqa: E402
-from parts import cartridge as cart_mod  # noqa: E402
-from parts import core_block as block_mod  # noqa: E402
-from parts import extras as extras_mod  # noqa: E402
-from parts import lid as lid_mod  # noqa: E402
-from parts import scan_head as scan_mod  # noqa: E402
-from parts import vendor as vendor_mod  # noqa: E402
+try:
+    from common import P  # noqa: E402
+    from parts import base as base_mod  # noqa: E402
+    from parts import camera_plate as cam_mod  # noqa: E402
+    from parts import cartridge as cart_mod  # noqa: E402
+    from parts import core_block as block_mod  # noqa: E402
+    from parts import extras as extras_mod  # noqa: E402
+    from parts import lid as lid_mod  # noqa: E402
+    from parts import scan_head as scan_mod  # noqa: E402
+    from parts import vendor as vendor_mod  # noqa: E402
+except Exception:
+    # an error in parameters.py or in a part script, such as a value that is not a number.
+    # Without this, freecadcmd prints one line and still ends with code 0
+    traceback.print_exc(file=sys.stdout)
+    print("BUILD FAILED while reading parameters.py and the part scripts, with the error above. No file was written")
+    sys.stdout.flush()
+    sys.exit(1)
 
 X_AXIS, Y_AXIS, Z_AXIS = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 SUFFIX = "" if P.GRATING_LPMM == 500 else "_%d" % P.GRATING_LPMM
@@ -238,8 +248,8 @@ def main():
 
     # the old hall sensor and its board have to go on in one piece: flat down between the edge of
     # the shelf and the corner post, then along the shelf until the sensor meets the end of its pocket.
-    # The stand-in has the old part's own gap between sensor and board, so the floor of the pocket is
-    # tested as well. It is slid on at two heights: board against the shelf, and in the middle of its play
+    # The stand-in has the gap between sensor and board that the old CAD draws (0.9 mm; a real part pushed
+    # home in the old wall has 0.8), so the floor of the pocket is tested as well. It is slid on at two heights: board against the shelf, and in the middle of its play
     chamber = solids["base" + SUFFIX].common(Part.makeBox(
         P.X_PARTITION - P.X_CHAMBER + 2, P.Y_FENCE - P.Y_BACK + 2, P.WALL_TOP - P.Z_FLOOR + 2,
         V(P.X_CHAMBER - 1, P.Y_BACK - 1, P.Z_FLOOR - 1)))
@@ -322,11 +332,20 @@ def main():
 
 
 try:
+    base_mod.hall_board_size()      # a wrong HALL_BOARD is reported before any part is made
     main()
 except ValueError as err:
     # a value in parameters.py that the parts cannot be made for, such as a hall sensor board
     # that is too long. It is raised while the parts are made, before anything is written
     say("BUILD STOPPED: %s" % err)
     say("No part file was written. The files in cad/stl and cad/step are those of the last build that passed")
+    sys.stdout.flush()
+    sys.exit(1)
+except Exception:
+    # anything else is a fault in a script or in a value that is not a number. Without this,
+    # freecadcmd prints the error and still ends with code 0
+    traceback.print_exc(file=sys.stdout)
+    say("BUILD FAILED with the error above. Part files may be missing or half written: "
+        "run the build again once it is fixed, or restore cad/ with git")
     sys.stdout.flush()
     sys.exit(1)

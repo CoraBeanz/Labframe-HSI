@@ -92,14 +92,16 @@ The controller and its firmware are those of the previous build, unchanged. The 
 
 ### D1. Before the first power-up
 
-Skip this if the controller has already driven this motor. If it has not, or you are not sure, go through "Before the first power-up", "Build and flash" and "First run" in the old `firmware/README.md` first. You need a multimeter. In short, and in this order:
+The six steps are for a controller that has never driven this motor, or when you are not sure that it has. If it has, skip the steps, but read the rule and the two notes after them: those hold on every day.
+
+You need a multimeter and a small screwdriver. Follow the steps in the order given here. The old `firmware/README.md` has more on each of them under "Before the first power-up", "Build and flash" and "First run", but in another order and without the step that plugs the motor in. Where the two differ, keep to this page.
 
 1. **Start with the motor unplugged and the 12 V off.** The motor must not be connected to the controller until its current has been turned down in step 3. If it is plugged in already, unplug it as the rule below this list says.
-2. **Flash the firmware** with PlatformIO, over the USB cable alone: `pio run -e esp32dev -t upload` in the old repository's `firmware` folder.
-3. **Turn the motor current down.** The driver module leaves the factory set for over four times the current this motor takes. With the USB cable in and the motor still **unplugged**, switch the 12 V on. Measure the voltage between the module's potentiometer (the metal of its adjusting screw) and GND, and turn the potentiometer in small steps until it reads about **0.28 V**. The old pages call this voltage VREF.
-4. **Check that the motor stays off while the board starts.** Hold the ESP32's EN button down, which keeps it in reset, and measure the driver module's EN pin against GND. It should read 3.3 V.
+2. **Flash the firmware** with PlatformIO, over the USB cable alone: `pio run -e esp32dev -t upload` in the old repository's `firmware` folder. If PlatformIO does not find the board, D2 below says how to find its port and which USB driver it needs.
+3. **Turn the motor current down.** The driver module leaves the factory set for over four times the current this motor takes. With the USB cable in and the motor still **unplugged**, switch the 12 V on. Measure the voltage between the module's potentiometer (the metal of its adjusting screw) and GND, and turn the potentiometer in small steps until it reads about **0.28 V**. The old pages call this voltage VREF. Take GND at pin 3 of J5 on the controller board. The `-` screw of J2 is the same point, but it sits beside the 12 V screw. On a breadboard take it at the ground rail. Do not take it at the module's own GND pin: that pin is right beside the module's 12 V pin, and a probe that slips there shorts the supply.
+4. **Check that the motor stays off while the board starts.** Hold the ESP32's EN button down, which keeps it in reset, and measure the driver module's EN pin against the same GND point. EN is pin 1 of the driver's socket (U2), and the controller board's print marks it. On a breadboard, the module's own print names its pins. It should read 3.3 V. If it reads near 0 V, the resistor that holds the driver off is missing or not connected (R1 on the controller board, the 10 kΩ from EN to 3.3 V on a breadboard): find that before you go on.
 5. **Plug the motor in.** Switch the 12 V off, wait as the rule below says, and pull the USB cable as well. Plug in the motor and the hall sensor. Then switch the 12 V on and plug the USB cable back in.
-6. **First run.** `STATUS` should show `drv=ok`. The ESP32 checks the driver once when it starts, so if it shows `drv=noresp`, the ESP32 started before the 12 V was on: send `REBOOT`, or press the EN button, and give the board a second or two. Then send `ENABLE` (the motor holds its position), `MOVE rel=32` (the mirror turns one full step, 1.8°), `MOVE rel=-32` and `DISABLE` (the motor goes slack).
+6. **First run.** Send the commands from PlatformIO's serial monitor (`pio device monitor -e esp32dev`, in the same folder) or with `mirrorctl.py`, one program at a time (D2). `STATUS` should show `drv=ok`. The ESP32 checks the driver once when it starts, so if it shows `drv=noresp`, the ESP32 started before the 12 V was on: send `REBOOT`, or press the EN button, and give the board a second or two. Then send `ENABLE` (the motor holds its position), `MOVE rel=32` (the mirror turns one full step, 1.8°), `MOVE rel=-32` and `DISABLE` (the motor goes slack).
 
 **Never plug or unplug the motor while the 12 V is on.** The voltage spike can kill the driver. That holds for every later time too. Switch the 12 V off, wait until the supply has drained, and only then touch the motor's plug. On the controller board the green MOTOR PWR LED shows it: wait until it is dark. A breadboard has no such LED: give it ten seconds.
 
@@ -128,7 +130,7 @@ One command per line. Every command gets one reply at once, a line that starts w
 | `HOME` | `OK HOME` | Several `EV HALL ...` lines while it searches, then `EV HOMED ...`. That takes from 3 to about 25 seconds, depending on how wide a stretch of the turn the sensor sees the magnet over. If homing fails, the last line is `EV HOME_FAILED reason=...` instead |
 | `MOVE pos=<n>` | `OK MOVE pos=<n>` | `EV MOVED pos=<n> ...` when the mirror has arrived and settled: a few milliseconds for one scan step |
 | `STOP` | `OK STOP` | `EV STOPPED ...` when the mirror has braked to a halt. The motor stays on |
-| `DISABLE` | `OK DISABLE` | The motor goes slack at once |
+| `DISABLE` | `OK DISABLE` | The motor goes slack at once. If the mirror was moving, `EV STOPPED ...` follows |
 | `CFG` | `OK CFG` and every setting | |
 | `CFG <name>=<value>` | `OK CFG` and the setting changed | It is lost at the next restart unless `SAVE` follows |
 | `SAVE` | `OK SAVE` | |

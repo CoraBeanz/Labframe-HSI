@@ -8,6 +8,8 @@ It prints floor down with no supports. Seen from above:
     grating wall  slots for the long-pass filter and the grating cartridge
     camera wall   at the end of the camera arm; the camera plate bolts to its outside
 """
+import math
+
 import Part
 from common import (P, box, cone_x, cut, cyl_x, cyl_z, fuse, hexagon_z, line_hit_y, prism_xy, prism_xz,
                     teardrop_x, to_arm, check, EPS)
@@ -132,9 +134,16 @@ def arm_pilaster_pos():
     return (P.U_WALL - 7.0, P.U_WALL, P.CAM_CLAMP_V - 4.25, P.CAM_CLAMP_V + 4.25)
 
 
-HALL_DROP_CLEAR = 0.65   # room to spare along the slide when the board is lowered between the shelf and the corner post
+HALL_DROP_CLEAR = 0.65   # room to spare along the slide when the board is lowered between the shelf and the corner post.
+#                          cad/render.py draws the lowered piece by the same rule: keep the two in step
 HALL_RIB_CLEAR = 0.6     # room each side of the board between the two ribs
+HALL_RIB_T = 1.6         # thickness of each rib
 HALL_POCKET_MIN = 1.2    # the shortest pocket floor that still holds the sensor body, which is 3.0 mm long
+
+
+def _down(x):
+    """x rounded down to 0.01 mm, for a limit quoted in a message."""
+    return math.floor(x * 100.0 + 1e-6) / 100.0
 
 
 def hall_board_max_len():
@@ -143,17 +152,39 @@ def hall_board_max_len():
     return post - HALL_DROP_CLEAR - (P.HALL_X - P.HALL[1] / 2 + HALL_POCKET_MIN)
 
 
+def hall_board_max_width():
+    """The widest breakout board for which both ribs still stand free of the back wall."""
+    return 2.0 * (P.HALL_Y - P.Y_BACK - HALL_RIB_T - HALL_RIB_CLEAR)
+
+
+def hall_board_size():
+    """Length and width of the hall sensor's board from P.HALL_BOARD, checked."""
+    board = P.HALL_BOARD
+    good = (isinstance(board, (tuple, list)) and len(board) == 3
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in board))
+    if not good:
+        raise ValueError("HALL_BOARD has to be three numbers above zero: the board's length, width and thickness "
+                         "in mm, as in (12.4, 14.0, 0.8). It is %r" % (board,))
+    length, width = float(board[0]), float(board[1])
+    if length > hall_board_max_len() + 1e-9:
+        raise ValueError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: "
+                         "shorten the board at the end the cable leaves from" % (length, _down(hall_board_max_len())))
+    if width > hall_board_max_width() + 1e-9:
+        raise ValueError("HALL_BOARD is %.2f mm wide. The shelf can be made to take %.2f mm at most, or one of its "
+                         "ribs would stand in the back wall: file the board's long edges back" %
+                         (width, _down(hall_board_max_width())))
+    return length, width
+
+
 def hall_table():
     """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs.
     The shelf stops short of the lead end of the sensor body: the breakout
     board (P.HALL_BOARD, 12.4 mm long in the old build) has to drop in flat
     between the edge of the shelf and the corner post before it slides on
     (cad/build.py checks that). A longer board makes the shelf end earlier,
-    a wider one moves the ribs apart."""
-    length, width = P.HALL_BOARD[0], P.HALL_BOARD[1]
-    if length > hall_board_max_len() + 1e-9:
-        raise ValueError("HALL_BOARD is %.2f mm long. The shelf can be made to take %.2f mm at most: "
-                         "shorten the board at the end the cable leaves from" % (length, hall_board_max_len()))
+    a wider one moves the ribs apart, and with them the bridge under the
+    shelf grows. A board too long or too wide raises a ValueError."""
+    length, width = hall_board_size()
     post = plate_pilasters()[1][0]                  # the face of the corner post at the partition and the back wall
     x1 = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post - length - HALL_DROP_CLEAR)
     half = width / 2 + HALL_RIB_CLEAR
@@ -199,9 +230,9 @@ def base():
         add.append(to_arm(g))
     # hall sensor shelf on two ribs
     hx0, hx1, hy0, hy1 = hall_table()
-    add.append(box(hx0, hx1, hy0 - 1.6, hy0, zf - 1, P.HALL_Z))
-    add.append(box(hx0, hx1, hy1, hy1 + 1.6, zf - 1, P.HALL_Z))
-    add.append(box(hx0, hx1, hy0 - 1.6, hy1 + 1.6, P.HALL_Z - P.HALL_SHELF_T, P.HALL_Z))
+    add.append(box(hx0, hx1, hy0 - HALL_RIB_T, hy0, zf - 1, P.HALL_Z))
+    add.append(box(hx0, hx1, hy1, hy1 + HALL_RIB_T, zf - 1, P.HALL_Z))
+    add.append(box(hx0, hx1, hy0 - HALL_RIB_T, hy1 + HALL_RIB_T, P.HALL_Z - P.HALL_SHELF_T, P.HALL_Z))
     # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids).
     # 3 mm of plastic past each end of a slot, and room for a 16 mm washer beside the wall
     y_out = P.Y_BACK - P.WALL_T

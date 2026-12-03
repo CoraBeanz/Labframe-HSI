@@ -34,15 +34,18 @@ The base has a shelf that the old hall sensor and its breakout board slide onto 
 
 - **12.4 mm long**, from the edge beside the sensor's tip to the opposite edge, where the cable leaves. Up to 12.8 mm fits: the board is lowered into a gap of 13.1 mm.
 - **14.0 mm wide**, measured along the row of the sensor's three leads. It goes between two ribs 15.2 mm apart.
-- **The cable is soldered flat to the board, with no pin header.** There are 7.2 mm of room under the board.
-- **0.8 to 1.0 mm between the back of the sensor and the board**, if the two are already soldered together.
+- **The cable is soldered flat to the board, with no pin header.** There are 7.2 mm of room under the board. A pin header does not fit there: take it off and solder the three wires to the pads.
+- **0.8 to 1.0 mm between the back of the sensor and the board**, if the two are already soldered together and out of the old housing. While the sensor still sits in the old housing there is nothing to measure: the old wall fills that gap, and it is 0.8 mm thick there.
+- **The sensor in the middle of the board's width**, and the row of its three lead holes 4.6 mm from the board's edge beside the sensor's tip.
 
-If your board is a little longer or wider, file its edges back where there is no copper. Otherwise set `HALL_BOARD` in `parameters.py` to its length and width and rebuild: the base changes. For a longer board the shelf ends earlier, and for a wider one its two ribs stand further apart. A board up to 13.3 mm long can be given room that way. Beyond that the build stops and says so, because too little of the shelf would be left under the sensor: shorten the board at the end the cable leaves from.
+If your board is a little longer or wider, file its edges back where there is no copper. Otherwise change the first two numbers of `HALL_BOARD` in `parameters.py`, which are the board's length and width (the third is its thickness), and rebuild: the base changes. For a longer board the shelf ends earlier, and for a wider one its two ribs stand further apart. A board up to 13.3 mm long and 17.6 mm wide can be given room that way. Beyond that the build stops and says so. A longer board would leave too little of the shelf under the sensor: shorten it at the end the cable leaves from. A wider one would put a rib into the back wall. If the sensor does not sit in the middle of the board's width, file the board until it does. If the lead holes are not 4.6 mm from the edge beside the sensor's tip, set `HALL_BOARD_LEAD` as well, to that distance less 2.2 mm.
+
+The numbers in section 3 of the assembly page are those of the 12.4 mm board. After a rebuild for a longer one, the gap the board is lowered through is the board's length plus 0.65 mm, and the piece slides a little less far onto the shelf: 2.2 mm for a 13.3 mm board, where the page says about 3 mm.
 
 ## 4. Stock check
 
 - **11 M3 heat-set inserts** and **4 M2 inserts**. The previous build used 6 and 8. One more of each is worth having, for the practice holes in the fit coupon.
-- **11 M3 × 8 screws** and 2 M3 washers.
+- **11 M3 × 8 screws** and 2 M3 washers. If the mirror clamp was never put on the motor's shaft, one more M3 × 8 and an M3 nut for its pinch screw.
 
 ## 5. When the slit arrives
 

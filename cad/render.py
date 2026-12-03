@@ -258,11 +258,13 @@ def hall_shelf(meshes):
     """How the old hall sensor goes on, in two views: the empty scan chamber from above, and a
     cut through the middle of the sensor seen from the back wall. The pale copy of the sensor and
     board is where the piece is lowered to, before it slides onto the shelf."""
-    edge = P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT           # the edge of the shelf
+    post_x = P.X_PARTITION - P.PILASTER / 2 - P.INSERT_M3_HOLE / 2 - P.PILASTER_WALL    # face of the corner post
+    # the edge of the shelf, by the same rule as hall_table() in parts/base.py: it ends earlier for a
+    # board longer than the old one, so that the board still drops in with 0.65 mm to spare (HALL_DROP_CLEAR there)
+    edge = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post_x - P.HALL_BOARD[0] - 0.65)
     start = np.array([edge - (P.HALL_X - P.HALL_BOARD_LEAD) + 0.3, 0.0, -0.15])
     piece = {k: meshes[k] for k in ("hall_sensor", "hall_board")}
     ghost = {k: m.translate(start, inplace=False) for k, m in piece.items()}
-    post_x = P.X_PARTITION - P.PILASTER / 2 - P.INSERT_M3_HOLE / 2 - P.PILASTER_WALL    # face of the corner post
     post_y = P.Y_BACK + P.PILASTER / 2 + P.INSERT_M3_HOLE / 2 + P.PILASTER_WALL
     font = 28
     p = pv.Plotter(off_screen=True, window_size=(2200, 1000), shape=(1, 2), border=False)
