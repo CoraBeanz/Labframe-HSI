@@ -1,0 +1,353 @@
+% Written by derivations.py. Do not edit: change parameters.py and run the script again.
+\newcommand{\vFobj}{12}
+\newcommand{\vFcol}{25}
+\newcommand{\vFcam}{15.6}
+\newcommand{\vNobj}{2}
+\newcommand{\vNcol}{2}
+\newcommand{\vNcam}{2}
+\newcommand{\vDobj}{6.0}
+\newcommand{\vDcol}{12.5}
+\newcommand{\vDstop}{7.8}
+\newcommand{\vSlitUm}{50}
+\newcommand{\vSlitLen}{10}
+\newcommand{\vPixUm}{3}
+\newcommand{\vPxDisp}{1280}
+\newcommand{\vPxSlit}{800}
+\newcommand{\vSensorW}{3.84}
+\newcommand{\vSensorH}{2.40}
+\newcommand{\vSensorHalfW}{1.92}
+\newcommand{\vLpmm}{500}
+\newcommand{\vDnm}{2000}
+\newcommand{\vLamC}{740}
+\newcommand{\vSobj}{1000}
+\newcommand{\vFilterEdge}{495}
+\newcommand{\vFilterTol}{6}
+\newcommand{\vFilterD}{12.5}
+\newcommand{\vFilterT}{3}
+\newcommand{\vObjCra}{6}
+\newcommand{\vCamCra}{17}
+\newcommand{\vObjCraHeight}{4.65}
+\newcommand{\vStepDeg}{1.8}
+\newcommand{\vMicrosteps}{32}
+\newcommand{\vMirrorStepDeg}{0.05625}
+\newcommand{\vViewStepDeg}{0.1125}
+\newcommand{\vLineSteps}{2}
+\newcommand{\vLineStepDeg}{0.225}
+\newcommand{\vLineStepMrad}{3.93}
+\newcommand{\vScanHalf}{20}
+\newcommand{\vScanFull}{40}
+\newcommand{\vScanEnd}{178}
+\newcommand{\vScanLines}{179}
+\newcommand{\vScanEndMinus}{176}
+\newcommand{\vScanHalfLines}{89}
+\newcommand{\vScanHalfExact}{20.025}
+\newcommand{\vMirrorOffset}{7.1}
+\newcommand{\vMirrorSize}{20}
+\newcommand{\vWalkPlus}{-1.39}
+\newcommand{\vWalkMinus}{1.16}
+\newcommand{\vWalkTotal}{2.5}
+\newcommand{\vFootRest}{8.5}
+\newcommand{\vFootHalfEnd}{5.23}
+\newcommand{\vWalkPlusAbs}{1.39}
+\newcommand{\vFootReach}{6.62}
+\newcommand{\vMirrorRoom}{3.4}
+\newcommand{\vWindowRoom}{1.4}
+\newcommand{\vMirrorRoomAlong}{4.2}
+\newcommand{\vWallWidth}{728}
+\newcommand{\vWallStretch}{6.4}
+\newcommand{\vOverlapPct}{5}
+\newcommand{\vSimg}{12.146}
+\newcommand{\vFocusOut}{0.146}
+\newcommand{\vFocusOutUm}{146}
+\newcommand{\vMagObj}{0.01215}
+\newcommand{\vMagObjInv}{82.3}
+\newcommand{\vIfovMrad}{4.12}
+\newcommand{\vIfovDeg}{0.236}
+\newcommand{\vIfovInfMrad}{4.17}
+\newcommand{\vIfovInfDeg}{0.24}
+\newcommand{\vLineThick}{4.12}
+\newcommand{\vLineThickInf}{4.2}
+\newcommand{\vSlitUsed}{3.846}
+\newcommand{\vSlitUsedShort}{3.85}
+\newcommand{\vSlitHalf}{1.923}
+\newcommand{\vFovDeg}{18.0}
+\newcommand{\vFovInfDeg}{18.2}
+\newcommand{\vLineLen}{317}
+\newcommand{\vLineLenInf}{320}
+\newcommand{\vFocusDiffPct}{1.2}
+\newcommand{\vNslit}{3.21}
+\newcommand{\vNslitShort}{3.2}
+\newcommand{\vBlurOk}{25}
+\newcommand{\vFocusTol}{80}
+\newcommand{\vDofNear}{650}
+\newcommand{\vDofFar}{2206}
+\newcommand{\vDofNearM}{0.65}
+\newcommand{\vDofFarM}{2.2}
+\newcommand{\vBlurHalfM}{47}
+\newcommand{\vBlurInf}{46}
+\newcommand{\vSlitDiffMrad}{14.8}
+\newcommand{\vSlitDiffDeg}{0.85}
+\newcommand{\vConeHalfDeg}{8.9}
+\newcommand{\vConeHalfMrad}{155}
+\newcommand{\vObjConeHalfDeg}{14.0}
+\newcommand{\vSlitAngMrad}{2.0}
+\newcommand{\vGammaEndDeg}{4.40}
+\newcommand{\vGammaEndMrad}{76.8}
+\newcommand{\vBeamX}{7.8}
+\newcommand{\vBeamY}{8.4}
+\newcommand{\vCollShiftNm}{8}
+\newcommand{\vCollShiftMrad}{4}
+\newcommand{\vThetaDeg}{21.72}
+\newcommand{\vThetaDegShort}{21.7}
+\newcommand{\vSinTheta}{0.370}
+\newcommand{\vCosTheta}{0.9290}
+\newcommand{\vLamLo}{507.5}
+\newcommand{\vLamHi}{961.4}
+\newcommand{\vLamLoShort}{507}
+\newcommand{\vLamHiShort}{961}
+\newcommand{\vBetaLo}{14.70}
+\newcommand{\vBetaHi}{28.73}
+\newcommand{\vBandWidth}{454}
+\newcommand{\vBandMid}{734.5}
+\newcommand{\vAngDispMradNm}{0.538}
+\newcommand{\vAngDispDegNm}{0.0308}
+\newcommand{\vAnamLo}{0.967}
+\newcommand{\vAnamC}{0.929}
+\newcommand{\vAnamHi}{0.877}
+\newcommand{\vZeroOrderMm}{6.2}
+\newcommand{\vZeroOrderRatio}{3.2}
+\newcommand{\vSecondLoOff}{8.8}
+\newcommand{\vSecondLoBeta}{30.5}
+\newcommand{\vSecondSameLo}{1015}
+\newcommand{\vHalfHi}{480.7}
+\newcommand{\vHalfLo}{254}
+\newcommand{\vPsiMaxDeg}{7.02}
+\newcommand{\vTanPsiMax}{0.1231}
+\newcommand{\vDispUmNm}{8.40}
+\newcommand{\vDispUmNmShort}{8.4}
+\newcommand{\vNmPx}{0.357}
+\newcommand{\vNmPxShort}{0.36}
+\newcommand{\vNmPxLo}{0.366}
+\newcommand{\vNmPxHi}{0.332}
+\newcommand{\vSeriesOne}{0.35732}
+\newcommand{\vSeriesTwo}{-1.368}
+\newcommand{\vSeriesThree}{-6.61}
+\newcommand{\vFitOne}{0.35731}
+\newcommand{\vFitTwo}{-1.355}
+\newcommand{\vFitThree}{-6.53}
+\newcommand{\vFitErr}{0.02}
+\newcommand{\vBowTwo}{5.6}
+\newcommand{\vBowThree}{1.7}
+\newcommand{\vHalfPx}{640}
+\newcommand{\vLinearSpan}{457}
+\newcommand{\vMag}{0.624}
+\newcommand{\vMagShort}{0.62}
+\newcommand{\vSlitImgPlain}{31.2}
+\newcommand{\vSlitImgLo}{32.7}
+\newcommand{\vSlitImgPxLo}{10.9}
+\newcommand{\vResPowerLo}{127}
+\newcommand{\vSlitImgC}{33.6}
+\newcommand{\vSlitImgPxC}{11.2}
+\newcommand{\vResPowerC}{185}
+\newcommand{\vSlitImgHi}{36.1}
+\newcommand{\vSlitImgPxHi}{12.0}
+\newcommand{\vResPowerHi}{240}
+\newcommand{\vBandpass}{4.0}
+\newcommand{\vBandpassLong}{4.00}
+\newcommand{\vBands}{113}
+\newcommand{\vPxPerBand}{11.2}
+\newcommand{\vGrooves}{4198}
+\newcommand{\vGratingLimit}{0.18}
+\newcommand{\vAiryUm}{3.6}
+\newcommand{\vAiryPx}{1.2}
+\newcommand{\vAiryNm}{0.43}
+\newcommand{\vLensBlurNm}{0.7}
+\newcommand{\vResTotal}{4.1}
+\newcommand{\vDoubletSep}{2.1}
+\newcommand{\vPixOnSlit}{4.81}
+\newcommand{\vPixIfovMrad}{0.396}
+\newcommand{\vPixIfovInfMrad}{0.40}
+\newcommand{\vPixIfovDeg}{0.023}
+\newcommand{\vPixAtOneM}{0.40}
+\newcommand{\vRowsPerLine}{10.4}
+\newcommand{\vPointsAlong}{77}
+\newcommand{\vHalfRows}{400}
+\newcommand{\vSmilePxLo}{4.1}
+\newcommand{\vSmileNmLo}{1.50}
+\newcommand{\vKeyPxLo}{3.0}
+\newcommand{\vSmilePxSix}{4.9}
+\newcommand{\vSmileNmSix}{1.77}
+\newcommand{\vKeyPxSix}{1.1}
+\newcommand{\vSmilePxC}{6.1}
+\newcommand{\vSmileNmC}{2.19}
+\newcommand{\vKeyPxC}{0.0}
+\newcommand{\vSmilePxEight}{7.2}
+\newcommand{\vSmileNmEight}{2.51}
+\newcommand{\vKeyPxEight}{0.8}
+\newcommand{\vSmilePxHi}{8.6}
+\newcommand{\vSmileNmHi}{2.84}
+\newcommand{\vKeyPxHi}{3.1}
+\newcommand{\vSmileFrac}{2.954}
+\newcommand{\vSmileFracApprox}{2.947}
+\newcommand{\vKeyPct}{0.75}
+\newcommand{\vKeySpread}{3.1}
+\newcommand{\vNslitY}{2.98}
+\newcommand{\vEpX}{3.8}
+\newcommand{\vEpY}{4.1}
+\newcommand{\vZgrating}{43.1}
+\newcommand{\vArmPupil}{11}
+\newcommand{\vZcam}{54.1}
+\newcommand{\vTwoFcol}{50}
+\newcommand{\vExitPupilA}{44.2}
+\newcommand{\vCraEndA}{2.5}
+\newcommand{\vPupilImageA}{64.1}
+\newcommand{\vPupilShiftA}{14.1}
+\newcommand{\vMismatchA}{0.77}
+\newcommand{\vNeedA}{4.7}
+\newcommand{\vAtCollimatorA}{3.0}
+\newcommand{\vLossMinA}{-0}
+\newcommand{\vLossMaxA}{5}
+\newcommand{\vExitPupilB}{11.8}
+\newcommand{\vCraEndB}{9.3}
+\newcommand{\vPupilImageB}{103.1}
+\newcommand{\vPupilShiftB}{53.1}
+\newcommand{\vMismatchB}{3.77}
+\newcommand{\vNeedB}{7.7}
+\newcommand{\vAtCollimatorB}{6.0}
+\newcommand{\vLossMinB}{18}
+\newcommand{\vLossMaxB}{27}
+\newcommand{\vHaveRadius}{5.8}
+\newcommand{\vStopRadius}{3.9}
+\newcommand{\vHoleD}{11.6}
+\newcommand{\vTpLoFine}{0.955}
+\newcommand{\vTpHiFine}{1.047}
+\newcommand{\vRedReach}{5.86}
+\newcommand{\vCollRadius}{6.25}
+\newcommand{\vProbeLo}{517}
+\newcommand{\vProbeHi}{951}
+\newcommand{\vTpLo}{0.96}
+\newcommand{\vTpHi}{1.05}
+\newcommand{\vTpLoRay}{0.95}
+\newcommand{\vTpHiRay}{1.04}
+\newcommand{\vAnamTpLo}{0.96}
+\newcommand{\vAnamTpHi}{1.05}
+\newcommand{\vCornerLoss}{5}
+\newcommand{\vLampW}{50}
+\newcommand{\vLampRadiant}{0.8}
+\newcommand{\vLampRadiantPct}{80}
+\newcommand{\vLampK}{2900}
+\newcommand{\vLampDist}{0.5}
+\newcommand{\vReflectance}{0.5}
+\newcommand{\vExposureMs}{30}
+\newcommand{\vTmirror}{0.90}
+\newcommand{\vTlens}{0.85}
+\newcommand{\vTfilter}{0.90}
+\newcommand{\vTgrating}{0.20}
+\newcommand{\vTtotal}{0.099}
+\newcommand{\vTtotalPct}{10}
+\newcommand{\vLampIrr}{12.7}
+\newcommand{\vLampShare}{4.65}
+\newcommand{\vSceneIrrMw}{5.9}
+\newcommand{\vRadianceMw}{0.94}
+\newcommand{\vSolidAngle}{0.196}
+\newcommand{\vSensorIrrUw}{18.4}
+\newcommand{\vPixWattsE}{0.66}
+\newcommand{\vPhotonJ}{2.84}
+\newcommand{\vPhotons}{70}
+\newcommand{\vQeSeven}{0.45}
+\newcommand{\vElectronsSeven}{32}
+\newcommand{\vEtenduePix}{1.77}
+\newcommand{\vElemW}{11.2}
+\newcommand{\vElemT}{10.4}
+\newcommand{\vElemPx}{116}
+\newcommand{\vLightRows}{520 & 1.77 & 7.0 & 20 & 0.56 & 11 & 1\,290 & 36 \\
+600 & 3.08 & 12.2 & 40 & 0.60 & 24 & 2\,781 & 53 \\
+700 & 4.65 & 18.4 & 70 & 0.45 & 32 & 3\,670 & 61 \\
+800 & 5.79 & 22.9 & 100 & 0.25 & 25 & 2\,901 & 54 \\
+900 & 6.41 & 25.4 & 124 & 0.10 & 12 & 1\,446 & 38 \\
+950 & 6.55 & 25.9 & 134 & 0.06 & 8 & 935 & 31 \\}
+\newcommand{\vElecMin}{8}
+\newcommand{\vElecMax}{32}
+\newcommand{\vScanSeconds}{36}
+\newcommand{\vPanBand}{100}
+\newcommand{\vLeakNm}{485}
+\newcommand{\vSecondFrom}{970}
+\newcommand{\vSecondMargin}{9}
+\newcommand{\vSecondMarginPx}{26}
+\newcommand{\vSecondMarginMm}{0.08}
+\newcommand{\vSecondLimitLo}{958}
+\newcommand{\vSecondLimitHi}{982}
+\newcommand{\vSecondRows}{961 & 480.7 & 0.4 & 0.1 \\
+970 & 485.0 & 4.6 & 1.5 \\
+980 & 490.0 & 20.1 & 8.7 \\
+990 & 495.0 & 46.0 & 26.9 \\}
+\newcommand{\vSecondAtEdge}{0.1}
+\newcommand{\vSecondAtLeak}{1.5}
+\newcommand{\vSecondAtEdgeLowFilter}{2}
+\newcommand{\vFilterAtLeak}{5}
+\newcommand{\vFilterAtEdge}{46}
+\newcommand{\vFilterAtHalfHi}{0.4}
+\newcommand{\vTwiceEdge}{990}
+\newcommand{\vQeRatio}{12}
+\newcommand{\vColsBeyondLimit}{10}
+\newcommand{\vTolArm}{16}
+\newcommand{\vTolArmMm}{0.136}
+\newcommand{\vTolSensor}{24}
+\newcommand{\vTolColl}{8}
+\newcommand{\vTolGratingTilt}{21}
+\newcommand{\vTolGratingShift}{34}
+\newcommand{\vTolSlitLean}{15}
+\newcommand{\vTolCamFocus}{20}
+\newcommand{\vTolCollFocus}{51}
+\newcommand{\vLongMag}{0.39}
+\newcommand{\vThreadPitch}{0.5}
+\newcommand{\vTurnObj}{0.16}
+\newcommand{\vTurnColl}{0.10}
+\newcommand{\vRedEdgeShortF}{970}
+\newcommand{\vRedEdgeCoarse}{971}
+\newcommand{\vLineRows}{mercury, green & 546.07 & $-1.604$ & $-535$ & 0.366 \\
+mercury, yellow pair & 576.96 & $-1.351$ & $-450$ & 0.366 \\
+ & 579.07 & $-1.333$ & $-444$ & 0.365 \\
+europium phosphor, red (about) & 611.60 & $-1.066$ & $-355$ & 0.364 \\}
+\newcommand{\vLineGap}{180}
+\newcommand{\vDoubletPx}{5.8}
+\newcommand{\vDoubletWidthPx}{17}
+\newcommand{\vCompareRows}{Camera arm angle $\theta$ (deg) & $21.716$ & $21.716$ \\
+Blue edge of the sensor (nm) & $507.49$ & $507.49$ \\
+Red edge of the sensor (nm) & $961.43$ & $961.43$ \\
+Dispersion at the centre (\si{\um\per\nm}) & $8.396$ & $8.396$ \\
+Wavelength scale, linear term (nm/px) & $0.35732$ & $0.35731$ \\
+Wavelength scale, quadratic term ($10^{-5}$ nm/px$^2$) & $-1.368$ & $-1.355$ \\
+Wavelength scale, cubic term ($10^{-9}$ nm/px$^3$) & $-6.61$ & $-6.53$ \\
+Slit image at \SI{740}{\nm} (\si{\um}) & $33.583$ & $33.583$ \\
+Band on one pixel (nm) & $4.000$ & $4.000$ \\
+Smile at the slit's end, \SI{517}{\nm} (px) & $4.172$ & $4.172$ \\
+Smile at the slit's end, \SI{600}{\nm} (px) & $4.858$ & $4.858$ \\
+Smile at the slit's end, \SI{740}{\nm} (px) & $6.120$ & $6.120$ \\
+Smile at the slit's end, \SI{850}{\nm} (px) & $7.242$ & $7.242$ \\
+Smile at the slit's end, \SI{951}{\nm} (px) & $8.428$ & $8.428$ \\
+Slit's end lands at, \SI{517}{\nm} (px from centre) & $402.73$ & $402.73$ \\
+Slit's end lands at, \SI{740}{\nm} (px from centre) & $400.00$ & $400.00$ \\
+Slit's end lands at, \SI{951}{\nm} (px from centre) & $402.82$ & $402.82$ \\
+Light at the slit's end, \SI{951}{\nm}, \SI{12}{\mm} objective & $0.99$ & $0.99$ \\
+Light at the slit's end, \SI{951}{\nm}, \SI{16}{\mm} objective & $0.76$ & $0.76$ \\
+Beam walk on the mirror at $+\SI{20}{\degree}$ (mm) & $-1.39$ & $-1.39$ \\
+Room left on the mirror (mm) & $3.38$ & $3.38$ \\
+Sharp from (mm) & $650$ & $650$ \\
+Sharp to (mm) & $2206$ & $2206$ \\}
+\newcommand{\vThreeTheta}{13.00}
+\newcommand{\vThreeLamC}{750}
+\newcommand{\vThreeD}{3333}
+\newcommand{\vThreeLo}{348}
+\newcommand{\vThreeHi}{1141}
+\newcommand{\vThreeNmPx}{0.625}
+\newcommand{\vThreeDisp}{4.8}
+\newcommand{\vThreeBandpass}{6.7}
+\newcommand{\vThreeSmileLo}{2.3}
+\newcommand{\vThreeSmileHi}{4.7}
+\newcommand{\vThreeZero}{3.6}
+\newcommand{\vThreeUseLo}{495}
+\newcommand{\vThreeUseHi}{970}
+\newcommand{\vThreeBands}{71}
+\newcommand{\vThreeSlitImg}{32.0}
+\newcommand{\vNumChecks}{122}

@@ -2,6 +2,13 @@ __pycache__/
 *.pyc
 # meshes that cad/build.py leaves for cad/render.py
 cad/renders/_meshes*/
+# what LaTeX leaves behind in docs/optics_math/
+docs/optics_math/*.aux
+docs/optics_math/*.fdb_latexmk
+docs/optics_math/*.fls
+docs/optics_math/*.out
+docs/optics_math/*.log
+docs/optics_math/*.synctex.gz
 # FreeCAD backups
 *.FCBak
 *.FCStd1

@@ -1,0 +1,271 @@
+% Sections 13 and 14, the appendices and the references
+
+\section{How far things can be off}\label{sec:tolerances}
+
+The instrument is printed, and printed parts are good to a few tenths of a millimetre. The relations derived above say
+what such errors do. Each line of \cref{tab:tolerances} is one of them with a small change put in.
+
+\paragraph{Errors that slide the spectrum along the sensor.} Anything that changes the angle between a beam and the
+camera's axis moves the spectrum by $\fcam$ times the tangent of that change (\cref{eq:Y}), and dividing by the linear
+dispersion of \cref{eq:lindisp} expresses the move in nanometres.
+\begin{itemize}
+\item \emph{The arm angle is off by $\epsilon$.} The spectrum moves by $\fcam\tan\epsilon$. For
+      $\epsilon=\SI{0.5}{\degree}$ that is \SI{\vTolArmMm}{\mm}, or \SI{\vTolArm}{\nm}.
+\item \emph{The sensor is off the camera lens's axis by $\Delta Y$.} The spectrum is read $\Delta Y/(\dd Y/\dd\lambda)$
+      off: \SI{\vTolSensor}{\nm} for \SI{0.2}{\mm}.
+\item \emph{The collimator is off the axis by $\Delta y$.} That is the same as moving the slit the other way, so every
+      beam leaves the collimator turned by $\Delta\alpha=\Delta y/\fcol$ (\cref{eq:slitangle} with $\Delta y$ in place of
+      $w$). By the grating equation, \cref{eq:grating}, the wavelength that goes in a given direction $\beta$ changes
+      by $d\cos\alpha\,\Delta\alpha$, so the spectrum shifts by
+      \begin{equation}
+      \Delta\lambda=\frac{d\,\Delta y}{\fcol},
+      \end{equation}
+      which has the same form as \cref{eq:bandpass}: \SI{\vTolColl}{\nm} for \SI{0.1}{\mm}.
+\end{itemize}
+A shift of the whole spectrum does no harm in itself. The wavelength calibration, done with a lamp, finds where each
+wavelength really is. What matters is that nothing moves afterwards: a collimator that shifts \SI{0.1}{\mm} in a loose
+thread moves the spectrum by \SI{\vTolColl}{\nm}, twice the resolution.
+
+\paragraph{Errors of rotation.}
+\begin{itemize}
+\item \emph{The grating is turned in its own plane by $\rho$.} Its grooves are no longer parallel to the slit, and
+      \cref{eq:grating3d} becomes $k_y'=k_y+(\lambda/d)\cos\rho$, $k_x'=k_x+(\lambda/d)\sin\rho$. Every wavelength is
+      pushed along the slit direction in proportion to $\lambda$: by \cref{eq:XY}, $X$ changes by about
+      $\fcam(\lambda/d)\sin\rho/\cos\psi$. The band of the spectrum is tilted on the sensor, by
+      $\fcam\sin\rho\,(\lambda_+-\lambda_-)/(d\cos\psimax)$ from end to end, and its middle moves by $\fcam\sin\theta\sin\rho$.
+      For $\rho=\SI{1}{\degree}$: \vTolGratingTilt{} pixels of tilt and \vTolGratingShift{} pixels of shift.
+\item \emph{The slit is turned in its own plane by $\rho$.} A point at height $x$ on the slit is displaced sideways by
+      $x\tan\rho$. Sideways displacements are imaged $1/\cos\beta$ larger than heights
+      (\cref{eq:slitimage} against \cref{eq:mag}), so a spectral line leans by $\tan\rho/\cos\beta$: over the
+      \vPxSlit{} rows of the sensor, \vTolSlitLean{} pixels for \SI{1}{\degree}.
+\end{itemize}
+Both are taken out by adjustments made while looking at the picture: the camera plate is turned until the
+spectrum runs along the rows, and the slit's disc is turned under its clamp until the lines stand upright
+(\code{docs/first\_light.md}, steps C2 and C3).
+
+\paragraph{Errors of focus.}
+\begin{itemize}
+\item \emph{Objective.} \Cref{eq:focustol}: $\pm\SI{\vFocusTol}{\um}$.
+\item \emph{Camera lens.} The cone at the sensor has $N_\mathrm{cam}=\vNcam$. Allowing a blur of \SI{10}{\um}, a third of the
+      slit's image, \cref{eq:blur} gives $e=\SI{10}{\um}\times\vNcam=\pm\SI{\vTolCamFocus}{\um}$.
+\item \emph{Collimator.} If the slit lies a distance $e$ from the collimator's focal plane, the beam behind the
+      collimator is no longer parallel but aims at a point $\fcol^2/e$ away. The camera lens focuses such a beam
+      $\fcam^2/(\fcol^2/e)$ from its focal plane. Depth is therefore imaged at the square of the scale of \cref{eq:mag}:
+      $e'=e\,(\fcam/\fcol)^2=\vLongMag\,e$. The \SI{\vTolCamFocus}{\um} at the sensor is $\pm\SI{\vTolCollFocus}{\um}$ at the
+      collimator, a tenth of a turn of its thread.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{What a small error does, and what takes it up.}
+\label{tab:tolerances}
+\begin{tabular}{@{}lll@{}}
+\toprule
+If this is off by & the effect is & taken up by \\
+\midrule
+Arm angle, \SI{0.5}{\degree} & spectrum shifts \SI{\vTolArm}{\nm} & wavelength calibration \\
+Sensor off the lens axis, \SI{0.2}{\mm} & spectrum shifts \SI{\vTolSensor}{\nm} & wavelength calibration \\
+Collimator sideways, \SI{0.1}{\mm} & spectrum shifts \SI{\vTolColl}{\nm} & wavelength calibration \\
+Grating turned in its plane, \SI{1}{\degree} & band tilts \vTolGratingTilt{} px, moves \vTolGratingShift{} px along the slit & turning the camera \\
+Slit turned in its plane, \SI{1}{\degree} & lines lean \vTolSlitLean{} px over the sensor's height & turning the slit \\
+Objective focus & $\pm\SI{\vFocusTol}{\um}$ before the line blurs & turning the objective \\
+Camera lens focus & $\pm\SI{\vTolCamFocus}{\um}$ & turning the camera lens \\
+Collimator focus & $\pm\SI{\vTolCollFocus}{\um}$ & turning the collimator \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The one place where shifts matter.} The margin between the red edge of the sensor and the first second-order
+light is only \SI{\vSecondMargin}{\nm} (\cref{sec:second}). \Cref{eq:band} shows what else can use it up. The red edge is
+$\lambda_+=d\sin(\theta+\psimax)$, which is proportional to $d$: a film whose grooves are \SI{1}{\percent} farther
+apart than nominal puts \SI{\vRedEdgeCoarse}{\nm} at the edge. A camera lens whose focal length is \SI{4}{\percent} short
+makes $\psimax$ larger and puts \SI{\vRedEdgeShortF}{\nm} there. So can any one of the first three rows of \cref{tab:tolerances}.
+None of this needs a tighter print. It needs the rule of \cref{sec:second}: columns beyond \SI{\vSecondLimitLo}{\nm} are
+left out.
+
+\section{The whole design on one page}\label{sec:summary}
+
+\subsection{The chain of relations}
+
+Read in order, the framed results are the instrument:
+\begin{align*}
+&\text{mirror turns by }\delta && \varphi=2\delta && \text{which line of the scene} \\
+&\text{objective and slit} && T/s=w/s' && \text{how thick the line is} \\
+&\text{collimator} && \tan\gamma=x/\fcol,\;\; \Delta\alpha=w/\fcol && \text{position becomes angle} \\
+&\text{grating} && k_y'=k_y+m\lambda/d && \text{angle depends on wavelength} \\
+&\text{camera lens} && Y=\fcam\tan(\beta-\theta) && \text{angle becomes position} \\
+&\text{together} && \Delta\lambda=w\,d/\fcol && \text{spectral resolution} \\
+& && \lambda=d\,\frac{\fcam\sin\theta+Y\cos\theta}{\sqrt{\fcam^2+X^2+Y^2}} && \text{wavelength of every pixel} \\
+& && n_\mathrm{e}=\frac{\pi}{4N_\mathrm{cam}^2}\,\tau L_\lambda\,\Delta\lambda\,a^2t\,\frac{\lambda}{hc}\,\eta && \text{signal}
+\end{align*}
+
+\subsection{Closed form against the ray trace}
+
+The design was modelled independently in Optiland, a ray tracer, by \code{optics/model.py}. That model sends thousands of
+rays through ideal lenses, the real openings and a grating surface, and reads off where they land. \Cref{tab:compare} sets
+its results beside the formulas of this paper. Where the ray trace computes a position, the two agree to all the digits
+shown. For the amounts of light they agree to about one percent, which is the sampling noise of the ray trace's grid of
+rays. The script \code{derivations.py} makes \vNumChecks{} checks each time it runs, most of them comparisons of this kind, and stops if one fails.
+
+\begin{table}[t]
+\centering\small
+\caption{Results of this paper's formulas and of the Optiland ray trace of the same design.}
+\label{tab:compare}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Closed form & Ray trace \\
+\midrule
+\vCompareRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Agreement between the two says that the formulas describe the model correctly. It does not say that the model describes
+the hardware. Both treat the lenses as ideal and take their focal lengths and pupil positions from the makers' listings
+or from estimates. The first frames of the real instrument are the test of that.
+
+\subsection{What the math predicts for the first frames}
+
+Each of these can be checked with a halogen lamp, a fluorescent lamp and a sheet of white paper.
+
+\begin{enumerate}
+\item \emph{A lamp line is a flat-topped stripe about \vSlitImgPxC{} columns wide} (\cref{eq:slitimage}). If it is much wider, or its
+      sides are not steep, the collimator or the camera lens is out of focus, or the lenses blur more than assumed.
+\item \emph{Lines fall where \cref{eq:Y} puts them.} \Cref{tab:lines} lists the bright lines of a fluorescent lamp.
+      The green mercury line and the red phosphor line should be about \vLineGap{} columns apart. A different distance
+      means a different $\fcam/d$ than nominal.
+\item \emph{The two yellow mercury lines are not split.} They are \SI{\vDoubletSep}{\nm} apart, less than
+      $\Delta\lambda$, and should appear as one stripe about \vDoubletWidthPx{} columns wide with a brighter middle
+      (\cref{fig:lineshape}b).
+\item \emph{Lines are curved.} From the middle row to the top and bottom rows a line should move by \vSmilePxLo{} to
+      \vSmilePxHi{} columns toward the long wavelengths, more at the red end than at the blue (\cref{eq:smile}).
+\item \emph{The spectrum ends at both edges of the sensor.} The blue edge at \SI{\vLamLoShort}{\nm} is where the filter is
+      already open, and the red edge at \SI{\vLamHiShort}{\nm} is where the sensor still responds, so the picture should be
+      lit from edge to edge, fading toward both.
+\item \emph{The signal is small.} With a bare \SI{\vLampW}{\watt} halogen bulb at \SI{\vLampDist}{\m} and \SI{\vExposureMs}{\ms},
+      expect \vElecMin{} to \vElecMax{} electrons per pixel, give or take a factor of three (\cref{tab:light}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering\small
+\caption{Where the bright lines of a fluorescent lamp should land for the nominal design. Columns are counted from the
+centre of the sensor toward longer wavelengths. Which way that is on the screen depends on how the camera is mounted.}
+\label{tab:lines}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Line & $\lambda$ (nm) & $Y$ (mm) & Column from centre & nm per pixel there \\
+\midrule
+\vLineRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{The same formulas for a 300 lines/mm grating}\label{sec:three}
+
+The design has a second base for an optional glass grating with 300 lines per mm. Only $d$ and the arm angle change.
+\Cref{tab:three} puts the two side by side. Each line follows from the equation named in it.
+
+\begin{table}[h]
+\centering\small
+\caption{The two grating options. The usable range of the 300 lines per mm version is set by the filter and by the
+second order, not by the sensor.}
+\label{tab:three}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Quantity & From & 500 lines/mm & 300 lines/mm \\
+\midrule
+Groove spacing $d$ (nm) & & \vDnm & \vThreeD \\
+Centre wavelength $\lamc$ (nm) & & \vLamC & \vThreeLamC \\
+Arm angle $\theta$ & \cref{eq:theta} & \SI{\vThetaDeg}{\degree} & \SI{\vThreeTheta}{\degree} \\
+Range on the sensor (nm) & \cref{eq:band} & \vLamLoShort{} to \vLamHiShort & \vThreeLo{} to \vThreeHi \\
+Range that can be used (nm) & \cref{sec:second} & \vLamLoShort{} to \vSecondLimitLo & \vThreeUseLo{} to \vSecondLimitLo \\
+Dispersion at the centre (\si{\um} per nm) & \cref{eq:lindisp} & \vDispUmNmShort & \vThreeDisp \\
+nm per pixel at the centre & \cref{eq:lindisp} & \vNmPx & \vThreeNmPx \\
+Spectral resolution $\Delta\lambda$ (nm) & \cref{eq:bandpass} & \vBandpass & \vThreeBandpass \\
+Slit image at the centre (\si{\um}) & \cref{eq:slitimage} & \vSlitImgC & \vThreeSlitImg \\
+Smile at the ends of the usable range (px) & \cref{eq:smile} & \vSmilePxLo{} to \vSmilePxHi & \vThreeSmileLo{} to \vThreeSmileHi \\
+Zero order lands at (mm from centre) & \cref{eq:Y} & \vZeroOrderMm & \vThreeZero \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The coarser grating spreads the spectrum less, so each pixel and each slit image holds more nanometres:
+the resolution is \SI{\vThreeBandpass}{\nm} in place of \SI{\vBandpass}{\nm}. By \cref{eq:electrons} the signal per pixel grows in
+the same proportion, and a blazed glass grating also sends a larger share of the light into the first order.
+
+\section{Symbols}\label{sec:symbols}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.42\textwidth}l@{}}
+\toprule
+Symbol & Meaning & Value in this build \\
+\midrule
+$x,\;y,\;z$ & along the slit, across it, along the optical axis ($z=0$ at the slit) & \\
+$X,\;Y$ & on the sensor: along the slit's image, along the spectrum & \\
+$p$ & pixel columns from the centre of the sensor & $-\vHalfPx$ to $+\vHalfPx$ \\
+$\fobj,\;\fcol,\;\fcam$ & focal lengths of objective, collimator, camera lens & \SI{\vFobj}{\mm}, \SI{\vFcol}{\mm}, \SI{\vFcam}{\mm} \\
+$N$ & f-number, \cref{eq:fnumber} & $\vNobj$ for all three lenses \\
+$N_\mathrm{slit}$ & f-number of the cone accepted at the slit & \vNslit \\
+$D_\mathrm{stop}$ & opening of the camera lens, the aperture stop & \SI{\vDstop}{\mm} \\
+$s,\;s'$ & scene to objective, objective to slit & \SI{\vSobj}{\mm}, \SI{\vSimg}{\mm} \\
+$w$ & width of the slit & \SI{\vSlitUm}{\um} \\
+$w'$ & width of the slit's image on the sensor & \SI{\vSlitImgC}{\um} at the centre \\
+$\ell$ & length of slit that the sensor sees & \SI{\vSlitUsed}{\mm} \\
+$T$ & thickness of the line of sight on the scene & \SI{\vLineThick}{\mm} at \SI{1}{\m} \\
+$a$ & pixel pitch & \SI{\vPixUm}{\um} \\
+$d$ & groove spacing of the grating & \SI{\vDnm}{\nm} \\
+$m$ & order of diffraction & 1 \\
+$\lambda,\;\lamc$ & wavelength, and the one sent to the centre of the sensor & $\lamc=\SI{\vLamC}{\nm}$ \\
+$\lambda_-,\;\lambda_+$ & wavelengths at the edges of the sensor & \SI{\vLamLo}{\nm}, \SI{\vLamHi}{\nm} \\
+$\Delta\lambda$ & spectral resolution: the band that reaches one pixel & \SI{\vBandpass}{\nm} \\
+$\alpha,\;\beta$ & angle of the light before and after the grating, from its normal & $\alpha=0$ \\
+$\theta$ & angle of the camera arm & \SI{\vThetaDeg}{\degree} \\
+$\psi,\;\psimax$ & angle between a beam and the camera lens's axis, and its largest value & $\psimax=\SI{\vPsiMaxDeg}{\degree}$ \\
+$\gamma$ & tilt of a beam out of the horizontal plane, \cref{eq:gamma} & up to \SI{\vGammaEndDeg}{\degree} \\
+$\hat{\mathbf k},\;\hat{\mathbf k}'$ & unit vector along a ray before and after the grating & \\
+$\delta,\;\varphi,\;\varepsilon$ & turn of the mirror, scan angle $2\delta$, elevation along the line & $\varphi=\pm\SI{\vScanHalf}{\degree}$ \\
+$b$ & distance of the mirror's face from the shaft & \SI{\vMirrorOffset}{\mm} \\
+$p$ (\cref{sec:pupils}) & distance of the objective's exit pupil in front of the slit & \SI{\vExitPupilA}{\mm} \\
+$z_\mathrm{p},\;z_\mathrm{stop}$ & where the chief rays cross the axis, and where the stop is & \SI{\vPupilImageA}{\mm}, \SI{\vZcam}{\mm} \\
+$L,\;L_\lambda$ & radiance of the scene, and radiance per nm & \\
+$E$ & irradiance: power per area & \\
+$\tau$ & transmission of the whole train & \vTtotal \\
+$\eta$ & electrons per photon at the sensor & \num{0.06} to \num{0.6} \\
+$n_\mathrm{e}$ & electrons collected by one pixel in one exposure & \vElecMin{} to \vElecMax \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{How the numbers and figures are made}\label{sec:make}
+
+The source of this paper is in \code{docs/optics\_math/} of the repository.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}p{0.67\textwidth}@{}}
+\toprule
+File & What it does \\
+\midrule
+\code{derivations.py} & Every formula of this paper as a Python function. Computes the numbers from \code{parameters.py},
+checks them against the ray-trace results in \code{optics/results/}, and writes \code{numbers.tex}. Needs only NumPy. \\
+\code{figures.py} & Draws the figures from those functions with Matplotlib. \\
+\code{optical\_design\_math.tex}, \code{sec\_*.tex} & The text. It takes every number from \code{numbers.tex}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After a change to \code{parameters.py}, run the scripts in \code{optics/} first, as the repository's main page describes,
+then \code{derivations.py}, \code{figures.py} and \LaTeX.
+
+\begin{thebibliography}{9}\small
+\bibitem{hecht} E.~Hecht, \emph{Optics}, 5th ed., Pearson, 2017. Thin lenses, stops and pupils, and the diffraction grating.
+\bibitem{palmer} C.~Palmer and E.~Loewen, \emph{Diffraction Grating Handbook}, Newport Corporation. The grating equation
+for rays outside the principal plane, anamorphic magnification, and orders.
+\bibitem{james} J.~F.~James, \emph{Spectrograph Design Fundamentals}, Cambridge University Press, 2007.
+\bibitem{mouroulis} P.~Mouroulis, R.~O.~Green and T.~G.~Chrien, ``Design of pushbroom imaging spectrometers for optimum
+recovery of spectroscopic and spatial information,'' \emph{Applied Optics} \textbf{39}(13), 2210--2220, 2000. Smile and
+keystone, and why they matter.
+\bibitem{schott} SCHOTT AG, data sheet of the long-pass filter glass GG495.
+\bibitem{optiland} Optiland, an open-source optical design package for Python, \url{https://github.com/HarrisonKramer/optiland}.
+\end{thebibliography}

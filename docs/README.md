@@ -11,6 +11,7 @@ Read them in this order the first time. After that each one stands on its own.
 | [assembly.md](assembly.md) | From printed parts to an instrument ready for first light |
 | [first_light.md](first_light.md) | The first spectrum, the four focus and alignment steps, the scan mirror and its controller, and the list of code to write |
 | [design_notes.md](design_notes.md) | Why each choice was made, the numbers, the tolerances |
+| [optics_math/](optics_math/README.md) | The math of the optical design as a paper (PDF): every number derived step by step and compared with the ray trace |
 | [plan.md](plan.md) | The steps of the project and where each one stands |
 | [design_report.md](design_report.md) | Everything in one document: the design, how it was checked, what the reviews found, and what is still open |
 
