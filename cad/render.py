@@ -26,17 +26,20 @@ COLOURS = {
     "port_plug": "#3d7fc4",
     "objective_lens": "#2b2b2b", "collimator_lens": "#2b2b2b", "camera_lens": "#2b2b2b",
     "slit_disc": "#111111", "long_pass_filter": "#f2c200", "camera_board": "#1f6b3a",
-    "stepper_motor": "#55595e", "hall_sensor": "#111111", "hall_board": "#1f6b3a", "mirror_clamp": "#d9534f",
-    "mirror": "#bfe3f2", "magnet": "#888888",
+    "stepper_motor": "#55595e", "hall_sensor": "#111111", "mirror_clamp": "#d9534f",
+    "mirror": "#bfe3f2", "magnet": "#888888", "fit_coupon": PRINTED,
 }
 
 
 def load():
+    """The meshes of the last build. The stand-in for the hall sensor's legs and wires that the build
+    checks its clearances with is left out: hall_drawn() draws them, wire by wire."""
     meshes = {}
     for f in sorted(os.listdir(MESHES)):
         name = f[:-4]
         key = name[:-len(SUFFIX)] if SUFFIX and name.endswith(SUFFIX) else name
-        meshes[key] = pv.read(os.path.join(MESHES, f))
+        if key != "hall_wires":
+            meshes[key] = pv.read(os.path.join(MESHES, f))
     return meshes
 
 
@@ -159,6 +162,7 @@ def exploded(meshes):
         m.translate(move.get(name, 0 * up), inplace=True)
         moved[name] = m
     p = scene(moved, size=(2000, 1700))
+    hall_drawn(p)
     side = {"L": ([], []), "R": ([], []), "B": ([], []), "C": ([], [])}
     for name, (text, where, dx, dz) in LABELS.items():
         if name not in moved:
@@ -170,6 +174,9 @@ def exploded(meshes):
               "C": [(b[0] + b[1]) / 2, b[2], zm]}[where]
         side[where][0].append([at[0] + dx, at[1], at[2] + dz])
         side[where][1].append(text)
+    # the three wires are drawn, not a part of the model: their name goes under their run along the wall
+    side["B"][0].append([P.HALL_X + P.HALL_CABLE_HOLE[0] + 8.0, P.Y_BACK - P.WALL_T - 15.0, P.Z_BED - 9.0])
+    side["B"][1].append("the hall sensor's\nthree wires")
     for where, just in (("L", "right"), ("R", "left"), ("B", "center"), ("C", "center")):
         pts, txt = side[where]
         if pts:
@@ -203,17 +210,28 @@ def callouts(p, items, place, font=22, gap=1.5, colour="black"):
     """Names beside a flat view, each with a thin line to the thing it names.
     items: (text, point on the part or None for no line, where the text goes, 'left' or 'right':
     the side of the text that the line arrives at). The points are pairs in the plane of the
-    picture, and place() turns a pair into a point in space in front of everything else."""
+    picture, and place() turns a pair into a point in space in front of everything else.
+    A line to a thing on the far side of its own text would run through the words, so it starts
+    under or over the near end of the text instead. That needs the height of a line of text in
+    the picture's own units, which is known when place() belongs to a View."""
+    view, line = getattr(place, "__self__", None), None
+    if isinstance(view, View):
+        _, y0, _, y1 = p.renderer.GetViewport()
+        line = font * 2.0 * view.half_height / (p.window_size[1] * (y1 - y0))
     for just in ("left", "right"):
         sel = [it for it in items if it[3] == just]
         if sel:
             p.add_point_labels(np.array([place(*it[2]) for it in sel]), [it[0] for it in sel], font_size=font,
                                text_color=colour, shape=None, show_points=False, always_visible=True,
                                justification_horizontal=just, justification_vertical="center")
-    for _, at, text_at, just in items:
+    for text, at, text_at, just in items:
         if at is None:
             continue
-        end = (text_at[0] + (-gap if just == "left" else gap), text_at[1])
+        sign = -1.0 if just == "left" else 1.0
+        end = (text_at[0] + sign * gap, text_at[1])
+        if line and (at[0] - text_at[0]) * sign < 0:          # the thing lies on the far side of the text
+            half = (text.count("\n") + 1) * line / 2 + 0.35 * line
+            end = (text_at[0] - sign * 1.5 * line, text_at[1] + (half if at[1] > text_at[1] else -half))
         p.add_mesh(pv.lines_from_points(np.array([place(*at), place(*end)])), color="#222222", line_width=1.5)
         p.add_mesh(pv.PolyData(np.array([place(*at)])), color="#222222", point_size=7, render_points_as_spheres=True)
 
@@ -221,6 +239,7 @@ def callouts(p, items, place, font=22, gap=1.5, colour="black"):
 def section_top(meshes):
     """Cut at the optical axis, seen from above, with the light path and the names of the parts and walls."""
     p = scene(meshes, hide=("lid",), clip=("z", 0.0, "-"), rays=True, size=(1800, 1280))
+    hall_drawn(p)
     ax = P.arm_point                                   # a point on the camera arm: (along it, sideways)
     lens = ax(P.CAM_LENS_STANDOFF + 6.0, 4.5)
     sensor = ax(P.ARM_TO_SENSOR, 0.0)
@@ -232,7 +251,9 @@ def section_top(meshes):
         ("scan window", (P.X_MIRROR + 10.0, P.Y_FENCE + 1.5), (P.X_MIRROR + 12.0, 42.0), "left"),
         ("scan mirror", (P.X_MIRROR - 3.5, 3.0), (P.X_MIRROR - 22.0, 34.0), "right"),
         ("port, closed\nby its plug", (P.X_CHAMBER - 2.5, -8.5), (P.X_CHAMBER - 6.5, -34.0), "right"),
-        ("hall sensor\non its board", (P.HALL_X + 4.5, P.HALL_Y - 4.5), (P.X_CHAMBER - 6.5, -21.0), "right"),
+        ("hall sensor\non its post", (P.HALL_X - 1.0, P.HALL_Y - 1.0), (P.X_CHAMBER - 6.5, -15.0), "right"),
+        ("its three wires", (P.HALL_X + P.HALL_CABLE_HOLE[0], P.Y_BACK - P.WALL_T - 5.0), (P.X_CHAMBER - 6.5, -44.0), "right"),
+        ("partition", (P.X_PARTITION + 1.5, 12.0), (P.X_PARTITION - 2.4, top), "left"),
         ("front wall", (-6.0, P.Y_FENCE + 1.5), (-10.0, top), "left"),
         ("slit", (P.X_DATUM, 8.0), (4.0, top + 9.0), "left"),
         ("25 mm lens\n(collimator)", (22.0, 6.0), (16.0, top), "left"),
@@ -241,8 +262,7 @@ def section_top(meshes):
         ("16 mm lens", lens, (lens[0] + 6.0, top + 9.0), "left"),
         ("sensor", sensor, (sensor[0] + 9.0, sensor[1] + 26.0), "left"),
         ("camera wall", cam_wall, (cam_wall[0] + 9.0, cam_wall[1] + 14.0), "left"),
-        ("partition", (P.X_PARTITION + 1.5, -12.0), (P.X_PARTITION - 3.0, low - 7.0), "right"),
-        ("12 mm lens\n(objective)", (P.X_OBJ_FRONT + 6.0, -5.0), (P.X_PARTITION + 1.0, low), "left"),
+        ("12 mm lens\n(objective)", (P.X_OBJ_FRONT + 6.0, -5.0), (P.X_PARTITION + 1.9, low + 4.0), "right"),
         ("core block", (8.0, -13.0), (2.0, low - 7.0), "left"),
         ("back wall", (24.0, P.Y_BACK - 1.5), (20.0, low), "left"),
         ("grating wall", ((P.X_GWALL_FRONT + P.X_GWALL_REAR) / 2, -19.0), (36.0, low - 7.0), "left"),
@@ -254,109 +274,700 @@ def section_top(meshes):
     p.close()
 
 
-def hall_shelf(meshes):
-    """How the old hall sensor goes on, in two views: the empty scan chamber from above, and a
-    cut through the middle of the sensor seen from the back wall. The pale copy of the sensor and
-    board is where the piece is lowered to, before it slides onto the shelf."""
-    post_x = P.X_PARTITION - P.PILASTER / 2 - P.INSERT_M3_HOLE / 2 - P.PILASTER_WALL    # face of the corner post
-    # the edge of the shelf, by the same rule as hall_table() in parts/base.py: it ends earlier for a
-    # board longer than the old one, so that the board still drops in with 0.65 mm to spare (HALL_DROP_CLEAR there)
-    edge = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post_x - P.HALL_BOARD[0] - 0.65)
-    start = np.array([edge - (P.HALL_X - P.HALL_BOARD_LEAD) + 0.3, 0.0, -0.15])
-    piece = {k: meshes[k] for k in ("hall_sensor", "hall_board")}
-    ghost = {k: m.translate(start, inplace=False) for k, m in piece.items()}
-    post_y = P.Y_BACK + P.PILASTER / 2 + P.INSERT_M3_HOLE / 2 + P.PILASTER_WALL
-    font = 28
-    p = pv.Plotter(off_screen=True, window_size=(2200, 1000), shape=(1, 2), border=False)
+def _solid_at(mesh, points):
+    """True for each point that lies inside the closed mesh."""
+    found = pv.PolyData(np.array(points, float)).select_interior_points(mesh)
+    return [bool(v) for v in found["selected_points"]]
 
-    # the scan chamber from above, cut off just past the partition
-    p.subplot(0, 0)
-    x_end = P.X_PARTITION + P.WALL_T + 1.5
-    scene({"base": meshes["base"], **piece}, clip=[("z", 12.0, "-"), ("x", x_end, "-")], plotter=p)
-    for k, m in ghost.items():
-        p.add_mesh(m, color=COLOURS[k], opacity=0.3)
-    left, right = P.X_CHAMBER - P.WALL_T - 2.0, x_end + 2.0        # where the names start, either side
-    items = [
-        ("front wall, with\nthe scan window", (P.X_MIRROR - 12.0, P.Y_FENCE + 1.5), (P.X_MIRROR - 9.0, P.Y_FENCE + 8.0),
-         "left"),
-        ("partition", (P.X_PARTITION + 1.5, 8.0), (right, 8.0), "left"),
-        ("end wall", (P.X_CHAMBER - 1.5, 6.0), (left, 6.0), "right"),
-        ("shelf", (P.HALL_X - 3.8, P.HALL_Y + 5.0), (left, P.HALL_Y + 7.0), "right"),
-        ("sensor in\nits pocket", (P.HALL_X - 0.6, P.HALL_Y), (left, P.HALL_Y - 2.0), "right"),
-        ("board", (P.HALL_X + 5.5, P.HALL_Y + 4.0), (right, P.HALL_Y + 8.0), "left"),
-        ("piece lowered\nin here (pale)", (P.HALL_X + start[0] + 8.3, P.HALL_Y - 1.0), (right, P.HALL_Y - 0.5), "left"),
-        ("corner post", (post_x + 1.3, post_y - 1.3), (right, P.Y_BACK + 2.5), "left"),
-        ("the cable goes up\nthe back wall here", (edge + 6.5, P.Y_BACK + 0.6), (edge + 8.5, P.Y_BACK - 9.0), "left"),
-        ("back wall", (P.X_CHAMBER + 4.0, P.Y_BACK - 1.5), (left, P.Y_BACK - 1.5), "right"),
-    ]
-    callouts(p, items, lambda a, b: (a, b, 60.0), font=font, gap=1.0)
-    frame(p, ((left + right) / 2 + 1.6, -3.5, 0.0), (0, 0, 1), (0, 1, 0), 33.0)
 
-    # cut through the middle of the sensor, seen from the back wall
-    p.subplot(0, 1)
-    cut = ("y", P.HALL_Y, "+")
-    scene({"base": meshes["base"], **piece}, clip=cut, plotter=p)
-    for k, m in ghost.items():
-        p.add_mesh(_cut(m, cut)[0], color=COLOURS[k], opacity=0.3)
-    # the magnet where it stands when the mirror is at its home position. It comes later, with the scan head
-    magnet = meshes["magnet"].rotate_z(P.HOME_DEG, point=(P.SHAFT_X, P.SHAFT_Y, 0.0), inplace=False)
-    magnet = _cut(magnet, cut)[0]
-    p.add_mesh(magnet, color=COLOURS["mirror_clamp"], opacity=0.55)
-    p.add_mesh(magnet.extract_feature_edges(feature_angle=35), color="#222222", line_width=1)
-    zs, zb = P.HALL_Z, P.HALL_Z - P.HALL_SHELF_T
-    front = P.HALL_Y - 30.0                              # in front of the cut, toward the viewer
-    # the corner post is nearer the viewer than the cut: only its outline
-    corners = np.array([[post_x, front + 5, P.Z_FLOOR], [P.X_PARTITION, front + 5, P.Z_FLOOR],
-                        [P.X_PARTITION, front + 5, 10.0], [post_x, front + 5, 10.0]])
-    p.add_mesh(pv.PolyData(corners, faces=[4, 0, 1, 2, 3]), color=COLOURS["base"], opacity=0.45)
-    p.add_mesh(pv.lines_from_points(corners[[1, 0, 3]]), color="#222222", line_width=1.5)
-    for tail, tip in (((edge + 7.3, zs + 7.5), (edge + 7.3, zs + 2.0)), ((edge + 11.3, zb - 3.6), (edge + 6.3, zb - 3.6))):
-        a = pv.Arrow(start=(tail[0], front, tail[1]), direction=(tip[0] - tail[0], 0.0, tip[1] - tail[1]),
-                     scale=float(np.hypot(tip[0] - tail[0], tip[1] - tail[1])), tip_length=0.3, tip_radius=0.09,
-                     shaft_radius=0.03)
-        p.add_mesh(a, color="#c0392b")
-    callouts(p, [("1  lower it", None, (edge + 8.1, zs + 5.0), "left"),
-                 ("2  slide it on", None, (edge + 6.3, zb - 5.2), "left")],
-             lambda a, b: (a, front, b), font=font, colour="#c0392b")
-    items = [
-        ("magnet\n(fitted later,\nwith the mirror)", (P.HALL_X - 2.1, P.ROTOR_BOTTOM + 0.8), (P.HALL_X - 5.1, zs + 4.0), "right"),
-        ("shelf", (P.HALL_X - 4.3, zs - 1.1), (P.HALL_X - 7.6, zs + 0.1), "right"),
-        ("floor of\nthe pocket", (P.HALL_X - 0.5, zb + 0.3), (P.HALL_X - 6.6, zb - 4.5), "right"),
-        ("sensor", (P.HALL_X + 1.0, P.HALL_FACE_Z - 0.4), (P.HALL_X + 3.7, zs + 5.2), "left"),
-        ("board", (P.HALL_X + 4.4, zb - 0.4), (P.HALL_X + 2.7, zb - 6.0), "right"),
-        ("corner post (nearer\nyou than the cut)", (post_x + 1.2, zs + 6.5), (post_x - 0.8, zs + 9.3), "right"),
-        ("<  end wall", None, (P.HALL_X - 12.7, zs + 11.6), "left"),
-        ("partition  >", None, (post_x + 2.4, zs + 11.6), "right"),
-    ]
-    callouts(p, items, lambda a, b: (a, front, b), font=font, gap=0.5)
-    frame(p, (P.HALL_X + 1.7, P.HALL_Y, zs - 1.0), (0, -1, 0), (0, 0, 1), 13.5)
-    p.screenshot(os.path.join(OUT, "hall_shelf.png"))
+def fit_coupon():
+    """The fit coupon as it lies on the bed, seen from above, with its notches and holes named.
+    The numbers are those of fit_coupon() in parts/extras.py. The script stops if the STL file
+    does not have a notch, a thread or a hole where this picture says it has one."""
+    mesh = pv.read(os.path.join(HERE, "stl", "fit_coupon.stl"))
+    length, height, thick = 54.0, 28.0, 8.0                 # along the row of threads, across it, through it
+    threads = [9.5 + 17.5 * k for k in range(3)]            # along the coupon, from the end with one notch
+    thread_h, hole_h = 18.0, 5.0                            # across the coupon, from the edge without notches
+    blocks = ("core_block_tight.stl", "core_block.stl", "core_block_loose.stl")
+    count = ("one notch", "two notches", "three notches")
+    fit = ("the tight thread, 0.2 mm", "the middle thread, 0.3 mm", "the loose thread, 0.4 mm")
+    holes = ("M3 insert,\nto practise", "M2 insert,\nto practise", "M3 screw:\ngoes through")
+
+    # the STL lies flat and centred: its x runs across the coupon from the notched edge, its y along it
+    def place(a, b, lift=20.0):
+        """a along the coupon and b across it, both from the coupon's corner, to a point over the bed."""
+        return (height / 2 - b, a - length / 2, lift)
+
+    notches = [(y - 2.0 + 2.0 * n, height - 0.5) for k, y in enumerate(threads) for n in range(k + 1)]
+    lands = [(y + 2.0 * k + 1.0, height - 0.5) for k, y in enumerate(threads)]      # just past the last notch
+    empty = notches + [(y, thread_h) for y in threads] + [(y, hole_h) for y in threads]
+    mid = thick / 2
+    if any(_solid_at(mesh, [place(a, b, mid) for a, b in empty])) or \
+            not all(_solid_at(mesh, [place(a, b, mid) for a, b in lands])):
+        sys.exit("STOP: cad/stl/fit_coupon.stl no longer matches the picture of it in cad/render.py (fit_coupon). "
+                 "Bring the numbers there in step with parts/extras.py.")
+
+    p = scene({"fit_coupon": mesh}, size=(2200, 1250))
+    red, font = "#c0392b", 30
+    for k, y in enumerate(threads):
+        a = y - 2.0 + 1.0 * k                               # the middle of this thread's group of notches
+        tail, tip = height + 6.5, height + 0.9
+        arrow = pv.Arrow(start=place(a, tail), direction=(1.0, 0.0, 0.0), scale=tail - tip, tip_length=0.3,
+                         tip_radius=0.11, shaft_radius=0.04)
+        p.add_mesh(arrow, color=red)
+    for texts, b, colour, just in ((count, height + 12.6, red, "bottom"), (holes, -1.5, "black", "top")):
+        p.add_point_labels(np.array([place(y, b) for y in threads]), list(texts), font_size=font, text_color=colour,
+                           shape=None, show_points=False, always_visible=True, justification_horizontal="center",
+                           justification_vertical=just)
+    p.add_point_labels(np.array([place(y, height + 12.0) for y in threads]),
+                       ["%s\n%s" % pair for pair in zip(fit, blocks)], font_size=font - 4, text_color="black",
+                       shape=None, show_points=False, always_visible=True, justification_horizontal="center",
+                       justification_vertical="top")
+    side = [("lens thread,\nM12 x 0.5", (threads[0] - 3.0, thread_h + 3.0), (-3.0, thread_h + 3.0), "right"),
+            ("small holes", (threads[0] - 1.3, hole_h), (-3.0, hole_h), "right"),
+            ("the edge with\nthe notches", (length - 0.3, height - 0.3), (length + 3.0, height - 0.3), "left"),
+            ("this edge\nhas none", (length - 0.3, 0.3), (length + 3.0, 0.3), "left")]
+    callouts(p, side, place, font=font - 4, gap=0.7)
+    frame(p, place(length / 2, height / 2 + 5.0), (0, 0, 1), (-1, 0, 0), 26.5)
+    p.screenshot(os.path.join(OUT, "fit_coupon.png"))
     p.close()
 
 
+# --------------------------------------------------------------------------
+# The hall sensor: a bare A3144 with three wires, on its post
+# --------------------------------------------------------------------------
+HALL_WIRE_COLOURS = ("#d62828", "#2b2b2b", "#f2c200")     # 5 V, ground, output: the three legs, counted from the back wall
+HALL_SLEEVE = (0.5, 6.0, 2.0)                             # heat-shrink as drawn: starts this far below the bend, length, spacing
+SLEEVE_COLOUR = "#3d3d3d"
+TIE = "#f3f3f3"
+EAR_END = -35.0                                           # the end, toward the partition, of the table ear under the scan chamber
+
+
+def hall_numbers():
+    """What the pictures need of the hall sensor's seat, worked out from parameters.py the way parts/base.py
+    and parts/scan_head.py do: the end of the body the legs leave from, where the legs hang down, the height
+    the legs leave the body at, and the middle of the hole in the back wall (x, z)."""
+    xb = P.HALL_X + P.HALL[1] / 2
+    return xb, xb + P.HALL_LEG_BEND, P.HALL_FACE_Z - P.HALL[2] / 2, P.HALL_X + P.HALL_CABLE_HOLE[0], P.Z_FLOOR + P.HALL_CABLE_HOLE[1]
+
+
+def _check_hall(meshes):
+    """Stops the script if the base has no post, pocket or hole where the hall sensor pictures draw them,
+    or if the sensor of the build is not where they draw it."""
+    xb, xl, zl, cx, cz = hall_numbers()
+    r = P.HALL_CABLE_HOLE[2] / 2
+    y_wall = P.Y_BACK - P.WALL_T / 2
+    solid = [(P.HALL_X, P.HALL_Y, P.HALL_Z - P.HALL_POCKET_DEPTH - 1.0),            # the post under the pocket
+             (P.HALL_X - P.HALL[1] / 2 - 1.0, P.HALL_Y, P.HALL_Z - 0.5),            # the closed end of the pocket
+             (cx, y_wall, cz + r + 1.0), (cx - r - 1.0, y_wall, cz), (cx + r + 1.0, y_wall, cz)]
+    y_ear, z_ear = P.Y_BACK - P.WALL_T - 6.0, P.Z_BED + 2.5
+    solid.append((EAR_END - 1.0, y_ear, z_ear))                                     # the ear ends where the picture says
+    empty = [(EAR_END + 1.0, y_ear, z_ear),
+             (P.HALL_X, P.HALL_Y, P.HALL_Z - 0.5),                                  # the pocket
+             (xl, P.HALL_Y, zl - 2.0),                                              # where the legs hang down
+             (cx, y_wall, cz), (cx, P.Y_BACK - 0.2, cz), (cx, P.Y_BACK - P.WALL_T + 0.2, cz)]     # the hole, right through
+    b = meshes["hall_sensor"].bounds
+    want = (P.HALL_X - P.HALL[1] / 2, xb, P.HALL_Y - P.HALL[0] / 2, P.HALL_Y + P.HALL[0] / 2, P.HALL_FACE_Z - P.HALL[2],
+            P.HALL_FACE_Z)
+    if not all(_solid_at(meshes["base"], solid)) or any(_solid_at(meshes["base"], empty)) or \
+            max(abs(u - v) for u, v in zip(b, want)) > 0.05:
+        sys.exit("STOP: the base or the hall sensor of the last build no longer matches the pictures of the hall sensor "
+                 "in cad/render.py (hall_numbers, _check_hall). Bring them in step with parts/base.py and parts/scan_head.py.")
+
+
+def _tube(p, points, colour, radius, smooth=True):
+    pts = np.array(points, float)
+    line = pv.Spline(pts, 160) if smooth else pv.lines_from_points(pts)
+    p.add_mesh(line.tube(radius=radius, n_sides=18), color=colour, smooth_shading=True, specular=0.2, ambient=0.3)
+
+
+def hall_drawn(p, wires="all", ties=True):
+    """The hand-made part of the hall sensor, drawn into a picture: the three legs bent down in front of the
+    post, the heat-shrink over the three soldered joints, the three wires on their way out through the hole
+    in the back wall, and the two cable ties. wires: "all", or "stub" for their first few millimetres only."""
+    xb, xl, zl, cx, cz = hall_numbers()
+    start, length, spacing = HALL_SLEEVE
+    top, bottom = zl - start, zl - start - length
+    wall_in, wall_out = P.Y_BACK, P.Y_BACK - P.WALL_T
+    table = P.Z_BED + 0.75
+    for k, colour in zip((-1, 0, 1), HALL_WIRE_COLOURS):
+        y0, y1 = P.HALL_Y + k * P.HALL_LEG_PITCH, P.HALL_Y + k * spacing
+        _tube(p, [(xb, y0, zl), (xl, y0, zl), (xl, y1, zl - 1.2), (xl, y1, zl - P.HALL_LEG_DROP)], "#d0d3d8", 0.22, smooth=False)
+        sleeve = pv.Cylinder(center=(xl, y1, (top + bottom) / 2), direction=(0, 0, 1), radius=0.95, height=length,
+                             resolution=28).triangulate()
+        p.add_mesh(sleeve, color=SLEEVE_COLOUR, smooth_shading=False, specular=0.1, ambient=0.35)
+        p.add_mesh(sleeve.extract_feature_edges(feature_angle=35), color="#111111", line_width=1)
+        dx = 1.3 * k                                          # side by side on their way through the hole
+        path = [(xl, y1, bottom + 1.0), (xl + 0.15, y1 - 0.4, bottom - 0.9), (xl + 0.9 + 0.3 * k, y1 - 2.2, cz - 1.3)]
+        if wires == "all":
+            # outside they drop to the table and turn along the wall, still side by side: the wire on the
+            # inside of the turn keeps the smaller radius
+            turn, r = (cx + 6.0, wall_out - 9.0), 6.0 - dx
+            path += [(cx - 1.6 + dx, wall_in + 6.0, cz - 0.6), (cx + dx, wall_in + 1.0, cz), (cx + dx, wall_out - 1.0, cz),
+                     (cx + dx, wall_out - 5.5, cz - 1.5), (turn[0] - 0.707 * r, turn[1] - 0.707 * r, table),
+                     (turn[0], turn[1] - r, table), (cx + 14.0, turn[1] - r, table), (cx + 30.0, turn[1] - r, table)]
+        _tube(p, path, colour, 0.65)
+    if ties and wires == "all":
+        for y in (wall_in + 1.7, wall_out - 1.7):
+            for part in (pv.Cylinder(center=(cx, y, cz), direction=(0, 1, 0), radius=2.5, height=2.4, resolution=40).triangulate(),
+                         pv.Cube(center=(cx, y, cz + 3.4), x_length=3.6, y_length=2.4, z_length=2.4).triangulate()):
+                p.add_mesh(part, color=TIE, smooth_shading=False, ambient=0.4)
+                p.add_mesh(part.extract_feature_edges(feature_angle=35), color="#222222", line_width=1)
+
+
+def hall_sensor(meshes):
+    """Section 3 of docs/assembly.md: the hall sensor on its post, and how its three wires leave the base."""
+    _check_hall(meshes)
+    xb, xl, zl, cx, cz = hall_numbers()
+    font = 26
+    p = pv.Plotter(off_screen=True, window_size=(2400, 1400), shape="1|2", splitting_position=0.6, border=False)
+    seat = {"base": meshes["base"], "hall_sensor": meshes["hall_sensor"]}
+    low = -9.5                                                # the walls are cut off at this height, to look in
+    tie_in, tie_out = (cx, P.Y_BACK + 1.7, cz + 3.4), (cx, P.Y_BACK - P.WALL_T - 1.7, cz + 3.4)
+    y_out = P.Y_BACK - P.WALL_T
+
+    # 1. the back half of the scan chamber, seen from the partition's side. The base is cut open through
+    #    the middle of the hole, so that the wires can be followed through the back wall
+    p.subplot(0)
+    scene(seat, clip=[("z", low, "-"), ("x", cx, "-"), ("y", 3.0, "-")], plotter=p)
+    hall_drawn(p)
+    v = View((-36.0, -13.0, -24.0), (0.62, 0.42, 0.9), (0, 0, 1), 40.0)
+    callouts(p, [
+        ("end wall", v.at((P.X_CHAMBER - 1.5, -6.0, low)), (26.0, 31.0), "left"),
+        ("the sensor in its\npocket, printed\nface up", v.at((P.HALL_X, P.HALL_Y, P.HALL_FACE_Z)), (26.0, 20.0), "left"),
+        ("post", v.at((P.HALL_X - 2.0, P.HALL_Y + 4.75, P.HALL_Z - 5.0)), (26.0, 9.0), "left"),
+        ("its three legs,\nbent down in\nfront of the post", v.at((xl, P.HALL_Y + P.HALL_LEG_PITCH, zl)), (26.0, -2.0), "left"),
+        ("heat-shrink over\neach soldered\njoint", v.at((xl, P.HALL_Y + 2.0, zl - 3.5)), (26.0, -15.0), "left"),
+        ("floor of the\nscan chamber", v.at((P.HALL_X + 3.0, -1.0, P.Z_FLOOR)), (26.0, -27.0), "left"),
+    ], v.place, font=font, gap=1.0)
+    callouts(p, [
+        ("back wall", v.at((P.X_CHAMBER + 6.0, P.Y_BACK - 1.5, low)), (-14.0, 36.0), "right"),
+        ("cable tie inside,\nagainst the wall", v.at(tie_in), (-24.0, 26.0), "right"),
+        ("cable tie outside,\nagainst the wall", v.at((cx + 1.0, tie_out[1], cz + 2.5)), (-27.0, 14.0), "right"),
+        ("the three wires go out through\na hole in the back wall, 3 mm\nabove the floor. The base is\ndrawn cut open at the hole",
+         v.at((cx, P.Y_BACK - P.WALL_T / 2, cz - 2.2)), (-6.0, -26.0), "right"),
+        ("to the\ncontroller", None, (-30.0, -12.0), "right"),
+    ], v.place, font=font, gap=1.0)
+    callouts(p, [("red: 5 V      black: ground      yellow: output", None, (-38.0, -36.0), "left")], v.place, font=font)
+    v.apply(p)
+
+    # 2. the back wall from outside
+    p.subplot(1)
+    scene({"base": meshes["base"]}, plotter=p)
+    hall_drawn(p)
+    v = View((cx + 2.0, y_out, cz - 4.0), (0.45, -1.0, 0.5), (0, 0, 1), 16.0)
+    callouts(p, [("seen from outside", None, (-20.5, 14.0), "left")], v.place, font=font)
+    callouts(p, [
+        ("the hole, just past\nthe end of the ear", v.at((cx - 2.4, y_out, cz + 0.5)), (-6.5, 10.0), "right"),
+        ("cable tie outside,\nagainst the wall", v.at(tie_out), (5.0, 6.5), "left"),
+        ("ear", v.at((EAR_END - 6.0, y_out - 5.0, P.Z_BED + 5.0)), (-20.5, -12.5), "left"),
+        ("back wall", v.at((cx + 13.0, y_out, cz + 3.0)), (12.0, -1.0), "left"),
+    ], v.place, font=font, gap=0.6)
+    v.apply(p)
+
+    # 3. the same from straight above
+    p.subplot(2)
+    scene(seat, clip=[("z", low, "-"), ("x", P.X_PARTITION + 4.0, "-"), ("y", 0.0, "-")], plotter=p)
+    hall_drawn(p)
+    v = View((P.HALL_X + 5.0, P.Y_BACK + 3.0, 0.0), (0, 0, 1), (0, 1, 0), 27.0)
+    over = 20.0
+
+    def flat(x, y):
+        return v.at((x, y, over))
+
+    callouts(p, [("seen from above", None, (-36.0, 24.0), "left")], v.place, font=font)
+    callouts(p, [
+        ("sensor", flat(P.HALL_X - 0.5, P.HALL_Y), (-25.0, 12.0), "right"),
+        ("post", flat(P.HALL_X - 2.5, P.HALL_Y - 3.5), (-25.0, 5.0), "right"),
+        ("end wall", flat(P.X_CHAMBER - 1.5, -12.0), (-25.0, -2.0), "right"),
+        ("ear", flat(EAR_END - 16.0, y_out - 9.0), (-25.0, -17.0), "right"),
+    ], v.place, font=font, gap=0.8)
+    callouts(p, [
+        ("legs", flat(xl, P.HALL_Y + 1.6), (21.0, 15.0), "left"),
+        ("partition", flat(P.X_PARTITION + 1.5, P.HALL_Y), (21.0, 8.0), "left"),
+        ("tie inside", flat(cx + 1.8, P.Y_BACK + 1.7), (21.0, 1.0), "left"),
+        ("back wall", flat(P.X_PARTITION - 3.0, P.Y_BACK - 1.5), (21.0, -6.0), "left"),
+        ("tie outside", flat(cx + 1.8, y_out - 1.7), (21.0, -13.0), "left"),
+    ], v.place, font=font, gap=0.8)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "hall_sensor.png"))
+    p.close()
+
+
+# --------------------------------------------------------------------------
+# One picture for each step of docs/assembly.md
+# --------------------------------------------------------------------------
+RED = "#c0392b"
+STEEL = "#dfe2e6"
+GROUPS = {"pad": "#c0392b", "plate": "#1f6fb4", "lid": "#2a9d4b", "wall": "#8e44ad", "block": "#c0392b",
+          "camera": "#c0392b"}
+
+
+class View:
+    """A camera set by hand, with the picture's own coordinates: a to the right and b up, in mm
+    from the middle of the picture."""
+
+    def __init__(self, middle, seen_from, up, half_height):
+        self.middle = np.array(middle, float)
+        self.toward = np.array(seen_from, float) / np.linalg.norm(seen_from)
+        right = np.cross(np.array(up, float), self.toward)
+        self.right = right / np.linalg.norm(right)
+        self.up = np.cross(self.toward, self.right)
+        self.half_height, self._up = half_height, up
+
+    def at(self, point):
+        """Where a point in space lies in the picture."""
+        q = np.array(point, float) - self.middle
+        return (float(q @ self.right), float(q @ self.up))
+
+    def place(self, a, b):
+        """The point of the picture at (a, b), in front of everything else."""
+        return tuple(self.middle + a * self.right + b * self.up + 300.0 * self.toward)
+
+    def apply(self, p):
+        frame(p, self.middle, self.toward, self._up, self.half_height)
+
+
+def arrow(p, tail, tip, width=1.0, colour=RED):
+    """An arrow from tail to tip, two points in space. width is the radius of its head in mm."""
+    tail, tip = np.array(tail, float), np.array(tip, float)
+    n = float(np.linalg.norm(tip - tail))
+    p.add_mesh(pv.Arrow(start=tail, direction=tip - tail, scale=n, tip_length=min(0.45, 3.2 * width / n),
+                        tip_radius=width / n, shaft_radius=0.36 * width / n, tip_resolution=24,
+                        shaft_resolution=24), color=colour)
+
+
+def screw(p, tip, axis=(0.0, 0.0, -1.0), d=3.0, length=8.0, head=(5.5, 3.0)):
+    """A socket-head screw in steel. tip is the end of its thread, and axis the way it points."""
+    axis, tip = np.array(axis, float) / np.linalg.norm(axis), np.array(tip, float)
+    for centre, r, h in ((tip - axis * length / 2, d / 2, length),
+                         (tip - axis * (length + head[1] / 2), head[0] / 2, head[1])):
+        m = pv.Cylinder(center=centre, direction=axis, radius=r, height=h, resolution=32).triangulate()
+        p.add_mesh(m, color=STEEL, smooth_shading=False, specular=0.3, ambient=0.35, diffuse=0.7)
+        p.add_mesh(m.extract_feature_edges(feature_angle=35), color="#222222", line_width=1)
+
+
+def ring(p, centre, normal, r, colour=RED, lift=0.4):
+    """A flat ring round a hole of radius r, lifted off the surface the hole is in."""
+    centre, normal = np.array(centre, float), np.array(normal, float)
+    p.add_mesh(pv.Disc(center=centre + lift * normal, inner=r + 0.6, outer=r + 2.1, normal=normal, c_res=60),
+               color=colour, lighting=False)
+
+
+def insert_holes():
+    """Where the fifteen heat-set inserts go: for each group a list of (mouth of the hole, the way
+    the insert goes in, radius of the hole), and the part the group is in. The positions follow
+    the rules of parts/base.py, parts/core_block.py and parts/camera_plate.py."""
+    h = P.PILASTER / 2
+    free = P.INSERT_M3_HOLE / 2 + P.PILASTER_WALL
+    d, _ = P.arm_vectors()
+    down, into_wall = (0.0, 0.0, -1.0), (-d[0], -d[1], 0.0)
+    m3, m2 = P.INSERT_M3_HOLE / 2, P.INSERT_M2_HOLE / 2
+    posts = [(P.X_CHAMBER + h, P.Y_BACK + h), (P.X_PARTITION - h, P.Y_BACK + h), (P.X_CHAMBER + h, P.Y_FENCE - h)]
+    rim = [(P.X_BLOCK_FRONT + h, -P.BLOCK_HALF - P.BLOCK_SIDE_GAP - free), (P.X_GWALL_REAR + 3.0 + h, P.Y_FENCE - h),
+           P.arm_point(P.U_WALL - 3.5, P.V_WALL_NEG + 3.25)]
+    hp = P.CAM_HOLE_PITCH / 2
+    return {
+        "pad": ("base", [((x, y, P.BLOCK_BOTTOM), down, m3) for x, y in P.BLOCK_SCREWS]),
+        "plate": ("base", [((x, y, P.PLATE_SEAT_Z), down, m3) for x, y in posts]),
+        "lid": ("base", [((x, y, P.WALL_TOP), down, m3) for x, y in rim]),
+        "wall": ("base", [((*P.arm_point(P.U_PLATE, s * P.CAM_CLAMP_V), 0.0), into_wall, m3) for s in (1, -1)]),
+        "block": ("core_block", [((P.X_CLAMP_SCREW, 0.0, P.BLOCK_TOP), down, m3)]),
+        "camera": ("camera_plate", [((*P.arm_point(P.ARM_TO_PCB, sv * hp), sw * hp), into_wall, m2)
+                                    for sv in (-1, 1) for sw in (-1, 1)]),
+    }
+
+
+def _check_holes(meshes, holes):
+    """Stops the script if a part has no hole where insert_holes() says it has one."""
+    for group, (part, items) in holes.items():
+        for mouth, way, r in items:
+            mouth, way = np.array(mouth, float), np.array(way, float)
+            side = np.cross(way, (0.0, 0.0, 1.0) if abs(way[2]) < 0.9 else (1.0, 0.0, 0.0))
+            side /= np.linalg.norm(side)
+            other = np.cross(way, side)
+            round_it = [mouth + 1.0 * way + (r + 0.5) * (c * side + s * other) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if _solid_at(meshes[part], [mouth + 2.0 * way])[0] or not all(_solid_at(meshes[part], round_it)):
+                sys.exit("STOP: the %s has no insert hole at %s, where cad/render.py (insert_holes) draws one. "
+                         "Bring that function in step with the parts." % (part.replace("_", " "), np.round(mouth, 2)))
+
+
+def step_inserts(meshes):
+    """Section 2: where the fifteen inserts go."""
+    holes = insert_holes()
+    _check_holes(meshes, holes)
+    d, _ = P.arm_vectors()
+    out = np.array([d[0], d[1], 0.0])
+    font = 26
+    p = pv.Plotter(off_screen=True, window_size=(2300, 1500), shape="1|3", splitting_position=0.66, border=False)
+
+    def named(v, items):
+        """Names in the colour of their group: (group, text, hole of the group the line goes to or None, where, side)."""
+        for group, text, at, text_at, just in items:
+            callouts(p, [(text, None if at is None else v.at(holes[group][1][at][0]), text_at, just)], v.place,
+                     font=font, gap=1.5, colour=GROUPS[group])
+
+    # the base from above
+    p.subplot(0)
+    scene({"base": meshes["base"]}, plotter=p)
+    for group in ("pad", "plate", "lid"):
+        for mouth, way, r in holes[group][1]:
+            ring(p, mouth, -np.array(way), r, GROUPS[group])
+    for mouth, way, r in holes["wall"][1]:                    # these two go in from the side
+        arrow(p, np.array(mouth) + 13.0 * out + (0, 0, 60.0), np.array(mouth) + 1.5 * out + (0, 0, 60.0), width=1.7,
+              colour=GROUPS["wall"])
+    v = View((12.0, -10.0, 0.0), (0, 0, 1), (0, 1, 0), 80.0)
+    named(v, [
+        ("plate", "blue: the three short posts in\nthe scan chamber, 3 x M3", 2, (-78.0, 47.0), "left"),
+        ("pad", "red: the two round holes in the pad, 2 x M3.\nThese end 0.2 to 0.5 mm below the surface", 1,
+         (-22.0, 47.0), "left"),
+        ("lid", "green: the three posts that\nreach the rim, 3 x M3", 0, (-60.0, -46.0), "left"),
+        ("wall", "purple arrows: the two holes in the outside\nface of the camera wall, 2 x M3", None,
+         (2.0, -46.0), "left"),
+    ])
+    v.apply(p)
+
+    def small(part, group, text, seen_from, half, lift=0.4, clip=None, shift=0.0):
+        """One part on its own, with its holes ringed and a line of text above it. shift moves the
+        part to the right in its picture."""
+        scene({part: meshes[part]}, clip=clip, plotter=p)
+        mouths = np.array([m for m, _, _ in holes[group][1]])
+        for mouth, way, r in holes[group][1]:
+            ring(p, mouth, -np.array(way), r, GROUPS[group], lift)
+        b = meshes[part].bounds if clip is None else _cut(meshes[part], clip)[0].bounds
+        centre = np.array([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])
+        v = View(centre, seen_from, (0, 0, 1), half)
+        v = View(centre + 0.14 * half * v.up - shift * v.right, seen_from, (0, 0, 1), half)
+        callouts(p, [(text, None, (-0.74 * half * 782.0 / 500.0, 0.82 * half), "left")], v.place, font=font,
+                 colour=GROUPS[group])
+        return v, mouths
+
+    p.subplot(1)
+    v, _ = small("base", "wall", "camera wall, seen from outside: 2 x M3", out, 36.0, clip=("x", P.X_GWALL_REAR + 2.0, "+"))
+    v.apply(p)
+    p.subplot(2)
+    v, _ = small("core_block", "block", "core block: 1 x M3 in the small hole in its top", (0.25, -1.0, 1.3), 36.0,
+                 shift=16.0)                                  # the block to the right, a note to its left
+    callouts(p, [("the two larger holes\nare for screw heads", v.at((P.BLOCK_SCREWS[0][0], P.BLOCK_SCREWS[0][1], P.BLOCK_TOP)),
+                  (-53.0, -14.0), "left")], v.place, font=font, gap=1.5)
+    v.apply(p)
+    p.subplot(3)
+    v, _ = small("camera_plate", "camera", "camera plate: 4 x M2 in the four standoffs", out, 36.0, lift=4.0)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_inserts.png"))
+    p.close()
+
+
+def _moved(meshes, new):
+    return {k: meshes[k].translate(np.array(vec, float), inplace=False) for k, vec in new.items()}
+
+
+def step_core_block(meshes):
+    """Section 4: what goes into the core block on the bench, and in which order."""
+    up, x = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+    out_c, out_o = 30.0, 27.0                                   # how far the two lenses are drawn out of the block
+    new = {"collimator_lens": out_c * x, "objective_lens": -out_o * x, "slit_disc": 38.0 * up, "slit_clamp": 52.0 * up}
+    p = scene({"core_block": meshes["core_block"]}, size=(2300, 1500))
+    scene(_moved(meshes, new), plotter=p)
+    top = meshes["slit_clamp"].bounds[5]
+    lens, obj = meshes["collimator_lens"].bounds, meshes["objective_lens"].bounds
+    screw(p, (P.X_CLAMP_SCREW, 0.0, top - 8.0 + 68.0))
+    arrow(p, (lens[0] + out_c - 1.5, 0.0, 0.0), (P.X_BLOCK_REAR + 2.5, 0.0, 0.0))
+    arrow(p, (obj[1] - out_o + 1.5, 0.0, 0.0), (P.X_BLOCK_FRONT - 2.5, 0.0, 0.0))
+    arrow(p, (0.65, 0.0, 24.5), (0.65, 0.0, 16.0))
+    arrow(p, (7.8, 0.0, 62.5), (7.8, 0.0, 52.5))
+    v = View((6.0, 0.0, 30.0), (0.3, -1.0, 0.45), (0, 0, 1), 62.0)
+    items = [
+        ("1  The 25 mm lens (collimator): one turn of\nPTFE tape, then its threaded end into the\nrear of the block",
+         v.at((lens[1] + out_c - 6.0, 0.0, -8.5)), (30.0, -52.0), "left"),
+        ("2  The 12 mm lens (objective): one turn of\nPTFE tape, then its thread into the front of the\nblock until its head stops. Then back it out\nthree and a half turns",
+         v.at((obj[0] - out_o + 4.0, 0.0, -7.5)), (-90.0, -50.0), "left"),
+        ("3  The slit: the face nearer the foil\ntoward the front of the block,\nthe slit standing upright",
+         v.at((0.65, 5.0, 38.0)), (10.0, 12.0), "left"),
+        ("4  The clamp: its nose hangs into the\nslot behind the disc. One M3 x 8,\ntightened gently",
+         v.at((12.0, 0.0, top + 52.0 - 2.0)), (19.0, 35.0), "left"),
+        ("front of the block: this end,\nthe face that lay on the print bed", v.at((P.X_BLOCK_FRONT, 0.0, P.BLOCK_TOP)),
+         (-16.0, 30.0), "right"),
+        ("rear of the block: the end\nnearer the small insert hole", v.at((P.X_BLOCK_REAR, -10.0, 8.0)), (24.0, -12.0),
+         "left"),
+    ]
+    callouts(p, items, v.place, font=26, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_core_block.png"))
+    p.close()
+
+
+BLOCK_PARTS = ("core_block", "collimator_lens", "objective_lens", "slit_disc", "slit_clamp")
+HALL_PARTS = ("hall_sensor",)
+HEAD_PARTS = ("stepper_motor", "motor_plate", "mirror_clamp", "mirror", "magnet")
+CAMERA_PARTS = ("camera_plate", "camera_board", "camera_lens")
+
+
+def _keep(meshes, *groups):
+    return {k: meshes[k] for g in groups for k in ((g,) if isinstance(g, str) else g)}
+
+
+def step_block_in(meshes):
+    """Section 5: the core block, with both lenses in it, goes onto the pad and into its corner."""
+    font = 26
+    p = pv.Plotter(off_screen=True, window_size=(2300, 1150), shape=(1, 2), border=False)
+    # lowered in
+    p.subplot(0, 0)
+    high = 55.0
+    lift = np.array([0.0, 0.0, high])
+    scene(_keep(meshes, "base", HALL_PARTS), plotter=p)
+    hall_drawn(p)
+    scene(_moved(meshes, {k: lift for k in BLOCK_PARTS}), plotter=p)
+    arrow(p, (0.0, 0.0, P.BLOCK_BOTTOM + 53.0), (0.0, 0.0, P.BLOCK_BOTTOM + 22.0), width=1.6)
+    v = View((2.0, -6.0, 22.0), (0.3, -1.0, 0.95), (0, 0, 1), 74.0)
+    obj = meshes["objective_lens"].bounds
+    callouts(p, [
+        ("1  Lower the block onto the pad, with both\nlenses in it. Keep it against the front wall\non the way down",
+         None, (-71.0, 62.0), "left"),
+        ("the objective comes\ndown this slot", v.at((P.X_PARTITION + 1.5, 0.0, P.WALL_TOP - 6.0)), (-71.0, 35.0), "left"),
+        ("objective", v.at((obj[0] + 2.0, 0.0, high + 7.0)), (-38.0, 45.0), "right"),
+        ("the collimator toward\nthe grating wall", v.at((27.0, 0.0, high + 8.0)), (30.0, 62.0), "left"),
+        ("back wall", v.at((12.0, P.Y_BACK - P.WALL_T, -6.0)), (-16.0, -68.0), "left"),
+        ("partition", v.at((P.X_PARTITION + 1.5, -14.0, P.WALL_TOP)), (-71.0, -60.0), "left"),
+        ("front wall", v.at((36.0, P.Y_FENCE + 1.5, P.WALL_TOP)), (40.0, 42.0), "left"),
+        ("grating wall", v.at((P.X_GWALL_FRONT + 4.0, -22.0, P.GWALL_TOP)), (30.0, -70.0), "left"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    # pushed into its corner, seen from above
+    p.subplot(0, 1)
+    scene(_keep(meshes, "base", HALL_PARTS, BLOCK_PARTS), plotter=p)
+    hall_drawn(p)
+    over = 60.0
+    arrow(p, (12.0, -4.0, over), (-12.0, -4.0, over), width=1.6)
+    arrow(p, (1.0, -13.0, over), (1.0, 11.0, over), width=1.6)
+    for x, y in P.BLOCK_SCREWS:
+        ring(p, (x, y, over), (0, 0, 1), P.M3_HEAD_D / 2, RED, lift=0.0)
+    v = View((-6.0, -4.0, 0.0), (0, 0, 1), (0, 1, 0), 50.0)
+    callouts(p, [
+        ("2  Push it against the partition\nand against the front wall (arrows).\nHold it there", None, (-46.0, 40.0), "left"),
+        ("3  One M3 x 8 down each of\nthe two deep holes (rings)", v.at((P.BLOCK_SCREWS[0][0], P.BLOCK_SCREWS[0][1] - 4.2, over)),
+         (-26.0, -45.5), "left"),
+    ], v.place, font=font, gap=1.5, colour=RED)
+    callouts(p, [
+        ("partition", v.at((P.X_PARTITION + 1.5, 12.0, over)), (-46.0, 26.0), "left"),
+        ("front wall", v.at((24.0, P.Y_FENCE + 1.5, over)), (18.0, 40.0), "left"),
+        ("the objective, in\nthe scan chamber", v.at((obj[0] + 2.5, 3.0, over)), (-21.0, 5.0), "right"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_block_in.png"))
+    p.close()
+
+
+def step_filter_grating(meshes):
+    """Section 6: the filter and the grating cartridge drop into the two slots of the grating wall."""
+    up = np.array([0.0, 0.0, 1.0])
+    p = scene(_keep(meshes, "base", HALL_PARTS, BLOCK_PARTS), size=(1900, 1300))
+    hall_drawn(p)
+    scene(_moved(meshes, {"long_pass_filter": 32.0 * up, "grating_cartridge_film": 50.0 * up}), plotter=p)
+    f, g = meshes["long_pass_filter"].bounds, meshes["grating_cartridge_film"].bounds
+    xf, xg = (f[0] + f[1]) / 2, (g[0] + g[1]) / 2
+    arrow(p, (xf, 0.0, f[4] + 31.0), (xf, 0.0, P.GWALL_TOP + 1.0), width=1.1)
+    arrow(p, (xg, -9.0, g[4] + 49.0), (xg, -9.0, P.GWALL_TOP + 1.0), width=1.1)
+    v = View((36.0, -2.0, 24.0), (-0.35, -0.7, 1.0), (0, 0, 1), 48.0)
+    callouts(p, [
+        ("1  The yellow filter: into the narrow slot,\nthe one nearer the collimator.\nEither face forward",
+         v.at((xf, -5.0, 32.0)), (-64.0, 16.0), "left"),
+        ("2  The grating cartridge: into the wide slot,\nchamfered end down, the film facing\nthe camera wall",
+         v.at((g[1], 10.0, 50.0 + 8.0)), (16.0, 38.0), "left"),
+        ("collimator", v.at((27.0, -3.0, 8.0)), (-64.0, -10.0), "left"),
+        ("grating wall", v.at((P.X_GWALL_FRONT + 3.0, -19.0, P.GWALL_TOP)), (-30.0, -40.0), "left"),
+        ("camera wall", v.at((*P.arm_point(P.U_WALL - 1.5, -18.0), P.WALL_TOP)), (34.0, -34.0), "left"),
+    ], v.place, font=26, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_filter_grating.png"))
+    p.close()
+
+
+def step_camera(meshes):
+    """Section 7: the camera board goes onto its plate, and the plate onto the camera wall."""
+    d, _ = P.arm_vectors()
+    out = np.array([d[0], d[1], 0.0])
+    plate_out, board_out = 26.0, 56.0
+    placed = _keep(meshes, "base", HALL_PARTS, BLOCK_PARTS, "long_pass_filter", "grating_cartridge_film")
+    p = scene(placed, size=(2000, 1400))
+    hall_drawn(p)
+    scene(_moved(meshes, {"camera_plate": plate_out * out, "camera_board": board_out * out, "camera_lens": board_out * out}),
+          plotter=p)
+    hp = P.CAM_HOLE_PITCH / 2
+    for sv in (-1, 1):
+        for sw in (-1, 1):                                    # four M2 x 5 through the board into the standoffs
+            tip = np.array([*P.arm_point(P.ARM_TO_PCB + P.CAM_PCB_T + board_out + 4.0, sv * hp), sw * hp])
+            screw(p, tip, -out, d=2.0, length=5.0, head=(3.8, 2.0))
+        tip = np.array([*P.arm_point(P.U_PLATE + P.CAM_PLATE_T + plate_out + 3.0, sv * P.CAM_CLAMP_V), 0.0])
+        screw(p, tip, -out)                                   # two M3 x 8 through the curved slots, each with a washer
+        washer = pv.Cylinder(center=tip + 9.6 * out, direction=out, radius=3.5, height=0.6, resolution=40).triangulate()
+        p.add_mesh(washer, color=STEEL)
+        p.add_mesh(washer.extract_feature_edges(feature_angle=35), color="#222222", line_width=1)
+    centre = np.array([*P.arm_point(P.U_PLATE, 0.0), 0.0])
+    arrow(p, centre + (plate_out - 2.0) * out + (0, 0, -37.0), centre + 2.0 * out + (0, 0, -37.0), width=1.5)
+    v = View(centre + 30.0 * out + (0, 0, 2.0), (0.42, -1.0, 0.42), (0, 0, 1), 58.0)
+    notch = np.array([*P.arm_point(P.U_PLATE + P.CAM_PLATE_T / 2 + plate_out, 0.0), P.CAM_PLATE[1] / 2])
+    board = np.array([*P.arm_point(P.ARM_TO_PCB + board_out + 1.0, -10.0), 12.0])
+    callouts(p, [
+        ("the plate's notch: up", v.at(notch), (-18.0, 46.0), "left"),
+        ("1  USB camera with the 16 mm lens:\nonto the plate's four standoffs,\nfour M2 x 5", v.at(board),
+         (22.0, 40.0), "left"),
+        ("2  The plate onto the camera wall: the lens\ngoes through the teardrop opening into\nthe ring inside. Two M3 x 8, each with\na washer, through the curved slots",
+         v.at(centre + (plate_out + 1.5) * out + np.array([0.0, 0.0, -18.0])), (-18.0, -44.0), "left"),
+        ("camera wall, with the\nteardrop opening", v.at(centre + (0, 0, -15.0)), (-70.0, -46.0), "left"),
+    ], v.place, font=26, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_camera.png"))
+    p.close()
+
+
+def step_scan_head(meshes):
+    """Section 10: the motor, its plate and the mirror clamp become one piece, and that piece goes
+    into the scan chamber."""
+    font = 26
+    up = np.array([0.0, 0.0, 1.0])
+    p = pv.Plotter(off_screen=True, window_size=(2300, 1300), shape=(1, 2), border=False)
+    sx, sy = P.SHAFT_X, P.SHAFT_Y
+    plate = meshes["motor_plate"].bounds
+    # the head on the bench
+    p.subplot(0, 0)
+    rotor = ("mirror_clamp", "mirror", "magnet")
+    scene({"motor_plate": meshes["motor_plate"]}, plotter=p)
+    scene(_moved(meshes, {"stepper_motor": 26.0 * up, **{k: -34.0 * up for k in rotor}}), plotter=p)
+    hp = P.MOTOR_HOLE_PITCH / 2
+    for ax in (-1, 1):
+        for ay in (-1, 1):                                    # four M2 x 5 from below, heads in the pockets
+            screw(p, (sx + ax * hp, sy + ay * hp, plate[4] - 5.0), up, d=2.0, length=5.0, head=(3.8, 2.0))
+    arrow(p, (sx - 19.0, sy - 14.0, plate[5] + 24.0), (sx - 19.0, sy - 14.0, plate[5] + 4.0), width=1.2)
+    arrow(p, (sx - 19.0, sy - 14.0, plate[4] - 30.0), (sx - 19.0, sy - 14.0, plate[4] - 6.0), width=1.2)
+    v = View((sx + 18.0, sy, plate[5] - 5.0), (0.35, -1.0, 0.4), (0, 0, 1), 70.0)
+    notch = (P.HALL_X + 7.0, plate[2] + 2.0, plate[5])
+    callouts(p, [
+        ("1  The motor: on the plate's smooth top\nside, its shaft down through the big hole,\nits cable toward the notched edge",
+         v.at((sx + 10.0, sy - 10.0, plate[5] + 26.0 + 22.0)), (6.0, 52.0), "left"),
+        ("motor plate", v.at((plate[1] - 3.0, plate[2], plate[5] - 2.0)), (12.0, 22.0), "left"),
+        ("the notch: it marks the edge\nthat goes to the back wall", v.at(notch), (12.0, 5.0), "left"),
+        ("four M2 x 5 from below, their\nheads in the pockets", v.at((sx + hp, sy - hp, plate[4] - 8.0)), (8.0, -14.0), "left"),
+        ("2  The mirror clamp, with the mirror and\nthe magnet: onto the shaft. Its top ends\nup 0.5 mm below the plate",
+         v.at((sx + 7.0, sy - 6.0, -34.0 + 4.0)), (4.0, -46.0), "left"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    # the head into the scan chamber
+    p.subplot(0, 1)
+    lift = 62.0 * up
+    placed = _keep(meshes, "base", HALL_PARTS, BLOCK_PARTS, "long_pass_filter", "grating_cartridge_film", CAMERA_PARTS)
+    scene(placed, plotter=p)
+    hall_drawn(p)
+    scene(_moved(meshes, {**{k: lift for k in HEAD_PARTS}, "port_plug": (-18.0, 0.0, 0.0)}), plotter=p)
+    hole = (P.HALL_X + P.HALL_CABLE_HOLE[0], P.Y_BACK - P.WALL_T - 4.0, P.Z_FLOOR + P.HALL_CABLE_HOLE[1] - 1.0)
+    for (x, y, z), _, _ in insert_holes()["plate"][1]:
+        screw(p, (x, y, plate[5] + 62.0 + 4.0))
+    arrow(p, (P.X_CHAMBER - 9.0, sy, plate[4] + 56.0), (P.X_CHAMBER - 9.0, sy, P.WALL_TOP + 3.0), width=1.6)
+    arrow(p, (P.X_CHAMBER - 17.0, 0.0, -18.0), (P.X_CHAMBER - 6.0, 0.0, -18.0), width=1.3)
+    v = View((-14.0, -4.0, 34.0), (-0.3, -1.0, 0.7), (0, 0, 1), 80.0)
+    callouts(p, [
+        ("3  Lower the head into the\nscan chamber, the notched\nedge toward the back wall.\nIt rests on the three short posts",
+         v.at((plate[1] - 4.0, plate[2], plate[5] + 62.0)), (10.0, 47.0), "left"),
+        ("the hall sensor's wires\nleave low through\nthe back wall", v.at(hole), (30.0, -73.5), "left"),
+        ("4  Three M3 x 8", v.at((P.X_PARTITION - P.PILASTER / 2, P.Y_BACK + P.PILASTER / 2, plate[5] + 62.0 + 12.0)),
+         (-4.0, 70.0), "left"),
+        ("5  The port\nplug, last", v.at((P.X_CHAMBER - 20.0, 0.0, 8.0)), (-68.0, -17.5), "left"),
+        ("back wall", v.at((0.0, P.Y_BACK - P.WALL_T, -8.0)), (42.5, -63.0), "left"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_scan_head.png"))
+    p.close()
+
+
+def step_lid(meshes):
+    """Section 11: the lid, and what is on its underside."""
+    up = np.array([0.0, 0.0, 1.0])
+    font = 26
+    p = pv.Plotter(off_screen=True, window_size=(2400, 1250), shape=(1, 2), border=False)
+    # the lid goes on
+    p.subplot(0, 0)
+    scene({k: m for k, m in meshes.items() if k != "lid"}, plotter=p)
+    hall_drawn(p)
+    scene(_moved(meshes, {"lid": 40.0 * up}), plotter=p)
+    top = meshes["lid"].bounds[5]
+    spots = [m for m, _, _ in insert_holes()["lid"][1]]
+    for x, y, _ in spots:
+        screw(p, (x, y, top + 40.0 + 3.0))
+    arrow(p, (30.0, -34.0, top + 34.0), (30.0, -34.0, P.WALL_TOP + 4.0), width=1.5)
+    v = View((10.0, -6.0, 22.0), (0.25, -1.0, 0.6), (0, 0, 1), 76.0)
+    first = v.at((spots[0][0], spots[0][1], top + 40.0 + 12.0))
+    callouts(p, [
+        ("the lid: lower it straight down", v.at((30.0, -20.0, top + 40.0)), (20.0, 66.0), "left"),
+        ("three M3 x 8", first, (first[0] - 10.0, first[1] + 8.0), "right"),
+        ("the motor plate closes the scan chamber:\nit needs no cover", v.at((P.X_PARTITION - 5.0, P.SHAFT_Y - 4.0, 17.5)),
+         (-70.0, -70.0), "left"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    # the lid turned over, as it comes off the print bed
+    p.subplot(0, 1)
+    b = meshes["lid"].bounds
+    mid = np.array([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])
+    scene({"lid": meshes["lid"].rotate_x(180.0, point=mid, inplace=False)}, plotter=p)
+
+    def turned(x, y, z):
+        return (x, 2 * mid[1] - y, 2 * mid[2] - z)
+
+    f, g = meshes["long_pass_filter"].bounds, meshes["grating_cartridge_film"].bounds
+    v = View(mid + (0.0, 0.0, 6.0), (0.25, -1.0, 0.75), (0, 0, 1), 62.0)
+    key_x = (P.X_PARTITION + P.X_BLOCK_FRONT) / 2
+    callouts(p, [
+        ("the lid turned over", None, (-56.0, 52.0), "left"),
+        ("key: goes into the slot in the partition,\nabove the objective", v.at(turned(key_x, 0.0, P.WALL_TOP - 8.0)),
+         (-56.0, 39.0), "left"),
+        ("tongue: goes into the filter slot", v.at(turned((f[0] + f[1]) / 2, 0.0, P.WALL_TOP - 3.0)), (-10.0, 50.0), "left"),
+        ("pad: sits over the\ngrating cartridge", v.at(turned((g[0] + g[1]) / 2, 4.0, P.WALL_TOP - 0.5)), (22.0, 34.0), "left"),
+        ("lip, all round: it sits\ninside the walls", v.at(turned(20.0, P.Y_BACK + 1.0, P.WALL_TOP - 1.5)), (-30.0, -46.0), "left"),
+    ], v.place, font=font, gap=1.5)
+    v.apply(p)
+    p.screenshot(os.path.join(OUT, "step_lid.png"))
+    p.close()
+
+
+STEPS = {"fit_coupon": lambda m: fit_coupon(), "step_inserts": step_inserts, "hall_sensor": hall_sensor,
+         "step_core_block": step_core_block, "step_block_in": step_block_in, "step_filter_grating": step_filter_grating,
+         "step_camera": step_camera, "step_scan_head": step_scan_head, "step_lid": step_lid}
+
+
 def main():
+    """Every picture, or only the ones named on the command line (the keys of STEPS)."""
     os.makedirs(OUT, exist_ok=True)
     m = load()
+    if not SUFFIX and sys.argv[1:] and all(a in STEPS for a in sys.argv[1:]):
+        for a in sys.argv[1:]:
+            STEPS[a](m)
+        return
     # 1. the whole instrument, closed, from the front (scan window side)
-    shot(scene(m), "assembly", (0.75, 1.0, 0.7))
+    p = scene(m)
+    hall_drawn(p)
+    shot(p, "assembly", (0.75, 1.0, 0.7))
     # 2. lid off, from the back
-    shot(scene(m, hide=("lid",)), "assembly_open", (0.55, -1.0, 1.1))
+    p = scene(m, hide=("lid",))
+    hall_drawn(p)
+    shot(p, "assembly_open", (0.55, -1.0, 1.1))
     if not SUFFIX:
         shot(exploded(m), "exploded", (0.25, -1.0, 0.6), zoom=1.2)
     # 3. cut at the optical axis, seen from above, with the light path and the names
     section_top(m)
     if SUFFIX:
         return
-    # 3b. how the hall sensor goes on
-    hall_shelf(m)
     # 4. the core block cut along the axis
     keep = {k: m[k] for k in ("core_block", "slit_clamp", "slit_disc", "objective_lens", "collimator_lens") if k in m}
     shot(scene(keep, clip=("y", 0.0, "+")), "core_block_section", (0.25, -1.0, 0.3), zoom=1.2)
     # 5. scan chamber from above, motor and its plate removed
     keep = {k: v for k, v in m.items() if k not in ("lid", "stepper_motor", "motor_plate")}
-    shot(scene(keep, clip=("z", 12.0, "-")), "scan_chamber_top", (0, 0, 1), up=(0, 1, 0), zoom=1.45)
+    p = scene(keep, clip=("z", 12.0, "-"))
+    hall_drawn(p)
+    shot(p, "scan_chamber_top", (0, 0, 1), up=(0, 1, 0), zoom=1.45)
     # 6. side view cut along the axis
     shot(scene(m, clip=("y", 0.0, "+")), "section_side", (0, -1, 0), zoom=1.45)
+    # 7. the fit coupon, the hall sensor, and one picture for each step of docs/assembly.md
+    for draw in STEPS.values():
+        draw(m)
 
 
 if __name__ == "__main__":

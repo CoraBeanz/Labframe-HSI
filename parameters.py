@@ -218,7 +218,7 @@ HALL_POCKET_DEPTH = 1.7            # [design] the pocket is 0.2 mm deeper than t
 HALL_POCKET_SIDE = 0.2             # [design] room each side of the sensor body in its pocket
 HALL_POST = (2.0, 2.5)             # [design] plastic behind the closed end of the pocket, and on each side of it
 HALL_OVERHANG = 0.3                # [design] the leg end of the sensor body stands this far out over the edge of the post,
-                                   # so that the legs can be bent down anywhere from 1 mm behind the body
+                                   # so that the legs can be bent down anywhere from 1.5 mm behind the body
 HALL_LEG_BEND = 2.0                # [design] where the legs are bent down, from the body (anything from 1.5 to 3 mm fits)
 HALL_LEG_DROP = 4.0                # [design] length of leg below the bend: the wires are soldered to this part
 HALL_CABLE_HOLE = (8.0, 3.0, 4.5)  # [design] hole in the back wall for the three wires: toward the partition from the sensor,
@@ -319,7 +319,8 @@ LID_LIP = (1.2, 3.0, 0.3)          # [design] lip under the lid: thickness, dept
 LID_KEY_SIDE = 0.4                 # [design] room each side of the tongue in the slot: more than the lip has, so the lip places the lid
 LID_KEY_FACE = 0.5                 # [design] room between the tongue and the front face of the core block (the lid shifts 0.3 mm on its lip)
 LID_KEY_OVER_LENS = 1.5            # [design] the tongue ends this far above the head of the objective
-LID_KEY_OVER_BLOCK = 0.6           # [design] room between the top of the core block and the skirt: the lid rests on the walls, never on the block
+LID_KEY_OVER_BLOCK = 0.6           # [design] room between the top of the core block and the skirt: the lid rests on the walls, never on the block.
+                                   # This room and LID_KEY_SIDE leave a straight channel beside each edge of the tongue (cad/README.md)
 LID_KEY_SKIRT = (3.0, 4.0)         # [design] the skirt: its thickness, and how far it reaches past each side of the slot
 
 

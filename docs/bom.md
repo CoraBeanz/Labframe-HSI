@@ -35,8 +35,9 @@ Every build also needs **PTFE thread tape** (plumber's tape, about $2): one turn
 | Edmund 54-652 long-pass filter, GG-495, 12.5 mm | Order-sorting filter | |
 | 500 lines/mm grating film | Grating | A piece about 15 × 15 mm. |
 | NEMA 8 stepper (StepperOnline 8HS11-0204S) with the printed mirror clamp, the 20 × 20 × 3 mm mirror and the 5 mm magnet | Scan mirror | Used exactly as it is. The clamp's STL is in [`cad/stl/reused/`](../cad/stl/reused/) in case it needs reprinting. |
-| A3144 hall sensor on its small breakout board | Mirror homing | Its leads pass through the wall of the old housing, so either that wall is cut away or the sensor is unsoldered from the board and soldered back. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
-| Scan controller board (ESP32-DevKitC, TMC2209) and the 12 V supply | Mirror controller | Firmware unchanged. Plugs into the PC by USB. |
+| A3144 hall sensor: one bare part from the pack the previous build bought | Mirror homing | No circuit board. Three wires are soldered to its legs by hand, and it is glued into a pocket in the base. A sensor already built into the old housing stays there. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
+| ESP32 board (ESP32-DevKitC), TMC2209 driver module (BIGTREETECH V1.3) and the 12 V supply with its screw-terminal adapter | Mirror controller | Wired on a breadboard, so no board has to be ordered ([assembly.md, section 9](assembly.md#9-controller-on-a-breadboard)). The previous build's own controller board works as well, if you have it. Firmware unchanged. Plugs into the PC by USB. |
+| Breadboard, jumper wires, two 10 kΩ resistors, one 1 kΩ resistor, one 100 µF 25 V electrolytic capacitor | The controller's small parts | The previous build's parts list has them as owned but not checked. Look before you start. |
 | Halogen work light, CFL bulb, white PTFE sheet | Light and calibration | |
 | Neon tester | Not used by any step here | Its lines between 585 and 725 nm can add points to the wavelength scale later. |
 
@@ -66,11 +67,12 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 - 2.5 mm hex key with a long arm (the core block's hold-down screws sit 28 mm down their holes), and a 1.5 mm key for M2.
 - Calipers.
 - A sharp knife, for paring raised spots and scraping a tight fit, and a piece of fine sandpaper.
-- Kapton tape for the grating film and for tidying the hall sensor cable.
-- For the hall sensor: tweezers or long-nose pliers to lower it in, a drop of CA glue or hot glue for its board, a magnifier, and a strip of card or plastic 0.8 to 0.9 mm thick. To unsolder it from the old housing, solder, and desoldering braid or a solder sucker. If you cut it free instead, a small saw and a sharp knife. If it was never soldered to its board, solder, and side cutters for its leads.
-- A multimeter: to test the hall sensor's three lines for a short before it is plugged in ([assembly.md](assembly.md), section 3), and for the scan controller's first power-up ([first_light.md](first_light.md), section D1). With it, a small screwdriver for the driver's potentiometer and a female jumper wire to hold the meter's ground probe on the controller board.
+- Kapton tape for the grating film.
+- For the hall sensor: thin stranded wire in three colours (about half a metre of each), heat-shrink tube about 1.5 mm across, two small cable ties, CA glue of the gel kind, nail varnish to cover the bare legs (the CA gel does it too), solder and an iron with a fine tip, flat-nosed pliers, side cutters, a wire stripper, tweezers and a magnifier.
+- For the controller: a few header pins or short pieces of solid wire, to solder to the ends of stranded wires so that they stay in the breadboard.
+- A multimeter: to test the hall sensor's three wires for a short before they touch the controller ([assembly.md](assembly.md), section 3), to find the motor's two coils (section 9), and for the scan controller's first power-up ([first_light.md](first_light.md), section D1). With it, a small screwdriver for the driver's potentiometer. On the previous build's controller board, also a female jumper wire to hold the meter's ground probe.
 - Two strips of card 0.5 mm thick, to set the mirror clamp's height on the shaft ([assembly.md](assembly.md), section 10).
-- A fine file, only if the hall sensor's board or the motor's screws have to be shortened.
+- A fine file, only if the motor's screws have to be shortened.
 - A torch, to look into the port.
 - A 4 mm drill, only if a hold-down screw of the core block will not start.
 - For the optional blade slit only: a 9 mm snap-off blade, CA glue, a 0.05 mm feeler gauge, a vice or two pairs of flat-nosed pliers to break the blade pieces off square, and eye protection.

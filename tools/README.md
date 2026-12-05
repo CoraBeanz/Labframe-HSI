@@ -9,6 +9,7 @@ Two programs are involved:
 | The optics scripts and the pictures | Python with Optiland, NumPy, Matplotlib and PyVista | Python 3.12 and 3.13, Optiland 0.6.3, PyVista 0.49 |
 | The CAD build | FreeCAD's own command-line Python | FreeCAD 1.1 |
 | The overhang survey of the STL files, optional | Python with NumPy, SciPy and trimesh | trimesh 5.2, SciPy 1.18 |
+| The two drawings of the assembly page, optional | Python with Matplotlib | Matplotlib 3.11 |
 
 Running the instrument itself needs neither of them. For the camera and the mirror, `pip install opencv-python pyserial numpy` is enough: see [docs/first_light.md](../docs/first_light.md).
 
@@ -105,10 +106,10 @@ python tools/overhang_survey.py --cell 0.1 cad/stl/core_block.stl
 python tools/overhang_survey.py --all cad/stl/base.stl
 ```
 
-The second line is for the core block, which prints at 0.1 mm layers. A line of the list looks like this one, the underside of the hall sensor's shelf in `base.stl`:
+The second line is for the core block, which prints at 0.1 mm layers. A line of the list looks like this one, the top of the scan window in `base.stl`:
 
 ```
-underside at  11.00  bridge   82.9 mm2  reach  7.60 mm  span  15.2 mm  along  90 deg  x [-54.2, -48.8]  y [-10.0, 4.6]
+underside at  38.00  bridge         70.8 mm2  reach 12.00 mm  span  24.0 mm  along   0 deg  x [-55.4, -32.0]  y [27.2, 30.0]
 ```
 
 | Word | Meaning |
@@ -127,3 +128,18 @@ Two limits to know:
 - Single-layer patches under 1 mm² that reach less than 0.6 mm are left out, because the staircase of an ordinary chamfer makes thousands of them. That also hides an overhang that is steeper than 45° but narrow (under about 5 mm wide), however tall it is. `--all` lists those too.
 
 The script finds the places worth looking at. It does not replace a slicer's preview.
+
+## The two drawings of the assembly page
+
+[`draw_diagrams.py`](draw_diagrams.py) draws the two pictures of [docs/assembly.md](../docs/assembly.md) that are not views of the CAD model, and writes them to [`docs/img/`](../docs/img/):
+
+| File | What it shows |
+|---|---|
+| `hall_make.png` | How the hall sensor is made from the bare part and three wires, and where it sits |
+| `wiring.png` | The controller on a breadboard, pin by pin |
+
+```
+python tools/draw_diagrams.py
+```
+
+It needs Matplotlib only. The sizes in the first drawing come from the `HALL_` values in `parameters.py`, so run it again after a change to one of them. The pins and the wire colours of the second are written into the script. They are those of the wiring table in section 9 of the assembly page, which is the previous build's: change one and the other with it.

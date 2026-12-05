@@ -16,7 +16,7 @@ A flat mirror on a small stepper motor, sitting at 45° in front of the first le
 
 Turning the mirror by an angle swings the view by twice that angle. The motor is driven at 32 microsteps, so one microstep turns the mirror 0.056° and the view 0.1125°. Scanning moves two microsteps per line, 0.225°, which is just under the thickness of one line (0.24°, see the slit below). A full scan of ±20° is 179 lines: every second position from −178 to +178.
 
-The mirror, its clamp, the motor, the magnet and hall sensor for homing, and the controller all come from the previous build unchanged.
+The mirror, its clamp, the motor and the magnet come from the previous build unchanged, and so do the controller's circuit and its firmware. The hall sensor that finds the mirror's starting angle is a bare one of the same type, with three wires soldered to it.
 
 ### 2. Objective lens (12 mm)
 

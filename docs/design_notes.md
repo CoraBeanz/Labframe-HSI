@@ -21,7 +21,7 @@ Why the instrument is the way it is. [how_it_works.md](how_it_works.md) explains
 | The camera lens is the aperture stop | No extra stop part is needed. The spectrograph accepts f/3.2 from the slit and the f/2 objective fills that. There is plenty of room along the slit. Across it there is about 5% to spare at the red end of the spectrum, where the accepted cone leans off the axis. So a small pupil mismatch costs little. | A printed stop washer on the objective, as in the previous build. |
 | 500 lines/mm film grating | Owned. Puts 507 to 961 nm on the sensor at 0.36 nm per pixel. | A 300 lines/mm glass grating is an optional upgrade, see below. |
 | GG-495 long-pass filter | Owned. As designed, it keeps second-order light off the sensor over the whole range. How much is in hand is in the tolerance section below. | |
-| Stepper-driven scan mirror, reused whole | Motor, clamp, mirror, magnet, hall sensor, controller board and firmware all exist. The firmware talks plain text over USB, so a PC can drive it. | The galvo kit: it needs a ±15 V supply and an analog drive signal, and its mirrors are small. It can come later if speed matters. |
+| Stepper-driven scan mirror, reused whole | Motor, clamp, mirror, magnet, hall sensor, the controller's parts and its firmware all exist. The firmware talks plain text over USB, so a PC can drive it. | The galvo kit: it needs a ±15 V supply and an analog drive signal, and its mirrors are small. It can come later if speed matters. |
 | Arducam B0332 (OV9281) as the sensor | Mono, global shutter, shows up on a PC as an ordinary USB camera. | The previous camera needed the Jetson. |
 
 ## Numbers
@@ -59,7 +59,9 @@ These are the rules the printed parts follow. They are the answer to "shaky tole
 8. **Nothing needs supports**, and each part prints in the orientation that makes its important surfaces accurate. Both lens threads print standing upright.
 9. **A fit coupon comes first.** Printers differ in how tight they make a fine thread. The coupon has three thread clearances to try, and the core block is provided in all three.
 10. **Screws that get undone go into brass inserts**, not into plastic.
-11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, if the hall sensor's piece cannot be put on, or if an STL is not one closed surface. It writes no part file unless every check passes. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
+11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, if the hall sensor or the core block with its two lenses cannot be lowered into place, or if an STL is not one closed surface. It writes no part file unless every check passes. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
+12. **The core block goes in whole.** Both lenses, the slit and its clamp are put into the block on the bench, where they are easy to reach, and the block is then lowered onto its pad. The head of the objective comes down a slot in the partition, and a key on the lid closes the slot above it. With the lid and the scan head off, the block comes out again the same way, and its lenses keep their focus.
+13. **Nothing is sent out to be made.** The hall sensor is a bare part with three hand-soldered wires, glued into a pocket in the base, and the controller is built on a breadboard.
 
 ## Adjustments
 
@@ -120,6 +122,7 @@ This is an estimate, good to a factor of two or three. The sensor's sensitivity 
 - Print everything in black, matte if you have it.
 - The filter and the grating sit in slots in one wall that closes off the camera compartment, and the lid has a curtain that overlaps the top of that wall.
 - A field mask in front of the slit and a narrow bore behind it keep the objective's unused light out.
+- The slot in the partition, which lets the core block go in with its objective, is closed by the block's own front face and by a key on the lid. A straight channel 0.4 mm wide and 0.6 mm high stays open beside each edge of the key. A ray trace by an independent reader puts the light that reaches the grating wall this way at less than a millionth of what the slit passes, and at one part in 70 000 with the lid at the worst end of its play ([design_report.md](design_report.md#105-the-ninth-revision), section 10.5).
 
 ## What is reused from the previous build
 
@@ -130,8 +133,9 @@ This is an estimate, good to a factor of two or three. The sensor's sensitivity 
 | Commonlands CIL161, 16 mm f/2 | Camera lens |
 | Edmund 54-652 GG-495 filter, 12.5 mm | Order-sorting filter |
 | 500 lines/mm grating film | Grating |
-| NEMA 8 stepper, printed mirror clamp, 20 × 20 × 3 mm mirror, 5 mm magnet, A3144 hall sensor and its breakout | Scan mirror, unchanged |
-| Scan controller board (ESP32, TMC2209, 12 V supply) and its firmware | Scan controller, unchanged |
+| NEMA 8 stepper, printed mirror clamp, 20 × 20 × 3 mm mirror, 5 mm magnet | Scan mirror, unchanged |
+| A3144 hall sensor, a bare one from the pack | Mirror homing, with three wires soldered to its legs and no board |
+| ESP32 board, TMC2209 driver module, 12 V supply, and the firmware | Scan controller: the same circuit on a breadboard, firmware unchanged |
 | M3 and M2 heat-set inserts and screws | Fasteners |
 
 Not used: the galvo kit, the two uxcell M12 holders, the Jetson and its camera.

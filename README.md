@@ -2,7 +2,7 @@
 
 A small, 3D-printable hyperspectral line-scan camera that sits on the bench and looks at a robot arm (an SO-101) and the things around it. It records a spectrum from 507 to 961 nm for every point of the scene.
 
-It is built to be easy to put together. Two lenses and the slit sit in one printed bore, every part has one face it seats on, and only five things are ever adjusted. It reuses the lenses, filter, grating film, mirror, motor and controller of the [previous build](https://github.com/CoraBeanz/linescan-hyperspectral-splatting). The only part that has to be bought is a 50 µm slit.
+It is built to be easy to put together. Two lenses and the slit sit in one printed bore, every part has one face it seats on, and only five things are ever adjusted. It reuses the lenses, the filter, the grating film, the mirror and its motor of the [previous build](https://github.com/CoraBeanz/linescan-hyperspectral-splatting), and the parts and the firmware of its controller. The only part that has to be bought is a 50 µm slit, and nothing is sent out to be made: the hall sensor gets three wires soldered on by hand, and the controller is built on a breadboard.
 
 ![Top view cut through the optical axis, with the light path drawn in and the parts named](cad/renders/section_top.png)
 
@@ -16,7 +16,8 @@ It is built to be easy to put together. Two lenses and the slit sit in one print
 | Printable parts, modelled in FreeCAD, with a clearance check | done |
 | Order list, print list, assembly and alignment notes | done |
 | Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then five checks of the newest fixes, each of the fixes the one before it led to | done: 204 findings, none a blocker. The last two checks found five and eight, all minor |
-| Printed and assembled | not yet |
+| Changes asked for with the first prints in hand: the core block goes in with both lenses in it, the hall sensor needs no circuit board, the controller is built on a breadboard. The new base and lid were checked by three independent readers | done: 13 points, none asks for a reprint |
+| Printed and assembled | printing has started |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
 The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole design in one document, with how it was checked and what is still open, is in [docs/design_report.md](docs/design_report.md).
@@ -42,7 +43,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 2. **Measure two things** before printing: [docs/measure_first.md](docs/measure_first.md).
 3. **Order the slit**: [docs/bom.md](docs/bom.md) lists what to buy and what you already own.
 4. **Print**: [cad/PRINT_LIST.md](cad/PRINT_LIST.md), starting with the small fit coupon.
-5. **Assemble**: [docs/assembly.md](docs/assembly.md).
+5. **Assemble**: [docs/assembly.md](docs/assembly.md), twelve steps with a picture for each.
 6. **First light, focus and scanning**: [docs/first_light.md](docs/first_light.md).
 
 The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md). The math behind the optics, derived step by step, is a paper: [docs/pdf/Labframe-HSI_optics_math.pdf](docs/pdf/Labframe-HSI_optics_math.pdf).
@@ -69,10 +70,12 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   PRINT_LIST.md        what to print and how (written by build.py)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, design report (index in docs/README.md)
+  img/                 the two drawings of the assembly page: the hall sensor and the controller's wiring
   optics_math/         the math of the optics as a paper: its source, and the scripts that make its numbers and figures
   pdf/                 the documents that are kept as a PDF: the optics math paper and the design report
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
+  draw_diagrams.py     draws the two drawings in docs/img/
 ```
 
 Each folder has its own README: [docs/](docs/README.md), [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).
@@ -93,7 +96,7 @@ python cad/render.py
 
 For the 300 lines/mm version, set `HSI_GRATING=300` and run `model.py`, `margins.py`, `build.py` and `render.py` once more.
 
-`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor's piece cannot be put on, or if an STL is not a closed surface. It runs those checks before it writes anything, so the files in `cad/stl/` are always those of a build that passed. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
+`build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor or the core block with its two lenses cannot be lowered into place, or if an STL is not a closed surface. It runs those checks before it writes anything, so the files in `cad/stl/` are always those of a build that passed. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
 
 ## What this is not
 

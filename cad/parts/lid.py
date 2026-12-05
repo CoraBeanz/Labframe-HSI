@@ -17,8 +17,11 @@ def key(xs):
     A tongue fills the slot from the top down to just above the head of the lens, with the
     same lead-in shoulders as the slot. Below the top of the core block it runs in front of
     the block's front face, which closes the slot there. Behind the partition a skirt, wider
-    than the slot, reaches down to just above the block, so that light which gets through
-    the gaps beside the tongue meets plastic and has to turn twice to get any further."""
+    than the slot, reaches down to just above the block. Light that gets through the gaps
+    beside the tongue above the skirt's lower edge meets the skirt, and has to turn once to
+    get any further. Between the top of the block and the skirt a straight channel stays
+    open beside each edge of the tongue, LID_KEY_SIDE wide and LID_KEY_OVER_BLOCK high. With
+    the motor plate on, it looks only at the edge of that plate (cad/README.md)."""
     zt = P.WALL_TOP
     top = zt + 0.5                                  # into the slab
     r, lead = P.PARTITION_SLOT_W / 2, P.PARTITION_SLOT_LEAD
