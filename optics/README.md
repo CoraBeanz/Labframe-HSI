@@ -14,6 +14,8 @@ The optical design of the spectrograph as five small Python scripts. They read e
 
 The formulas behind these results are derived in [docs/optics_math/](../docs/optics_math/README.md). Its script `derivations.py` works the same numbers out in closed form and checks them against the files in `results/`.
 
+**To learn how the design works by running it, start with the notebook [`walkthrough.ipynb`](walkthrough.ipynb).** It follows the light one part at a time with a few lines of Python for each, builds the instrument in Optiland step by step, and tests the result. See [The walkthrough notebook](#the-walkthrough-notebook) below.
+
 ## Running them
 
 From the repository root:
@@ -26,7 +28,35 @@ python optics/pupil_sensitivity.py
 python optics/margins.py
 ```
 
-For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland). `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget, the pupil check and the margins read its summary file. `pupil_sensitivity.py` and `margins.py` need Optiland too. `pupil_sensitivity.py` is the slow one, a minute or two, because it traces a grid of 400 by 400 rays for each of its cases.
+For the 300 lines/mm grating set `HSI_GRATING=300` first (see [tools/README.md](../tools/README.md) for how on Windows). `model.py` needs [Optiland](https://github.com/HarrisonKramer/optiland), version 0.6 or newer. `scan_geometry.py` needs only NumPy and Matplotlib, and `light_budget.py` needs nothing beyond Python. Run `model.py` first: the light budget, the pupil check and the margins read its summary file. `pupil_sensitivity.py` and `margins.py` need Optiland too. `pupil_sensitivity.py` is the slow one, a minute or two, because it traces a grid of 400 by 400 rays for each of its cases.
+
+## The walkthrough notebook
+
+[`walkthrough.ipynb`](walkthrough.ipynb) is a Jupyter notebook in four parts. GitHub shows it with all its plots, so it can be read without running anything.
+
+| Part | What it does |
+|---|---|
+| 1. The design | Scan mirror, objective and slit, collimator, grating, camera lens and sensor: one small function for each, then all of them in a chain. Scale, smile, keystone and spectral resolution come out of that chain |
+| 2. Testing the math | The same instrument built in Optiland from eight surfaces and compared with the functions of part 1, then the full model of `model.py` for the light along the line, and the automatic checks of `derivations.py` |
+| 3. Testing the design | What a small error in the build does, where second-order light begins, and how much light there is |
+| 4. What the sensor should show | Simulated frames for a fluorescent lamp and a halogen lamp, and six things to check on the first real frames |
+
+To run it, from the repository root:
+
+```
+pip install numpy matplotlib optiland jupyterlab
+jupyter lab optics/walkthrough.ipynb
+```
+
+It takes about half a minute from top to bottom and writes no files. It reads `parameters.py`, `model.py`, `light_budget.py`, `docs/optics_math/derivations.py` and the files in `results/`, and it stops with an error if its own numbers and those disagree. It is written for the 500 lines/mm film.
+
+The plots stored in the notebook are those of the design as it stands. After a change to an optical value in `parameters.py`, run the scripts above first and then run the notebook again in place:
+
+```
+jupyter nbconvert --to notebook --execute --inplace optics/walkthrough.ipynb
+```
+
+Sentences in the notebook that quote a number (for example "4 to 9 pixels") are written by hand, so read them against the new output after such a change.
 
 ## The layout
 

@@ -12,6 +12,7 @@ Read them in this order the first time. After that each one stands on its own.
 | [first_light.md](first_light.md) | The first spectrum, the four focus and alignment steps, the scan mirror and its controller, and the list of code to write |
 | [design_notes.md](design_notes.md) | Why each choice was made, the numbers, the tolerances |
 | [optics_math/](optics_math/README.md) | The math of the optical design as a paper: every number derived step by step and compared with the ray trace. The PDF is [pdf/Labframe-HSI_optics_math.pdf](pdf/Labframe-HSI_optics_math.pdf) |
+| [../optics/walkthrough.ipynb](../optics/walkthrough.ipynb) | The same optics as a Jupyter notebook to run and change: the design one part at a time, its tests against the ray tracer, and what the sensor should show |
 | [plan.md](plan.md) | The steps of the project and where each one stands |
 | [design_report.md](design_report.md) | Everything in one document: the design, how it was checked, what the reviews found, and what is still open |
 

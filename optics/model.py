@@ -95,7 +95,7 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None, coll_aperture_
     surfaces = []
 
     def add(**kw):
-        o.add_surface(index=len(surfaces), **kw)
+        o.surfaces.add(index=len(surfaces), **kw)
         surfaces.append(kw.get("comment", ""))
 
     add(thickness=P.SCENE_DIST + s_img, comment="scene")     # SCENE_DIST is measured from the objective
@@ -125,12 +125,12 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None, coll_aperture_
         comment="sensor")
 
     o.set_aperture("float_by_stop_size", 2 * STOP_OVERFILL_R)
-    o.set_field_type("object_height")
+    o.fields.set_type("object_height")
     slit_half = P.SENSOR_H / 2 * P.COLL_F / P.CAM_F if slit_half is None else slit_half
     scene_half = slit_half * P.SCENE_DIST / s_img
-    o.add_field(y=0.0, x=0.0)
-    o.add_field(y=0.0, x=scene_half)
-    o.add_wavelength(P.CENTER_WAVELENGTH_NM * 1e-3, is_primary=True)
+    o.fields.add(y=0.0, x=0.0)
+    o.fields.add(y=0.0, x=scene_half)
+    o.wavelengths.add(P.CENTER_WAVELENGTH_NM * 1e-3, is_primary=True)
 
     info = dict(theta=theta, s_img=s_img, slit_half=slit_half, scene_half=scene_half,
                 period=period, surfaces=surfaces, arm_lens=arm_lens, arm_sensor=arm_sensor,
@@ -142,7 +142,7 @@ def build(objective="CIL122", lpmm=None, order=1, slit_half=None, coll_aperture_
 # Tracing helpers
 # --------------------------------------------------------------------------
 def _sensor_frame(o, info):
-    sg = o.surface_group
+    sg = o.surfaces
     cs = sg.surfaces[-1].geometry.cs
     th = info["theta"]
     x = np.asarray(sg.x[-1], dtype=float).ravel()
@@ -178,7 +178,7 @@ def throughput(o, info, hx, wl_um, n=64):
 
 def footprints(o, info, hx_list, wl_list, n=40):
     """Largest radius reached on each surface by rays that make it to the sensor."""
-    sg = o.surface_group
+    sg = o.surfaces
     worst = {}
     for hx in hx_list:
         for wl in wl_list:
@@ -378,7 +378,7 @@ def figures(out, extra, tag):
     # 1. layout: top view, rays for three wavelengths ------------------------
     o, info = build(lpmm=out["grating_lpmm"])
     fig, ax = plt.subplots(figsize=(11, 4.6), dpi=150)
-    sg = o.surface_group
+    sg = o.surfaces
     for w in (use_lo + 10, out["center_wavelength_nm"], use_hi - 10):
         o.trace(Hx=0.0, Hy=0.0, wavelength=w * 1e-3, num_rays=9, distribution="line_y")
         _, _, ok = _sensor_frame(o, info)
@@ -465,7 +465,7 @@ def export_rays(out, tag):
     slit, Y toward the front, Z up), for cad/render.py to draw over the model.
     The path is folded at the scan mirror, which the ray trace leaves out."""
     o, info = build(lpmm=out["grating_lpmm"])
-    sg = o.surface_group
+    sg = o.surfaces
     use_lo, use_hi = out["usable_band_nm"]
     n_surf = len(info["surfaces"])
     k_first = 1                                   # first surface after the scene
