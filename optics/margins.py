@@ -156,7 +156,7 @@ def openings(summary, n=200):
     """Clearance between the rays that reach the sensor and three openings that are not in the model."""
     lo, hi = summary["band_on_sensor_nm"]
     o, info = M.build()
-    sg = o.surface_group
+    sg = o.surfaces
     k = {name: i for i, name in enumerate(info["surfaces"])}
     last_before_slit = max(k["objective"], k["objective pupil"])
     worst = dict(mask_along=0.0, mask_across=0.0, bore=0.0, rear_hole=0.0)
@@ -190,7 +190,7 @@ def overfill(summary, n=200):
     the slit and the camera lens clipped it."""
     lo, hi = summary["band_on_sensor_nm"]
     o, info = M.build()
-    sg = o.surface_group
+    sg = o.surfaces
     radius = {"collimator": P.COLL_F / P.COLL_FNUM / 2, "wall opening": P.GWALL_FRONT_D / 2,
               "filter": P.FILTER_D / 2 - 0.4, "baffle": P.BAFFLE_D / 2, "grating": P.CART_APERTURE_D / 2}
     k = {name: i for i, name in enumerate(info["surfaces"])}
