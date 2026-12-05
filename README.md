@@ -43,7 +43,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 2. **Measure two things** before printing: [docs/measure_first.md](docs/measure_first.md).
 3. **Order the slit**: [docs/bom.md](docs/bom.md) lists what to buy and what you already own.
 4. **Print**: [cad/PRINT_LIST.md](cad/PRINT_LIST.md), starting with the small fit coupon.
-5. **Assemble**: [docs/assembly.md](docs/assembly.md), twelve steps with a picture for each.
+5. **Assemble**: [docs/assembly.md](docs/assembly.md), twelve steps with a picture for each. The same as a PDF for the bench: [docs/pdf/Labframe-HSI_assembly_guide.pdf](docs/pdf/Labframe-HSI_assembly_guide.pdf).
 6. **First light, focus and scanning**: [docs/first_light.md](docs/first_light.md).
 
 The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md). The math behind the optics, derived step by step, is a paper: [docs/pdf/Labframe-HSI_optics_math.pdf](docs/pdf/Labframe-HSI_optics_math.pdf).
@@ -72,10 +72,11 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
 docs/                plan, explanation, order list, assembly, first light, design report (index in docs/README.md)
   img/                 the two drawings of the assembly page: the hall sensor and the controller's wiring
   optics_math/         the math of the optics as a paper: its source, and the scripts that make its numbers and figures
-  pdf/                 the documents that are kept as a PDF: the optics math paper and the design report
+  pdf/                 the documents that are kept as a PDF: the optics math paper, the assembly guide and the design report
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
   draw_diagrams.py     draws the two drawings in docs/img/
+  pdf/                 turns the assembly page and the design report into the PDFs in docs/pdf/
 ```
 
 Each folder has its own README: [docs/](docs/README.md), [optics/](optics/README.md), [cad/](cad/README.md), [tools/](tools/README.md).

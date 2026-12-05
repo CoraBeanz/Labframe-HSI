@@ -721,6 +721,7 @@ That makes 204. Every other sentence of the five corrections agrees with its sou
 - **What the build does not test.** That the lid's key closes the slot, and that the hall sensor stays within reach of the magnet. Both were measured once, by the readers of section 10.5. A lid without its tongue, or a post made too low, would pass `build.py`.
 - **The lid's key in a real print.** As drawn it is clear everywhere. With the lid at the end of its play and one part 0.2 mm off it is not, and the lid step says what to scrape (section 10.5).
 - **The breadboard controller.** Its connections are the previous build's own wiring table, row for row. The advice around them is not from the old pages: which rails to use, a second breadboard under a wide ESP32 board, soldered pins on stranded wires. None of it was built here.
+- **The new assembly page.** It was written after the reviews. The three readers of section 10.5 read the base and the lid, not the page, so no independent reader has gone through its steps yet.
 - **The hall sensor without its capacitor.** The old breakout board had a capacitor across the sensor's supply. The bare sensor has none, at the end of about half a metre of wire. Whether that ever matters is not known (section 10.5).
 - **The build script on Windows.** Its messages and error codes for a wrong value were tried with FreeCAD on Linux only.
 - **The corrections for the eight findings of the last read.** They were checked while they were made, but no reviewer has seen them (section 10.3).
@@ -971,9 +972,13 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, this report
   README.md            the pages in reading order
+  img/                 the two hand diagrams of the assembly page
+  optics_math/         the math of the optics as a paper, with the scripts for its numbers and figures
+  pdf/                 the PDFs: the optics math paper, the assembly guide and this report
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
   draw_diagrams.py     draws the two hand diagrams of the assembly page (docs/img/)
+  pdf/                 turns the assembly page and this report into the PDFs in docs/pdf/
 ```
 
 | To read about | Go to |
@@ -1028,6 +1033,8 @@ Along the camera arm, measured from the centre of the grating:
 | CAD | FreeCAD 1.1.3, scripted in Python and run from the command line |
 | Pictures | PyVista 0.49 |
 | Mesh and overhang checks | trimesh, with [`tools/overhang_survey.py`](../tools/overhang_survey.py) |
+| The two hand diagrams of the assembly page | Matplotlib, with [`tools/draw_diagrams.py`](../tools/draw_diagrams.py) |
+| The PDFs of the assembly guide and of this report | pandoc and headless Chromium, with [`tools/pdf/build.py`](../tools/pdf/build.py) |
 
 The order of the work:
 
@@ -1052,7 +1059,7 @@ The order of the work:
 19. Those five corrections were read by two more readers: the last read of section 10.3. Its eight findings, all minor once the one rated major had its second opinion, were checked and corrected. No code and no part changed, and this report was revised an eighth time.
 20. The first parts were printed, and the bench showed two things to change: the block could not be lowered in with its objective, and nothing should have to be sent out to be made. The partition got its slot, the lid its key, and the hall sensor a seat that needs no board. Both grating versions were rebuilt. Three independent readers checked the new base and lid (section 10.5), and the print files were compared with a fresh build. The pictures were drawn again, one for each step of the assembly, the assembly page was written again, the controller moved onto a breadboard, and this report was revised a ninth time.
 
-The code is about 4400 lines of Python, and the scripts of the optics math paper are 1500 more. All the pictures and most of the numbers in the documents are written by those scripts, so they can be reproduced with the commands in the top-level [README](../README.md#changing-something). A few numbers are worked out by hand from those results, such as where the zero order lands (6.2 mm) and the fractions of a turn in the tolerance table of section 5.9.
+The code is about 4900 lines of Python, and the scripts of the optics math paper are 1500 more. All the pictures and most of the numbers in the documents are written by those scripts, so they can be reproduced with the commands in the top-level [README](../README.md#changing-something). A few numbers are worked out by hand from those results, such as where the zero order lands (6.2 mm) and the fractions of a turn in the tolerance table of section 5.9.
 
 The work was published on the branch `claude/project-thread-l4vshu`. The repository was empty when the work started, so that branch became its default branch and there was nothing to open a pull request against.
 

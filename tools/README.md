@@ -10,6 +10,7 @@ Two programs are involved:
 | The CAD build | FreeCAD's own command-line Python | FreeCAD 1.1 |
 | The overhang survey of the STL files, optional | Python with NumPy, SciPy and trimesh | trimesh 5.2, SciPy 1.18 |
 | The two drawings of the assembly page, optional | Python with Matplotlib | Matplotlib 3.11 |
+| The PDFs of the assembly guide and the design report, optional | pandoc, Node.js with Playwright, Python with Pillow | pandoc 3.1, Node.js 22, Playwright 1.63, Pillow 13 |
 
 Running the instrument itself needs neither of them. For the camera and the mirror, `pip install opencv-python pyserial numpy` is enough: see [docs/first_light.md](../docs/first_light.md).
 
@@ -143,3 +144,27 @@ python tools/draw_diagrams.py
 ```
 
 It needs Matplotlib only. The sizes in the first drawing come from the `HALL_` values in `parameters.py`, so run it again after a change to one of them. The pins and the wire colours of the second are written into the script. They are those of the wiring table in section 9 of the assembly page, which is the previous build's: change one and the other with it.
+
+## Making the PDFs
+
+Two pages are also kept as a PDF in [`docs/pdf/`](../docs/pdf/README.md): the assembly page, as a guide for the bench, and the design report. [`pdf/build.py`](pdf/build.py) makes both:
+
+```
+python tools/pdf/build.py                              # both
+python tools/pdf/build.py guide                        # only the assembly guide
+python tools/pdf/build.py report --date "5 December 2026"
+python tools/pdf/build.py --keep pdf_work              # keeps the HTML and a picture of every page
+```
+
+It needs [pandoc](https://pandoc.org), Pillow (`pip install pillow`), and Node.js with Playwright and its browser (`npm install playwright`, then `npx playwright install chromium`). With `--keep` it also needs `pdftoppm` from Poppler, and NumPy.
+
+| Script | What it does |
+|---|---|
+| `pdf/guide_html.py` | Lays out `docs/assembly.md` for landscape pages: each picture across the page, the steps in two columns under it, the checklists in three |
+| `pdf/report_html.py` | Lays out `docs/design_report.md` for upright pages in one column, with a list of contents |
+| `pdf/print.js` | Prints an HTML file to a letter-size PDF with headless Chromium, with a footer and page numbers |
+| `pdf/sheets.py` | Puts the pictures of the pages on contact sheets, and lists the pages that are more than a fifth empty |
+
+The date goes into the footer, and for the guide also under its title. The links in both PDFs lead to the pages on GitHub.
+
+**Look through the pages before a PDF is published.** Run it with `--keep`, and open the contact sheets in `<folder>/guide_pages/` and `<folder>/report_pages/`. A picture that no longer fits beside its text moves to the next page and leaves a gap. The height each picture may take is set near the top of the two layout scripts (`MAX_H`), and `guide_html.py` also lists which sections start a new page (`NEWPAGE`). After a change to a page, give the table in [`docs/pdf/README.md`](../docs/pdf/README.md) the new date and number of pages.
