@@ -45,7 +45,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 5. **Assemble**: [docs/assembly.md](docs/assembly.md).
 6. **First light, focus and scanning**: [docs/first_light.md](docs/first_light.md).
 
-The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md). The math behind the optics, derived step by step, is a paper: [docs/pdf/Labframe-HSI_optics_math.pdf](docs/pdf/Labframe-HSI_optics_math.pdf).
+The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md). The math behind the optics, derived step by step, is a paper: [docs/pdf/Labframe-HSI_optics_math.pdf](docs/pdf/Labframe-HSI_optics_math.pdf). The same optics as a Jupyter notebook to run and change is [optics/walkthrough.ipynb](optics/walkthrough.ipynb).
 
 ![Exploded view with every part named](cad/renders/exploded.png)
 
@@ -53,7 +53,7 @@ The reasons behind each design choice are in [docs/design_notes.md](docs/design_
 
 ```
 parameters.py        every dimension of the design, in one file
-optics/              the optical model (Optiland) and its results
+optics/              the optical model (Optiland), its results, and a notebook that walks through the design
   model.py             ray trace: wavelengths on the sensor, resolution, smile, light along the slit
   scan_geometry.py     does the mirror and its window pass the whole beam at every scan angle?
   light_budget.py      how many electrons per pixel to expect
@@ -92,6 +92,8 @@ python cad/render.py
 ```
 
 For the 300 lines/mm version, set `HSI_GRATING=300` and run `model.py`, `margins.py`, `build.py` and `render.py` once more.
+
+The optics paper and the optics notebook hold numbers and plots of their own. After a change to an optical value, [docs/optics_math/README.md](docs/optics_math/README.md) and [optics/README.md](optics/README.md#the-walkthrough-notebook) say how to remake them.
 
 `build.py` stops with an error if any two parts overlap, if the scan mirror cannot turn freely, if the hall sensor's piece cannot be put on, or if an STL is not a closed surface. It runs those checks before it writes anything, so the files in `cad/stl/` are always those of a build that passed. `scan_geometry.py` stops with an error if the mirror or its window clips the beam. Setup instructions for Windows are in [tools/README.md](tools/README.md).
 

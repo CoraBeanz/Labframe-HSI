@@ -6,7 +6,8 @@ Two programs are involved:
 
 | For | Needs | Tested with |
 |---|---|---|
-| The optics scripts and the pictures | Python with Optiland, NumPy, Matplotlib and PyVista | Python 3.12 and 3.13, Optiland 0.6.3, PyVista 0.49 |
+| The optics scripts and the pictures | Python with Optiland (0.6 or newer), NumPy, Matplotlib and PyVista | Python 3.12 and 3.13, Optiland 0.6.3, PyVista 0.49 |
+| The notebook [`optics/walkthrough.ipynb`](../optics/walkthrough.ipynb) | The same Python, plus JupyterLab or VS Code | Python 3.13, Optiland 0.6.3 |
 | The CAD build | FreeCAD's own command-line Python | FreeCAD 1.1 |
 | The overhang survey of the STL files, optional | Python with NumPy, SciPy and trimesh | trimesh 5.2, SciPy 1.18 |
 
@@ -32,6 +33,17 @@ python optics\scan_geometry.py
 python optics\light_budget.py
 python optics\margins.py
 ```
+
+### The notebook
+
+For [`optics/walkthrough.ipynb`](../optics/walkthrough.ipynb), add JupyterLab to the same environment and open the notebook from the repository folder:
+
+```
+pip install jupyterlab
+jupyter lab optics\walkthrough.ipynb
+```
+
+VS Code opens it as well. The notebook is for the 500 lines/mm film, so start it without `HSI_GRATING` set. [optics/README.md](../optics/README.md#the-walkthrough-notebook) says how to run it again after a change to the design.
 
 ### FreeCAD
 
