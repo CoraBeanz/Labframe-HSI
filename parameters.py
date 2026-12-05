@@ -191,7 +191,10 @@ CLAMP_HEEL = 0.6                   # [design] heel height: the clamp rocks on it
 
 # ---- partition and scan chamber (front-left of the base) ----
 X_PARTITION = X_BLOCK_FRONT - WALL_T             # front face of the partition wall
-PARTITION_HOLE_D = OBJ_HEAD_D + 1.4
+PARTITION_SLOT_W = OBJ_HEAD_D + 1.4              # [design] slot in the partition for the head of the objective: 0.7 mm of room each side.
+                                                 # Its bottom is round. It is open to the top, so that the core block goes in
+                                                 # with the objective already screwed into it
+PARTITION_SLOT_LEAD = 1.0                        # [design] the top of the slot is this much wider each side, at 45 degrees
 
 # Scan mirror: the motor, clamp, mirror and magnet of the previous build, unchanged.
 MIRROR = (20.0, 20.0, 3.0)         # [listing] piece cut from the 100 x 100 x 3 mm first-surface sheet
@@ -205,21 +208,21 @@ MAGNET = (5.0, 1.6)                # [measured in the last build] homing magnet,
 MAGNET_R = 8.0                     # [old CAD] magnet centre from the shaft axis, opposite the mirror
 HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall sensor when the mirror is turned this far
                                    # counter-clockwise (seen from above) from its 45 degree working angle
-HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body
-HALL_GAP = 1.0                     # [old CAD] magnet face to the face of the wall the sensor sits in (here: the shelf's top)
-HALL_SHELF_T = 2.5                 # [old CAD] wall the sensor sits in (the breakout board lies on its far side)
-HALL_POCKET_FLOOR = 0.6            # [design] plastic left under the sensor: three layers. The old sensor and board are 0.8 to
-                                   # 0.9 mm apart, so the shelf still slides in between if its underside (a bridge) sags a little
-HALL_BOARD_GAP = 0.9               # [old CAD] back of the sensor to the board, as the old CAD draws it. The old wall was 2.5 mm
-                                   # and its pocket 1.7 mm deep: a sensor pushed home in that pocket has 0.8 mm
+HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body: across the three legs, along them, thickness
+HALL_LEG_PITCH = 1.27              # [datasheet] between two legs
+HALL_GAP = 1.0                     # [old CAD] magnet face to the face of the wall the sensor sits in (here: the top of its post)
+# The sensor is a bare A3144 with three wires soldered to its legs: no circuit board. It lies in a pocket
+# in the top of a small post, printed face up, and its legs are bent down in front of the post.
+HALL_POCKET_DEPTH = 1.7            # [design] the pocket is 0.2 mm deeper than the sensor is thick, so its face ends up just below
+                                   # the top of the post. The old pocket was 1.7 mm deep as well [old CAD]
 HALL_POCKET_SIDE = 0.2             # [design] room each side of the sensor body in its pocket
-HALL_POCKET_LEAD_IN = 0.75         # [design] the mouth of the pocket is this much wider each side, at 45 degrees, so that the
-                                   # sensor finds its way in when the board is anywhere between the two ribs
-HALL_BOARD = (12.4, 14.0, 0.8)     # [old CAD] the old breakout board: along the slide (X), across (Y), thickness
-HALL_BOARD_LEAD = 2.4              # [old CAD] sensor centre to the end of the board that goes under the shelf
-HALL_SHELF_SHORT = 0.85            # [design] the shelf stops at least this far short of the lead end of the sensor body, so that
-                                   # the board drops in flat between the shelf and the corner post before it slides on.
-                                   # A board longer than 12.4 mm makes it stop shorter still (hall_table() in cad/parts/base.py)
+HALL_POST = (2.0, 2.5)             # [design] plastic behind the closed end of the pocket, and on each side of it
+HALL_OVERHANG = 0.3                # [design] the leg end of the sensor body stands this far out over the edge of the post,
+                                   # so that the legs can be bent down anywhere from 1 mm behind the body
+HALL_LEG_BEND = 2.0                # [design] where the legs are bent down, from the body (anything from 1.5 to 3 mm fits)
+HALL_LEG_DROP = 4.0                # [design] length of leg below the bend: the wires are soldered to this part
+HALL_CABLE_HOLE = (8.0, 3.0, 4.5)  # [design] hole in the back wall for the three wires: toward the partition from the sensor,
+                                   # its middle above the floor, diameter. It comes out just past the end of a table ear
 
 MOTOR_BODY = (20.3, 20.3, 28.0)    # [listing] StepperOnline 8HS11-0204S
 MOTOR_BOSS = (16.0, 1.5)           # [measured in the last build] the diameter. The height is a guess that nothing rests on: the hole for
@@ -253,8 +256,8 @@ PILASTER_WALL = 1.6                # [design] plastic round an insert on the fre
 _a = math.radians(45.0 - HOME_DEG)
 HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # hall sensor centre (magnet position at home)
 HALL_Y = SHAFT_Y - MAGNET_R * math.cos(_a)
-HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # top of the hall shelf. The sensor's face is level with it or just below
-HALL_FACE_Z = HALL_Z - HALL_SHELF_T + HALL_BOARD_GAP + HALL[2]   # with the board up against the shelf's underside: 0.1 mm below
+HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # top of the hall sensor's post
+HALL_FACE_Z = HALL_Z - HALL_POCKET_DEPTH + HALL[2]   # the sensor's face, with the sensor down on the floor of its pocket: 0.2 mm below
 
 # ---- grating wall (part of the base): filter slot, baffle, cartridge slot ----
 GWALL_GAP = 3.0                    # [design] collimator front to the wall (room if its back focus is longer)
@@ -311,6 +314,13 @@ M2_CLEAR = 2.4                     # [old CAD] as in the old lid's motor pad
 M2_HEAD = (4.2, 2.2)               # [old CAD] counterbore for an M2 socket head: diameter, depth
 LID_T = 2.4                        # [design]
 LID_LIP = (1.2, 3.0, 0.3)          # [design] lip under the lid: thickness, depth, clearance to the walls
+# The lid's key closes the slot in the partition above the objective. A tongue fills the slot, and behind the
+# partition a skirt, wider than the slot, reaches down to just above the core block.
+LID_KEY_SIDE = 0.4                 # [design] room each side of the tongue in the slot: more than the lip has, so the lip places the lid
+LID_KEY_FACE = 0.5                 # [design] room between the tongue and the front face of the core block (the lid shifts 0.3 mm on its lip)
+LID_KEY_OVER_LENS = 1.5            # [design] the tongue ends this far above the head of the objective
+LID_KEY_OVER_BLOCK = 0.6           # [design] room between the top of the core block and the skirt: the lid rests on the walls, never on the block
+LID_KEY_SKIRT = (3.0, 4.0)         # [design] the skirt: its thickness, and how far it reaches past each side of the slot
 
 
 def arm_vectors(theta_deg=None):

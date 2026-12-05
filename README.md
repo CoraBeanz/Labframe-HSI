@@ -39,7 +39,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 ## Where to start
 
 1. **Understand it.** [docs/how_it_works.md](docs/how_it_works.md) walks through the light path one part at a time, with the handful of formulas behind the numbers above.
-2. **Measure three things** before printing: [docs/measure_first.md](docs/measure_first.md).
+2. **Measure two things** before printing: [docs/measure_first.md](docs/measure_first.md).
 3. **Order the slit**: [docs/bom.md](docs/bom.md) lists what to buy and what you already own.
 4. **Print**: [cad/PRINT_LIST.md](cad/PRINT_LIST.md), starting with the small fit coupon.
 5. **Assemble**: [docs/assembly.md](docs/assembly.md).

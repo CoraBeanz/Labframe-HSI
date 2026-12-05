@@ -8,6 +8,7 @@ as they are. The clamp comes off the shaft to get the motor through the plate
 and goes back on with its top about 0.5 mm under the plate, which puts the
 middle of the mirror on the optical axis.
 """
+import Part
 from common import P, box, cut, cyl_x, cyl_z, fuse, check
 from FreeCAD import Vector as V
 from parts import base as B
@@ -32,7 +33,8 @@ def motor_plate():
             cuts.append(cyl_z(z0 - 1, z0 + P.M2_HEAD[1], P.M2_HEAD[0] / 2, sx + dx, sy + dy))
     for x, y in B.plate_screws():
         cuts.append(cyl_z(z0 - 1, z1 + 1, P.M3_CLEAR / 2, x, y))
-    # notch in the back edge for the hall sensor cable
+    # notch in the back edge: it marks the edge that goes to the back wall. (The hall sensor's cable
+    # came up through it before the sensor's wires got their own hole low in the back wall)
     cuts.append(box(P.HALL_X + 3.0, P.HALL_X + 11.0, y0 - 1, y0 + 4.5, z0 - 1, z1 + 1))
     return check("motor_plate", cut(plate, cuts))
 
@@ -90,32 +92,57 @@ def motor():
 
 
 def hall_sensor():
-    """The old A3144 as it sits once its board is up against the underside of
-    the shelf: its face is then 0.1 mm below the top of the shelf."""
+    """The A3144 as it lies in its pocket: down on the pocket's floor and against
+    its closed end, printed face up."""
     lx, ly, t = P.HALL[1], P.HALL[0], P.HALL[2]
     return box(P.HALL_X - lx / 2, P.HALL_X + lx / 2, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2,
                P.HALL_FACE_Z - t, P.HALL_FACE_Z)
 
 
-def hall_board():
-    """The old breakout board with the sensor's three leads, as it sits once it
-    is on: against the underside of the shelf, the sensor's leads coming down
-    through it just past the edge of the shelf. Sizes from the old build's CAD,
-    the gap between sensor and board included. Its cable, its capacitor and its
-    holes are left out."""
-    lx, ly, t = P.HALL_BOARD
-    x0 = P.HALL_X - P.HALL_BOARD_LEAD
-    z1 = P.HALL_FACE_Z - P.HALL[2] - P.HALL_BOARD_GAP      # top of the board = underside of the shelf
-    parts = [box(x0, x0 + lx, P.HALL_Y - ly / 2, P.HALL_Y + ly / 2, z1 - t, z1)]
-    xl = P.HALL_X + P.HALL[1] / 2                   # the end of the sensor body the leads leave from
-    zl = P.HALL_FACE_Z - P.HALL[2] / 2
-    for dy in (-1.27, 0.0, 1.27):                   # out of the body, then down through the board, 1 mm proud
-        parts.append(box(xl, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, zl - 0.2, zl + 0.2))
-        parts.append(box(xl + 0.5, xl + 0.9, P.HALL_Y + dy - 0.2, P.HALL_Y + dy + 0.2, z1 - t - 1.0, zl + 0.2))
+HALL_SLEEVE = (2.0, 6.0)        # heat-shrink on each soldered leg, as drawn: across, and its length
+HALL_WIRE_D = 1.4               # one wire with its insulation, as drawn
+
+
+def hall_tail_x():
+    """X of the three legs where they hang down in front of the post."""
+    return P.HALL_X + P.HALL[1] / 2 + P.HALL_LEG_BEND
+
+
+def hall_wire_path():
+    """Middle line of the three wires from the lower end of the legs to the outside of the back wall,
+    through the hole in it: a list of (x, y, z)."""
+    cx, cz, _ = B.hall_cable_hole()
+    xl = hall_tail_x()
+    z_end = P.HALL_FACE_Z - P.HALL[2] / 2 - 0.5 - HALL_SLEEVE[1]          # the lower end of the sleeves
+    return [(xl, P.HALL_Y, z_end + 1.0), (xl + 1.0, P.HALL_Y - 2.5, cz), (cx, P.Y_BACK + 3.0, cz),
+            (cx, P.Y_BACK - P.WALL_T - 4.0, cz)]
+
+
+def hall_tail():
+    """The sensor's three legs, bent down in front of the post, and the heat-shrink over the
+    three soldered joints. A stand-in: the real ones are made by hand."""
+    xb = P.HALL_X + P.HALL[1] / 2                   # the end of the body the legs leave from
+    xl = hall_tail_x()
+    zl = P.HALL_FACE_Z - P.HALL[2] / 2              # the legs leave the body at half its thickness
+    across, length = HALL_SLEEVE
+    parts = []
+    for k in (-1, 0, 1):
+        y = P.HALL_Y + k * P.HALL_LEG_PITCH
+        parts.append(box(xb, xl + 0.2, y - 0.2, y + 0.2, zl - 0.2, zl + 0.2))
+        parts.append(box(xl - 0.2, xl + 0.2, y - 0.2, y + 0.2, zl - P.HALL_LEG_DROP, zl + 0.2))
+    # the three sleeves side by side: the two outer legs are spread a little to make room
+    parts.append(box(xl - across / 2, xl + across / 2, P.HALL_Y - 1.5 * across, P.HALL_Y + 1.5 * across,
+                     zl - 0.5 - length, zl - 0.5))
     return fuse(parts)
 
 
-def hall_piece_travel():
-    """How far back (+X) the sensor and board have to start so that the whole
-    piece is clear of the shelf, counted from where they end up."""
-    return B.hall_table()[1] - (P.HALL_X - P.HALL_BOARD_LEAD)
+def hall_wires():
+    """The legs and sleeves of hall_tail(), and the three wires on their way out through the
+    hole in the back wall. For the clearance checks and the pictures."""
+    parts = [hall_tail()]
+    pts = [V(*p) for p in hall_wire_path()]
+    r = 1.1 * HALL_WIRE_D                           # three wires together
+    for a, b in zip(pts[:-1], pts[1:]):
+        parts.append(Part.makeCylinder(r, (b - a).Length, a, b - a))
+        parts.append(Part.makeSphere(r, b))
+    return fuse(parts)

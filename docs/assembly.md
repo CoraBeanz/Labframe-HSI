@@ -2,6 +2,8 @@
 
 From printed parts to an instrument ready for first light. Allow an evening.
 
+> **This page is being rewritten (5 December 2026).** The base now has a slot in the partition instead of a round hole, so that the core block goes in with both lenses fitted, and the hall sensor needs no circuit board. Sections 3 to 6, 10 and 11 below still describe the earlier design. The files in [`cad/stl/`](../cad/stl/) are the current ones.
+
 ![Exploded view with every part named](../cad/renders/exploded.png)
 
 ## Names used on this page

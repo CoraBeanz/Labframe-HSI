@@ -17,11 +17,8 @@ its own report (build_report_300.json) and its own meshes (renders/_meshes_300/)
 
 The checks run before anything is written. If one fails, the part files of the
 last good build are left as they are: only the report is written, with
-"passed": false, and the script ends with an error. It also ends with an error
-and a plain message, and writes nothing at all, if parameters.py holds a size
-of the hall sensor's board that its shelf cannot be made for (HALL_BOARD,
-HALL_BOARD_LEAD). Any other error ends it with the Python traceback and an
-error code as well.
+"passed": false, and the script ends with an error. Any other error ends it
+with the Python traceback and an error code as well.
 """
 import json
 import os
@@ -180,7 +177,7 @@ def write_print_list(report):
               "`lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror "
               "clamp of the previous build, and it is needed only if the old clamp is missing or broken. It "
               "prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.", "",
-              "Do the three caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long "
+              "Do the two caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long "
               "prints. A reading outside its limits changes some of these parts, and the page says which. "
               "The fit coupon depends on none of them.", "",
               "## All parts", "",
@@ -229,7 +226,7 @@ def main():
         "slit_disc": vendor_mod.slit_disc(), "long_pass_filter": vendor_mod.long_pass_filter(),
         "camera_lens": vendor_mod.camera_lens(), "camera_board": vendor_mod.camera_board(),
         "stepper_motor": scan_mod.motor(), "hall_sensor": scan_mod.hall_sensor(),
-        "hall_board": scan_mod.hall_board(),
+        "hall_wires": scan_mod.hall_wires(),
         "mirror_clamp": rotor["mirror_clamp"], "mirror": rotor["mirror"], "magnet": rotor["magnet"],
     }
 
@@ -257,7 +254,7 @@ def main():
     report["checks"]["clashes_mm3"] = clashes
 
     # full turn of the scan mirror: nothing may touch it
-    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "hall_board",
+    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "hall_wires",
                                     "port_plug") if k in solids}
     gaps = {k: (1e9, None) for k in fixed}          # smallest gap to each fixed part, and the angle it occurs at
     sweep_clash = 0.0
@@ -275,32 +272,36 @@ def main():
         "min_gap_mm": round(gaps[closest][0], 2), "closest": [closest, gaps[closest][1]],
         "gap_to_each_mm": {k: round(g, 2) for k, (g, _) in sorted(gaps.items())}}
 
-    # the old hall sensor and its board have to go on in one piece: flat down between the edge of
-    # the shelf and the corner post, then along the shelf until the sensor meets the end of its pocket.
-    # The stand-in has the gap between sensor and board that the old CAD draws (0.9 mm; a real part pushed
-    # home in the old wall has 0.8), so the floor of the pocket is tested as well. It is slid on at two heights: board against the shelf, and in the middle of its play
-    chamber = solids["base" + SUFFIX].common(Part.makeBox(
-        P.X_PARTITION - P.X_CHAMBER + 2, P.Y_FENCE - P.Y_BACK + 2, P.WALL_TOP - P.Z_FLOOR + 2,
-        V(P.X_CHAMBER - 1, P.Y_BACK - 1, P.Z_FLOOR - 1)))
-    piece = vendor["hall_sensor"].fuse(vendor["hall_board"])
-    need = scan_mod.hall_piece_travel()             # travel from where it ends up back to clear of the shelf
-    play = P.HALL_BOARD_GAP - P.HALL_POCKET_FLOOR   # up and down, while the pocket's floor is between sensor and board
+    # the hall sensor with its legs and sleeves is lowered into the empty scan chamber from above, and
+    # the core block with both lenses, the slit and its clamp is lowered onto its pad the same way, the
+    # objective coming down the slot in the partition. Neither may meet the base on its way. (The block
+    # is tried as its bounding box: its threads make the real solid slow, and they are inside it)
+    base_solid = solids["base" + SUFFIX]
 
-    def hall_hit(back, up=0.0):
-        m = piece.copy()
-        m.translate(V(back, 0, up))
-        return overlap(m, chamber)
+    def lowering(pieces):
+        worst = 0.0
+        for piece in pieces:
+            for up in range(1, 62, 2):
+                m = piece.copy()
+                m.translate(V(0, 0, float(up)))
+                worst = max(worst, overlap(m, base_solid))
+        return worst
 
-    slide = max(hall_hit(need * k / 32.0, up) for k in range(33) for up in (0.0, -play / 2))
-    drop = max(hall_hit(need + 0.05, float(up)) for up in range(1, 33, 2))
-    free = need
-    while free < need + 3.0 and hall_hit(free + 0.05) < 0.02:
-        free += 0.05
-    report["checks"]["hall_piece_goes_on"] = {
-        "travel_needed_mm": round(need, 2), "room_to_spare_mm": round(free - need, 2),
-        "play_up_and_down_mm": round(play, 2),
-        "max_overlap_sliding_mm3": round(slide, 3), "max_overlap_lowering_mm3": round(drop, 3)}
-    hall_ok = slide < 0.02 and drop < 0.02 and free - need >= 0.3 and play >= 0.2
+    bb = tight_box(solids["core_block"])
+    block_box = Part.makeBox(bb.XLength, bb.YLength, bb.ZLength, V(bb.XMin, bb.YMin, bb.ZMin))
+    hall_drop = lowering([vendor["hall_sensor"].fuse(scan_mod.hall_tail())])
+    block_drop = lowering([block_box, vendor["objective_lens"], vendor["collimator_lens"],
+                           vendor["slit_disc"], solids["slit_clamp"]])
+    head_gap = P.PARTITION_SLOT_W / 2 - P.OBJ_HEAD_D / 2
+    report["checks"]["hall_sensor_goes_in"] = {
+        "max_overlap_lowering_mm3": round(hall_drop, 3),
+        "face_below_top_of_post_mm": round(P.HALL_Z - P.HALL_FACE_Z, 2),
+        "face_to_magnet_mm": round(P.ROTOR_BOTTOM - P.HALL_FACE_Z, 2)}
+    report["checks"]["core_block_goes_in_with_both_lenses"] = {
+        "max_overlap_lowering_mm3": round(block_drop, 3),
+        "room_each_side_of_the_lens_head_mm": round(head_gap, 2)}
+    hall_ok = hall_drop < 0.02 and P.HALL_Z - P.HALL_FACE_Z >= 0.1
+    block_ok = block_drop < 0.02 and head_gap >= 0.5
 
     # ---- the print meshes, still in memory ---------------------------------------
     doc = App.newDocument("labframe_hsi")
@@ -326,11 +327,12 @@ def main():
     doc.recompute()
 
     report["checks"]["stl_not_closed"] = open_meshes
-    ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok
+    ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok and block_ok
     report["checks"]["passed"] = ok
     say("clashes:", clashes or "none")
     say("mirror full turn:", report["checks"]["mirror_full_turn"])
-    say("hall piece goes on:", report["checks"]["hall_piece_goes_on"])
+    say("hall sensor goes in:", report["checks"]["hall_sensor_goes_in"])
+    say("core block goes in with both lenses:", report["checks"]["core_block_goes_in_with_both_lenses"])
     say("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
 
     # ---- write the files, but only of a design that passed -------------------------
@@ -347,6 +349,9 @@ def main():
         # meshes in the assembly frame, for the pictures (cad/render.py); not kept in git
         mdir = os.path.join(HERE, "renders", "_meshes" + SUFFIX)
         os.makedirs(mdir, exist_ok=True)
+        for old in os.listdir(mdir):                # a part that no longer exists must not be drawn
+            if old.endswith(".stl"):
+                os.remove(os.path.join(mdir, old))
         for name, shape in list(solids.items()):
             m = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.04, AngularDeflection=0.3, Relative=False)
             m.write(os.path.join(mdir, name + ".stl"))
@@ -361,18 +366,10 @@ def main():
 
 
 try:
-    base_mod.hall_board_check()     # a wrong HALL_BOARD or HALL_BOARD_LEAD is reported before any part is made
     main()
-except base_mod.HallBoardError as err:
-    # a size of the hall sensor's board that the shelf cannot be made for, such as a board
-    # that is too long. It is raised before any part is made, so nothing is written
-    say("BUILD STOPPED: %s" % err)
-    say("No part file was written. The files in cad/stl and cad/step are those of the last build that passed")
-    sys.stdout.flush()
-    sys.exit(1)
 except Exception:
-    # anything else is a fault in a script or in another value of parameters.py, such as a size
-    # of zero. Without this, freecadcmd prints the error and still ends with code 0
+    # a fault in a script or in a value of parameters.py, such as a size of zero.
+    # Without this, freecadcmd prints the error and still ends with code 0
     traceback.print_exc(file=sys.stdout)
     say("BUILD FAILED with the error above. Part files may be missing or half written: "
         "run the build again once it is fixed, or restore cad/ with git")
