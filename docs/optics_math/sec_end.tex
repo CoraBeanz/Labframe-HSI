@@ -240,7 +240,8 @@ $n_\mathrm{e}$ & electrons collected by one pixel in one exposure & \vElecMin{} 
 
 \section{How the numbers and figures are made}\label{sec:make}
 
-The source of this paper is in \code{docs/optics\_math/} of the repository.
+The source of this paper is in \code{docs/optics\_math/} of the repository, and the finished PDF is kept in
+\code{docs/pdf/}.
 
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}p{0.67\textwidth}@{}}
@@ -251,12 +252,13 @@ File & What it does \\
 checks them against the ray-trace results in \code{optics/results/}, and writes \code{numbers.tex}. Needs only NumPy. \\
 \code{figures.py} & Draws the figures from those functions with Matplotlib. \\
 \code{optical\_design\_math.tex}, \code{sec\_*.tex} & The text. It takes every number from \code{numbers.tex}. \\
+\code{build.py} & Runs the two scripts and \LaTeX{} in turn, and copies the PDF to \code{docs/pdf/}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 After a change to \code{parameters.py}, run the scripts in \code{optics/} first, as the repository's main page describes,
-then \code{derivations.py}, \code{figures.py} and \LaTeX.
+then \code{build.py}.
 
 \begin{thebibliography}{9}\small
 \bibitem{hecht} E.~Hecht, \emph{Optics}, 5th ed., Pearson, 2017. Thin lenses, stops and pupils, and the diffraction grating.

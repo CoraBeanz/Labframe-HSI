@@ -9,6 +9,8 @@ docs/optics_math/*.fls
 docs/optics_math/*.out
 docs/optics_math/*.log
 docs/optics_math/*.synctex.gz
+# the paper as LaTeX writes it: build.py copies it to docs/pdf/, which is the copy that is kept
+docs/optics_math/optical_design_math.pdf
 # FreeCAD backups
 *.FCBak
 *.FCStd1

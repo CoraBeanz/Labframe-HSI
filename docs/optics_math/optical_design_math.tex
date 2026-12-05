@@ -1,6 +1,8 @@
 % The optics of the Labframe-HSI camera, derived step by step.
 %
-% Build (from this folder):
+% Build:
+%     python build.py            numbers, figures and PDF in one go
+% or, one step at a time, from this folder:
 %     python derivations.py      writes numbers.tex
 %     python figures.py          writes figures/*.pdf
 %     latexmk -pdf optical_design_math.tex
@@ -8,6 +10,7 @@
 % Every number in the text is a macro from numbers.tex, which derivations.py
 % computes from parameters.py. Do not type numbers of the design in here.
 \documentclass[11pt,letterpaper]{article}
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1   % no time stamps: the same source gives the same file
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
