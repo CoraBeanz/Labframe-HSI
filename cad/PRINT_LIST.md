@@ -2,6 +2,26 @@
 
 This file is written by `cad/build.py`, so it always matches the STL files. Do not edit it by hand.
 
+## One instrument
+
+One instrument with the Thorlabs slit and the 500 lines/mm film takes 9 prints, one of each, in this order:
+
+1. `fit_coupon.stl`, before anything else
+2. `core_block.stl`, or `core_block_tight.stl` or `core_block_loose.stl` in its place, whichever the fit coupon picks
+3. `slit_clamp.stl`
+4. `base.stl`
+5. `camera_plate.stl`
+6. `grating_cartridge_film.stl`
+7. `lid.stl`
+8. `motor_plate.stl`
+9. `port_plug.stl`
+
+The table below has them in the same order, with the settings for each. Every other file in `stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and `lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror clamp of the previous build, and it is needed only if the old clamp is missing or broken. It prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.
+
+Do the three caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long prints. A reading outside its limits changes some of these parts, and the page says which. The fit coupon depends on none of them.
+
+## All parts
+
 Parts are listed in the order to print them. Sizes are as the part lies on the bed.
 
 | # | Part | File | Needed | Size on the bed (mm) | Plastic (cm3) | How to print |

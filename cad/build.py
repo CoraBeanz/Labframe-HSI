@@ -10,7 +10,7 @@ Writes, for the default build:
     cad/step/*.step           each part and the whole assembly, in the assembly frame
     cad/labframe_hsi.FCStd    the assembly, to open in FreeCAD
     cad/build_report.json     sizes, volumes and the results of the checks
-    cad/PRINT_LIST.md         the table of parts to print, in print order
+    cad/PRINT_LIST.md         what one instrument takes, and the table of all parts in print order
     cad/renders/_meshes/      meshes in the assembly frame, for cad/render.py
 The 300 lines/mm build only writes the two parts that differ (base_300, lid_300),
 its own report (build_report_300.json) and its own meshes (renders/_meshes_300/).
@@ -151,15 +151,43 @@ def print_mesh(shape):
     return mesh, closed
 
 
+# optional parts that are printed in place of a needed one, under the needed one's name
+IN_PLACE_OF = {"core_block": ("core_block_tight", "core_block_loose")}
+
+
 def write_print_list(report):
-    """cad/PRINT_LIST.md: the table of parts to print, straight from this build."""
+    """cad/PRINT_LIST.md: the short list for one instrument and the table of all parts to print,
+    both straight from this build."""
     label = {"first": "print first", "yes": "yes", "optional": "optional"}
+    parts = report["parts"]
+    needed = [name for name, e in parts.items() if e["needed"] != "optional"]
     lines = ["# Print list", "",
              "This file is written by `cad/build.py`, so it always matches the STL files. Do not edit it by hand.",
-             "", "Parts are listed in the order to print them. Sizes are as the part lies on the bed.", "",
-             "| # | Part | File | Needed | Size on the bed (mm) | Plastic (cm3) | How to print |",
-             "|---|------|------|--------|----------------------|---------------|--------------|"]
-    for k, (name, e) in enumerate(report["parts"].items(), 1):
+             "", "## One instrument", "",
+             "One instrument with the Thorlabs slit and the 500 lines/mm film takes %d prints, one of each, "
+             "in this order:" % len(needed), ""]
+    for k, name in enumerate(needed, 1):
+        line = "%d. `%s.stl`" % (k, name)
+        if parts[name]["needed"] == "first":
+            line += ", before anything else"
+        others = [n for n in IN_PLACE_OF.get(name, ()) if n in parts]
+        if others:
+            line += ", or %s in its place, whichever the fit coupon picks" % " or ".join("`%s.stl`" % n for n in others)
+        lines.append(line)
+    lines += ["",
+              "The table below has them in the same order, with the settings for each. Every other file in "
+              "`stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and "
+              "`lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror "
+              "clamp of the previous build, and it is needed only if the old clamp is missing or broken. It "
+              "prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.", "",
+              "Do the three caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long "
+              "prints. A reading outside its limits changes some of these parts, and the page says which. "
+              "The fit coupon depends on none of them.", "",
+              "## All parts", "",
+              "Parts are listed in the order to print them. Sizes are as the part lies on the bed.", "",
+              "| # | Part | File | Needed | Size on the bed (mm) | Plastic (cm3) | How to print |",
+              "|---|------|------|--------|----------------------|---------------|--------------|"]
+    for k, (name, e) in enumerate(parts.items(), 1):
         size = " x ".join("%g" % v for v in e["print_size_mm"])
         lines.append("| %d | %s | [`stl/%s.stl`](stl/%s.stl) | %s | %s | %.1f | %s |" % (
             k, name.replace("_", " "), name, name, label[e["needed"]], size, e["volume_cm3"], e["print"]))

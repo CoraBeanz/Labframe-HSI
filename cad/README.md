@@ -4,7 +4,7 @@ The printable parts, written as Python scripts for FreeCAD. One command builds e
 
 ![The instrument with the lid off](renders/assembly_open.png)
 
-**To print:** go straight to [PRINT_LIST.md](PRINT_LIST.md). The files are in [`stl/`](stl/), already turned the way they print.
+**To print:** go straight to [PRINT_LIST.md](PRINT_LIST.md). It starts with the short list of what one instrument takes. The files are in [`stl/`](stl/), already turned the way they print.
 
 ## The parts
 
@@ -79,7 +79,7 @@ It needs trimesh and SciPy. It finds the places worth looking at in a slicer's p
 | `step/*.step` | Each printed part in its place in the assembly |
 | `step/assembly.step` | Everything, printed and bought, in one file |
 | `labframe_hsi.FCStd` | The assembly as a FreeCAD document |
-| `PRINT_LIST.md` | The print table |
+| `PRINT_LIST.md` | What one instrument takes, and the print table |
 | `build_report.json` | Volumes, print sizes and the results of the checks |
 | `build_report_300.json` | The same for the 300 lines/mm build |
 | `renders/_meshes/`, `renders/_meshes_300/` | Meshes of every part in its place, for `render.py`. Not kept in git |
