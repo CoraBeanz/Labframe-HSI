@@ -3,15 +3,13 @@
 It prints floor down with no supports. Seen from above:
 
     left end      scan chamber: mirror motor on top, scan window in the front wall
-    partition     wall with a hole for the objective; the core block butts against it
+    partition     wall with a slot for the objective, open to the top; the core block butts against it
     pad + fence   the core block sits on the pad, pushed against the front wall
     grating wall  slots for the long-pass filter and the grating cartridge
     camera wall   at the end of the camera arm; the camera plate bolts to its outside
 """
-import math
-
 import Part
-from common import (P, box, cone_x, cut, cyl_x, cyl_z, fuse, hexagon_z, line_hit_y, prism_xy, prism_xz,
+from common import (P, box, cone_x, cut, cyl_x, cyl_y, cyl_z, fuse, hexagon_z, line_hit_y, prism_xz, prism_yz,
                     teardrop_x, to_arm, check, EPS)
 from FreeCAD import Vector as V
 
@@ -134,92 +132,22 @@ def arm_pilaster_pos():
     return (P.U_WALL - 7.0, P.U_WALL, P.CAM_CLAMP_V - 4.25, P.CAM_CLAMP_V + 4.25)
 
 
-HALL_DROP_CLEAR = 0.65   # room to spare along the slide when the board is lowered between the shelf and the corner post.
-#                          cad/render.py draws the lowered piece by the same rule: keep the two in step
-HALL_RIB_CLEAR = 0.6     # room each side of the board between the two ribs
-HALL_RIB_T = 1.6         # thickness of each rib
-HALL_POCKET_MIN = 1.2    # the shortest pocket floor that still holds the sensor body, which is 3.0 mm long
-HALL_BOARD_MIN = 6.0     # no board is smaller than this either way: the mouth of the pocket alone is 6.0 mm wide.
-#                          It catches a slipped decimal point, such as 1.4 for 14.0
-HALL_UNDER_MIN = 2.0     # the least length of board that has to lie under the shelf, where it is pushed up and glued
+def hall_post():
+    """x0, x1, y0, y1 of the post the hall sensor sits on. The sensor is a bare
+    A3144 with three wires soldered to its legs. Its body lies in a pocket in the
+    top of the post, against the pocket's closed end, and its leg end stands
+    HALL_OVERHANG out over the post's edge toward the partition, so that the legs
+    can be bent down in front of the post."""
+    back, side = P.HALL_POST
+    half = P.HALL[0] / 2 + P.HALL_POCKET_SIDE + side
+    return (P.HALL_X - P.HALL[1] / 2 - back, P.HALL_X + P.HALL[1] / 2 - P.HALL_OVERHANG,
+            P.HALL_Y - half, P.HALL_Y + half)
 
 
-class HallBoardError(ValueError):
-    """HALL_BOARD or HALL_BOARD_LEAD has a value that the shelf cannot be made for.
-    cad/build.py ends with the message alone for this error, and with a traceback for any other."""
-
-
-def _down(x):
-    """x rounded down to 0.01 mm, for a limit quoted in a message."""
-    return math.floor(x * 100.0 + 1e-6) / 100.0
-
-
-def hall_board_max_len():
-    """The longest breakout board the shelf can be made to take."""
-    post = plate_pilasters()[1][0]
-    return post - HALL_DROP_CLEAR - (P.HALL_X - P.HALL[1] / 2 + HALL_POCKET_MIN)
-
-
-def hall_board_max_width():
-    """The widest breakout board for which both ribs still stand free of the back wall."""
-    return 2.0 * (P.HALL_Y - P.Y_BACK - HALL_RIB_T - HALL_RIB_CLEAR)
-
-
-def hall_board_size():
-    """Length and width of the hall sensor's board from P.HALL_BOARD, checked."""
-    board = P.HALL_BOARD
-    good = (isinstance(board, (tuple, list)) and len(board) == 3
-            and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in board))
-    if not good:
-        raise HallBoardError("HALL_BOARD has to be three numbers above zero: the board's length, width and thickness "
-                             "in mm, as in (12.4, 14.0, 0.8). It is %r" % (board,))
-    length, width = float(board[0]), float(board[1])
-    if min(length, width) < HALL_BOARD_MIN - 1e-9:
-        raise HallBoardError("HALL_BOARD is %.2f mm long and %.2f mm wide. No board is smaller than %.1f mm either "
-                             "way: check the two numbers, they are in mm" % (length, width, HALL_BOARD_MIN))
-    if length > hall_board_max_len() + 1e-9:
-        raise HallBoardError("HALL_BOARD is %.2f mm long (its first number). The shelf can be made to take %.2f mm "
-                             "at most: shorten the board at the end the cable leaves from" %
-                             (length, _down(hall_board_max_len())))
-    if width > hall_board_max_width() + 1e-9:
-        raise HallBoardError("HALL_BOARD is %.2f mm wide (its second number). The shelf can be made to take %.2f mm "
-                             "at most, or one of its ribs would stand in the back wall: file back the two edges at "
-                             "the ends of the row of three leads, where they carry no copper" %
-                             (width, _down(hall_board_max_width())))
-    return length, width
-
-
-def hall_table():
-    """x0, x1 of the hall sensor shelf, and the inner faces of its two ribs.
-    The shelf stops short of the lead end of the sensor body: the breakout
-    board (P.HALL_BOARD, 12.4 mm long in the old build) has to drop in flat
-    between the edge of the shelf and the corner post before it slides on
-    (cad/build.py checks that). A longer board makes the shelf end earlier,
-    a wider one moves the ribs apart, and with them the bridge under the
-    shelf grows. A board too long or too wide raises a HallBoardError."""
-    length, width = hall_board_size()
-    post = plate_pilasters()[1][0]                  # the face of the corner post at the partition and the back wall
-    x1 = min(P.HALL_X + P.HALL[1] / 2 - P.HALL_SHELF_SHORT, post - length - HALL_DROP_CLEAR)
-    half = width / 2 + HALL_RIB_CLEAR
-    return P.HALL_X - 5.0, x1, P.HALL_Y - half, P.HALL_Y + half
-
-
-def hall_board_check():
-    """Raises a HallBoardError with a plain message if the shelf cannot be made for
-    P.HALL_BOARD and P.HALL_BOARD_LEAD. cad/build.py calls it before any part is made.
-    The board's edge beside the sensor's tip lies at HALL_X - HALL_BOARD_LEAD, and the row of
-    lead holes 2.2 mm beyond the middle of the sensor (cad/parts/scan_head.py, hall_board())."""
-    x1 = hall_table()[1]                            # checks HALL_BOARD as well
-    lead = P.HALL_BOARD_LEAD
-    if not (isinstance(lead, (int, float)) and not isinstance(lead, bool) and math.isfinite(lead)):
-        raise HallBoardError("HALL_BOARD_LEAD has to be one number in mm, as in 2.4. It is %r" % (lead,))
-    under = x1 - (P.HALL_X - lead)                  # the length of board under the shelf once the piece is on
-    if under < HALL_UNDER_MIN - 1e-9:
-        least = math.ceil((HALL_UNDER_MIN - (x1 - P.HALL_X) + 2.2) * 100.0 - 1e-6) / 100.0
-        raise HallBoardError("HALL_BOARD_LEAD is %.2f: only %.2f mm of the board would lie under the shelf, and "
-                             "%.1f mm is needed to hold it. For a board of this length the row of lead holes has "
-                             "to be at least %.2f mm from the board's edge beside the sensor's tip" %
-                             (lead, max(0.0, _down(under)), HALL_UNDER_MIN, least))
+def hall_cable_hole():
+    """x, z of the middle of the hole in the back wall for the hall sensor's wires, and its diameter."""
+    dx, dz, d = P.HALL_CABLE_HOLE
+    return P.HALL_X + dx, P.Z_FLOOR + dz, d
 
 
 # --------------------------------------------------------------------------
@@ -259,11 +187,9 @@ def base():
         g = prism_xz([(ru1 - 0.5, zf - 1), (ru1 - 0.5, -9.0), (ru1 + 6.5, zf - 1)], -1.0, 1.0)
         g.translate(V(0, s * (rr - 1.1), 0))
         add.append(to_arm(g))
-    # hall sensor shelf on two ribs
-    hx0, hx1, hy0, hy1 = hall_table()
-    add.append(box(hx0, hx1, hy0 - HALL_RIB_T, hy0, zf - 1, P.HALL_Z))
-    add.append(box(hx0, hx1, hy1, hy1 + HALL_RIB_T, zf - 1, P.HALL_Z))
-    add.append(box(hx0, hx1, hy0 - HALL_RIB_T, hy1 + HALL_RIB_T, P.HALL_Z - P.HALL_SHELF_T, P.HALL_Z))
+    # post for the hall sensor
+    hx0, hx1, hy0, hy1 = hall_post()
+    add.append(box(hx0, hx1, hy0, hy1, zf - 1, P.HALL_Z))
     # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids).
     # 3 mm of plastic past each end of a slot, and room for a 16 mm washer beside the wall
     y_out = P.Y_BACK - P.WALL_T
@@ -273,8 +199,14 @@ def base():
     body = fuse([shell] + add)
 
     cuts = []
-    # objective passes through the partition
-    cuts.append(cyl_x(P.X_PARTITION - 1, P.X_BLOCK_FRONT + 1, P.PARTITION_HOLE_D / 2))
+    # the objective passes through the partition in a slot that is open to the top, so that the core
+    # block can be lowered in with the objective already screwed into it. The bottom of the slot is
+    # round, and its top has a 45 degree lead-in. The lid's key closes it above the lens (parts/lid.py)
+    sr, lead = P.PARTITION_SLOT_W / 2, P.PARTITION_SLOT_LEAD
+    cuts.append(cyl_x(P.X_PARTITION - 1, P.X_BLOCK_FRONT + 1, sr))
+    cuts.append(prism_yz([(-sr, 0.0), (sr, 0.0), (sr, zt - lead), (sr + lead, zt), (sr + lead, zt + 1),
+                          (-sr - lead, zt + 1), (-sr - lead, zt), (-sr, zt - lead)],
+                         P.X_PARTITION - 1, P.X_BLOCK_FRONT + 1))
     # scan window in the front wall, straight-ahead port in the left wall
     cuts.append(box(P.X_MIRROR - P.WINDOW[0] / 2, P.X_MIRROR + P.WINDOW[0] / 2,
                     P.Y_FENCE - EPS, P.Y_FENCE + P.WALL_T + 1, -P.WINDOW[1] / 2, P.WINDOW[1] / 2))
@@ -311,18 +243,14 @@ def base():
     # tripod nut under the core block: 1/4"-20 hex nut dropped in from the top
     cuts.append(hexagon_z(zb + 1.5, P.BLOCK_BOTTOM + EPS, 11.5))
     cuts.append(cyl_z(zb - 1, zb + 2, 3.4))
-    # hall sensor pocket, open toward +X so sensor and breakout slide on together. Its floor is
-    # thinner than the gap between the old sensor and its board, which leaves room for bridge sag.
+    # hall sensor pocket in the top of its post, open toward +X, where the sensor's three legs leave.
     # The closed end is the stop that sets where the sensor sits along the magnet's path, so it has
-    # no allowance. The mouth is widened at 45 degrees so that the sensor finds its way in
+    # no allowance. The sensor is put in from above and glued
     px0, pw = P.HALL_X - P.HALL[1] / 2, P.HALL[0] / 2 + P.HALL_POCKET_SIDE
-    pz0, pz1 = P.HALL_Z - P.HALL_SHELF_T + P.HALL_POCKET_FLOOR, P.HALL_Z + EPS
-    cuts.append(box(px0, hx1 + EPS, P.HALL_Y - pw, P.HALL_Y + pw, pz0, pz1))
-    li = P.HALL_POCKET_LEAD_IN
-    for s in (-1, 1):
-        ys = P.HALL_Y + s * pw
-        wedge = [(hx1 - li, ys - s * EPS), (hx1 + EPS, ys - s * EPS), (hx1 + EPS, ys + s * (li + EPS))]
-        cuts.append(prism_xy(wedge if s > 0 else wedge[::-1], pz0, pz1))       # counter-clockwise both times
+    cuts.append(box(px0, hx1 + EPS, P.HALL_Y - pw, P.HALL_Y + pw, P.HALL_Z - P.HALL_POCKET_DEPTH, P.HALL_Z + EPS))
+    # hole in the back wall for the sensor's three wires
+    cx, cz, cd = hall_cable_hole()
+    cuts.append(cyl_y(P.Y_BACK - P.WALL_T - 1, P.Y_BACK + EPS, cd / 2, cx, cz))
     # table screw slots
     for xc in EARS_X:
         yc = y_out - 8.5
