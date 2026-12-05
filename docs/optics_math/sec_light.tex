@@ -1,0 +1,190 @@
+% Sections 11 and 12: how much light, and the second order
+
+\section{How much light: from the lamp to electrons}\label{sec:light}
+
+A spectrograph throws most of the light away on purpose. The slit keeps a thin line of the scene, and the grating
+spreads what is left over more than a thousand columns. This section derives how many electrons a pixel collects, in one
+formula, and then puts in the numbers. The estimate is rough, good to a factor of two or three, because two of its inputs
+(the film's efficiency and the sensor's sensitivity) are guesses. Its value is in showing what the signal depends on.
+
+\subsection{Radiance, and why the optics cannot increase it}
+
+The brightness of a surface is measured by its \emph{radiance} $L$: the power it sends out per unit of its area and per
+unit of solid angle, in \si{\watt\per\square\m\per\steradian}. Two facts about it are needed.
+
+\emph{A matte surface.} A matte surface that receives the irradiance $E$ (power per area) and reflects the fraction $R$ of
+it looks equally bright from every side. Its radiance is
+\begin{equation}\label{eq:lambert}
+L=\frac{R\,E}{\pi}.
+\end{equation}
+The $\pi$ is the integral of $\cos\vartheta$ over a hemisphere: the power leaving a unit area is $\int L\cos\vartheta\,\dd\Omega=\pi L$,
+and that has to equal $R\,E$.
+
+\emph{Lossless optics leave radiance unchanged.} A lens that images an area $A$ onto a smaller area $A'$ makes the
+light converge from a correspondingly larger solid angle $\Omega'$, so that the product of area and solid angle is the
+same before and after: $A\,\Omega=A'\,\Omega'$. This product is called the \emph{\'etendue}. Since the power is the
+same too, power per area per solid angle is unchanged. The grating respects this as well: \cref{sec:anamorphic} showed that
+it narrows the beam by exactly the factor by which it widens the spread of angles. An image can therefore never be
+brighter, per area and solid angle, than the scene. What the optics decide is only the solid angle from which light
+converges on each point of the sensor, and how much is lost on the way.
+
+That solid angle is set by the stop. The camera lens focuses a cone of f-number $N_\mathrm{cam}$ on the sensor. A cone of
+half-angle $u$ delivers $\int L\cos\vartheta\,\dd\Omega=\pi L\sin^2u$ per unit area, and for a well-corrected lens
+$\sin u=1/(2N)$. With a transmission $\tau$ for all the losses on the way, the irradiance on the sensor is
+\begin{equation}\label{eq:cameraequation}
+E_\mathrm{sensor}=\frac{\pi}{4N_\mathrm{cam}^2}\,\tau\,L .
+\end{equation}
+This is the same formula as for an ordinary camera. The slit, the collimator and the grating do not appear in it,
+except through $\tau$. In terms of \'etendue, one pixel of area $a^2$ collects light over
+$a^2\,\pi/(4N_\mathrm{cam}^2)=\SI{\vEtenduePix}{\um\squared\steradian}$.
+
+\subsection{What the spectrum changes}
+
+The scene's radiance is spread over wavelength: let $L_\lambda$ be the radiance per nanometre. Light of one wavelength
+is imaged as a stripe, the image of the slit, with the irradiance of \cref{eq:cameraequation} inside it. A given pixel
+lies inside the stripes of all wavelengths within a band of width $\Delta\lambda$, the band of \cref{eq:bandpass}, and
+outside all others. Its irradiance is therefore that of the band alone:
+\begin{equation}
+E_\mathrm{pixel}=\frac{\pi}{4N_\mathrm{cam}^2}\,\tau\,L_\lambda\,\Delta\lambda .
+\end{equation}
+In an exposure of length $t$ the pixel receives the energy $E_\mathrm{pixel}\,a^2\,t$. One photon carries $hc/\lambda$
+($h$ is Planck's constant and $c$ the speed of light), and the sensor turns a fraction $\eta$ of the photons into
+electrons. The signal is
+\begin{equation}\label{eq:electrons}
+\boxed{\;n_\mathrm{e}=\frac{\pi}{4N_\mathrm{cam}^2}\;\tau\;L_\lambda\;\Delta\lambda\;a^2\;t\;\frac{\lambda}{hc}\;\eta(\lambda)\;}
+\end{equation}
+electrons per pixel. Every design choice of the earlier sections is in here. A wider slit or a coarser grating raises
+$\Delta\lambda=w\,d/\fcol$ and with it the signal, at the price of resolution. A faster camera lens raises it as
+$1/N_\mathrm{cam}^2$. The focal length of the objective does not appear at all: a longer objective would narrow the
+line of sight without changing the signal per pixel.
+
+\subsection{The numbers}
+
+The scene is taken to be a matte grey surface lit by a bare halogen bulb.
+
+\begin{enumerate}
+\item \emph{Lamp to scene.} A \SI{\vLampW}{\watt} bulb that turns \SI{\vLampRadiantPct}{\percent} of its power into radiation, evenly
+      in all directions, gives $E=\vLampRadiant\times\SI{\vLampW}{\watt}/(4\pi r^2)=\SI{\vLampIrr}{\watt\per\square\m}$ at
+      $r=\SI{\vLampDist}{\m}$.
+\item \emph{Share per nanometre.} The filament radiates roughly like a black body at \SI{\vLampK}{\kelvin}. Planck's law gives the
+      share of its power that falls in one nanometre: \num{\vLampShare e-4} at \SI{700}{\nm}. So the scene receives
+      $E_\lambda=\SI{\vSceneIrrMw}{\milli\watt\per\square\m}$ per nm there.
+\item \emph{Scene.} With $R=\vReflectance$, \cref{eq:lambert} gives $L_\lambda=\SI{\vRadianceMw}{\milli\watt\per\square\m\per\steradian}$ per nm.
+\item \emph{Losses.} The mirror (\vTmirror), three lenses (\vTlens{} each), the filter (\vTfilter) and the first order of
+      the grating film (\vTgrating) multiply to $\tau=\vTtotal$. The film is the largest loss by far.
+\item \emph{Sensor.} With $\pi/(4N_\mathrm{cam}^2)=\SI{\vSolidAngle}{\steradian}$, the sensor receives
+      \SI{\vSensorIrrUw}{\micro\watt\per\square\m} per nm. Times $\Delta\lambda=\SI{\vBandpass}{\nm}$ and the pixel's area of
+      \SI{9}{\um\squared}, that is \SI{\vPixWattsE e-15}{\watt} on one pixel.
+\item \emph{Photons and electrons.} A photon of \SI{700}{\nm} carries \SI{\vPhotonJ e-19}{\joule}. In
+      $t=\SI{\vExposureMs}{\ms}$ the pixel receives \vPhotons{} of them, and with $\eta=\vQeSeven$ it collects
+      \vElectronsSeven{} electrons.
+\end{enumerate}
+
+\begin{table}[t]
+\centering\small
+\caption{The signal across the spectrum for the assumptions in the text: a bare \SI{\vLampW}{\watt} halogen bulb
+\SI{\vLampDist}{\m} from a matte surface of reflectance \vReflectance, and a \SI{\vExposureMs}{\ms} exposure. The sensor's
+sensitivity $\eta$ is a typical curve for this kind of sensor, not a data-sheet value. A resolved element is the block of
+$\vElemW\times\vElemT$ pixels that one point of the scene at one wavelength covers.}
+\label{tab:light}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$\lambda$ & lamp share & on the sensor & photons & $\eta$ & electrons & electrons per & best signal \\
+(nm) & ($10^{-4}$ per nm) & (\si{\micro\watt\per\square\m} per nm) & per pixel & & per pixel & resolved element & to noise \\
+\midrule
+\vLightRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{light.pdf}
+\caption{(a) The three factors of \cref{eq:electrons} that change with wavelength. A halogen lamp gives most of its photons in
+the infrared, where the silicon sensor is least sensitive. (b) Their product: the signal per pixel. The circles are the
+values of \code{optics/light\_budget.py}.}
+\label{fig:light}
+\end{figure}
+
+\Cref{tab:light} and \cref{fig:light} give the result across the spectrum: \vElecMin{} to \vElecMax{} electrons per pixel.
+That is a weak signal, and the reason is plain from \cref{eq:electrons}. Compared with an ordinary camera with the
+same lens and pixels, each pixel receives a band of \SI{\vBandpass}{\nm} in place of the whole visible range, about a hundredth of
+the light, and the film passes only a fifth of that into the first order.
+
+\subsection{Noise, and adding pixels together}
+
+Light arrives as single photons, so a signal of $n_\mathrm{e}$ electrons fluctuates by $\sqrt{n_\mathrm{e}}$ from frame to frame.
+The best possible ratio of signal to noise is $\sqrt{n_\mathrm{e}}$: about 3 to 6 for a single pixel here. But a single pixel is
+far smaller than anything the instrument resolves. One point of the scene at one wavelength covers the image of the slit
+in one direction, \vElemW{} columns (\cref{sec:resolution}), and the thickness of the line of sight in the other,
+\vElemT{} rows (\cref{sec:picture}). Adding those $\vElemPx$ pixels together gives a hundred times the signal and loses no detail.
+The last column of \cref{tab:light} is the square root of that sum. The camera's own read noise and its 8-bit output are not in
+it, so the real figure is lower, most of all where the signal is small.
+
+\Cref{eq:electrons} also says where more light can come from without changing the optics: a lamp with a reflector (about
+four times more on the scene), a longer exposure, and a blazed glass grating in place of the film ($\tau$ two to three
+times larger). A full scan of \vScanLines{} lines takes about \SI{40}{\s} at \SI{100}{\ms} per frame. The camera runs
+freely, so the frame that was being exposed while the mirror moved is thrown away, and each line costs two frame times
+plus the move.
+
+\section{The second order and the filter}\label{sec:second}
+
+\Cref{sec:orders} showed that second-order light of wavelength $\lambda/2$ lands exactly where first-order light of
+$\lambda$ lands, and that the long-pass filter is there to remove it. The red edge of the sensor is at
+\SI{\vLamHi}{\nm}, so the light to worry about is around \SI{\vHalfHi}{\nm} and just above. That is close to the filter's edge at
+\SI{\vFilterEdge}{\nm}, and the edge of a glass filter is a slope, not a wall (\cref{fig:second}a). How much gets through?
+
+The answer is a ratio of two signals in the same pixel, and \cref{eq:electrons} gives both. Write $\Phi(\lambda)$ for the
+lamp's photons per nanometre, $T_\mathrm{f}$ for the filter's transmission and $g_1,g_2$ for the share of light that the
+grating sends into the first and second order. Then
+\begin{equation}\label{eq:secondshare}
+\frac{\text{second order}}{\text{first order}}=
+\frac{\Phi(\lambda/2)}{\Phi(\lambda)}\times\frac{T_\mathrm{f}(\lambda/2)}{T_\mathrm{f}(\lambda)}\times
+\frac{\eta(\lambda/2)}{\eta(\lambda)}\times\frac{g_2}{g_1}\times\frac12 .
+\end{equation}
+The last factor comes from \cref{eq:bandpass} with $m=2$: in second order the spectrum is spread twice as far, so a
+pixel receives a band only half as wide. The first factor works for us, because a halogen lamp is weak in the blue-green.
+The third works against us, because the sensor is about \vQeRatio{} times more sensitive at \SI{\vLeakNm}{\nm} than at \SI{\vSecondFrom}{\nm}. For the
+film, $g_2/g_1=\num{0.5}$ is assumed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{second.pdf}
+\caption{(a) Transmission of the filter near its edge: the data sheet's values for \SI{\vFilterT}{\mm} of GG495 glass with
+its two surface reflections, and the curve drawn between them. (b) Second-order light as a share of the signal, from
+\cref{eq:secondshare}, for a filter whose edge is where the data sheet puts it (\SI{\vFilterEdge}{\nm}) and for filters at the two ends of
+the tolerance on the edge.}
+\label{fig:second}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Second-order light at the red end, for a filter whose edge is at exactly \SI{\vFilterEdge}{\nm}.}
+\label{tab:second}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Column is read as (nm) & Second-order light is of (nm) & Filter passes there (\%) & Share of the signal (\%) \\
+\midrule
+\vSecondRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{build}
+\Cref{tab:second} gives the result. At the red edge of the sensor the second order is \SI{\vSecondAtEdge}{\percent} of the
+signal. It reaches about one percent near \SI{\vSecondFrom}{\nm}, where the light comes from \SI{\vLeakNm}{\nm} and the
+filter still passes \SI{\vFilterAtLeak}{\percent}. The design counts second-order light from there: \SI{\vSecondMargin}{\nm}, or
+\vSecondMarginPx{} columns, beyond the edge of the sensor.
+
+\smallskip
+The edge of an individual filter may lie up to \SI{\vFilterTol}{\nm} either side of \SI{\vFilterEdge}{\nm}. In
+\cref{eq:secondshare} the filter is evaluated at $\lambda/2$, so a shift of the edge moves the limit by twice as much:
+it lies anywhere from \SI{\vSecondLimitLo}{\nm} to \SI{\vSecondLimitHi}{\nm} (\cref{fig:second}b). With a filter at the low end
+the last \vColsBeyondLimit{} columns of the sensor carry about \SI{\vSecondAtEdgeLowFilter}{\percent} of second-order light. Hence the rule
+that the other pages of the repository repeat: do not use the columns that the wavelength calibration places beyond
+\SI{\vSecondLimitLo}{\nm}.
+\end{build}
+
+These shares are rough, good to a factor of a few. They rest on the same guessed sensor curve as \cref{tab:light} and on
+the assumed $g_2/g_1$. There is a direct test: a white LED lamp gives out almost no infrared, so anything that shows
+beyond about \SI{800}{\nm} in a frame lit by one is second-order or stray light.

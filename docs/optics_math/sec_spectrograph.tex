@@ -1,0 +1,356 @@
+% Sections 5 to 8: collimator, grating, camera lens and sensor, spectral resolution
+
+\section{The collimator: from position to angle}\label{sec:collimator}
+
+Behind the slit the light of each point spreads out again as a cone. The grating that follows bends light by an amount
+that depends on the angle at which the light arrives (\cref{sec:grating}). If the light of one point and one
+wavelength reached the grating as a cone, with a range of angles, it would leave with a range of angles as well, and the
+spectrum would be smeared. The collimator prevents that. It stands one focal length behind the slit, so the slit lies
+in its front focal plane and, by \cref{sec:angle}, the light of each slit point leaves as a parallel beam.
+
+A slit point at $(x,y)$ sends its light through the centre of the collimator along the direction from $(x,y,0)$ to
+$(0,0,\fcol)$, and the whole beam is parallel to that ray. Its direction, as a unit vector, is
+\begin{equation}\label{eq:kcol}
+\hat{\mathbf k}=\frac{(-x,\,-y,\,\fcol)}{\sqrt{x^2+y^2+\fcol^2}} .
+\end{equation}
+Position in the slit has become direction. Two things follow at once.
+
+\emph{The width of the slit becomes a small spread of angles.} The two edges of the slit, at $y=\pm w/2$, give beams
+that differ in direction by
+\begin{equation}\label{eq:slitangle}
+\Delta\alpha=\frac{w}{\fcol}.
+\end{equation}
+This is the quantity that will set the spectral resolution in \cref{sec:resolution}.
+
+\emph{The height along the slit becomes a tilt out of the horizontal plane.} A point at height $x$ gives a beam that is
+inclined to the horizontal plane by the angle $\gamma$ with
+\begin{equation}\label{eq:gamma}
+\tan\gamma=\frac{x}{\fcol}.
+\end{equation}
+This tilt is harmless for the image along the slit, but it is the cause of the curved spectral lines of
+\cref{sec:picture}.
+
+Between the collimator and the camera lens all the light of one slit point and one wavelength is parallel. In such a
+stretch only angles carry information. Sliding a flat part sideways, such as the filter or the grating, changes no
+angle and so changes nothing on the sensor. Sliding the camera lens and sensor together changes nothing either. That is why every joint between
+printed parts of the instrument was placed in this stretch.
+
+\begin{build}
+The slit's width becomes $\Delta\alpha=\SI{\vSlitUm}{\um}/\SI{\vFcol}{\mm}=\SI{\vSlitAngMrad}{\mrad}$. The ends of the used
+length of the slit, at $x=\pm\SI{\vSlitHalf}{\mm}$, give beams tilted by $\gamma=\pm\SI{\vGammaEndDeg}{\degree}$. The beam
+that goes on to reach the sensor is \SI{\vBeamX}{\mm} tall and \SI{\vBeamY}{\mm} wide at the centre wavelength
+(\cref{sec:pupils} derives both).
+\end{build}
+
+\section{The grating: an angle for every wavelength}\label{sec:grating}
+
+\subsection{The grating equation}
+
+The grating is a clear film with fine parallel grooves, a distance $d$ apart, running parallel to the slit. Each
+groove scatters the light that reaches it in all directions. Far behind the grating the scattered waves from all the
+grooves add up, and they only add up to something in the directions in which they are in step.
+
+\Cref{fig:grating}a shows two neighbouring grooves, A and B. A parallel beam arrives at the angle $\alpha$ to the
+grating's normal, and we ask about the light that leaves at the angle $\beta$. Both angles are counted positive toward
+the same side. Before the grating, the wave reaches B first: the ray to A has an extra $d\sin\alpha$ to go. After the
+grating, it is the ray from B that has farther to go to the common wave front, by $d\sin\beta$. The path through B is
+therefore longer than the path through A by $d\sin\beta-d\sin\alpha$. The two waves are in step when that difference is
+a whole number $m$ of wavelengths:
+\begin{equation}\label{eq:grating}
+\boxed{\;d\,(\sin\beta-\sin\alpha)=m\lambda,\qquad m=0,\pm1,\pm2,\dots\;}
+\end{equation}
+This is the grating equation. The same condition holds for every pair of neighbours, so in these directions all the
+grooves add up. The whole number $m$ is called the \emph{order}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{grating.pdf}
+\caption{(a) Two neighbouring grooves of a transmission grating. The light through B travels farther than the light
+through A by $d\sin\beta-d\sin\alpha$. (b) The directions in which this design's grating sends the light of the centre
+of the slit. The grey wedge is the range of directions that the camera lens images onto the sensor. As in
+\cref{fig:train}a, $y$ points down the page.}
+\label{fig:grating}
+\end{figure}
+
+In this instrument the light of the slit's centre meets the grating along its normal, $\alpha=0$, and the first order,
+$m=1$, is used. \Cref{eq:grating} becomes
+\begin{equation}\label{eq:gratingnormal}
+\sin\beta=\frac{\lambda}{d}.
+\end{equation}
+
+\subsection{The camera arm}
+
+The camera lens and the sensor sit on an arm that leaves the grating at a fixed angle $\theta$, printed into the base
+of the instrument. The arm is aimed along the direction of one chosen wavelength $\lamc$, which then lands in the
+middle of the sensor:
+\begin{equation}\label{eq:theta}
+\sin\theta=\frac{\lamc}{d}.
+\end{equation}
+
+\begin{build}
+$d=\SI{1}{\mm}/\vLpmm=\SI{\vDnm}{\nm}$ and $\lamc=\SI{\vLamC}{\nm}$, so $\sin\theta=\vSinTheta$ and
+$\theta=\SI{\vThetaDeg}{\degree}$. The two wavelengths that will turn out to land on the edges of the sensor,
+\SI{\vLamLo}{\nm} and \SI{\vLamHi}{\nm}, leave at $\beta=\SI{\vBetaLo}{\degree}$ and \SI{\vBetaHi}{\degree}
+(\cref{fig:grating}b).
+\end{build}
+
+\subsection{How fast the angle changes with wavelength}
+
+Differentiate \cref{eq:grating} with respect to $\lambda$ while $\alpha$ stays fixed: $d\cos\beta\,\dd\beta=m\,\dd\lambda$, so
+\begin{equation}\label{eq:angdisp}
+\frac{\dd\beta}{\dd\lambda}=\frac{m}{d\cos\beta}.
+\end{equation}
+This is the \emph{angular dispersion}. Finer grooves (smaller $d$) spread the spectrum more. For this build it is
+\SI{\vAngDispMradNm}{\mrad} per nm at the centre wavelength.
+
+\subsection{The grating also changes the width of the beam}\label{sec:anamorphic}
+
+Now differentiate \cref{eq:grating} with respect to $\alpha$ while $\lambda$ stays fixed:
+$\cos\beta\,\dd\beta=\cos\alpha\,\dd\alpha$, so
+\begin{equation}\label{eq:anamorphic}
+\frac{\dd\beta}{\dd\alpha}=\frac{\cos\alpha}{\cos\beta}.
+\end{equation}
+A small spread of angles going in comes out \emph{larger} by $\cos\alpha/\cos\beta$, which is $1/\cos\beta$ here.
+There is a matching change in the width of the beam. A beam that lights a length $\ell_g$ of the grating has the width
+$\ell_g\cos\alpha$ before it and $\ell_g\cos\beta$ after it, so
+\begin{equation}\label{eq:beamwidth}
+\frac{\text{width after}}{\text{width before}}=\frac{\cos\beta}{\cos\alpha}.
+\end{equation}
+The beam gets narrower by exactly the factor by which its spread of angles gets wider. Both effects act only in the
+$y$ direction: along the grooves nothing changes. This lopsided scaling is called \emph{anamorphic}. It shows up three
+times below: in the width of the slit's image (\cref{sec:resolution}), in the size of the beam that the camera lens
+accepts (\cref{sec:pupils}), and in the amount of light at the two ends of the spectrum.
+
+\subsection{The other orders}\label{sec:orders}
+
+\Cref{eq:gratingnormal} was written for $m=1$, but the grating sends light into every order for which
+$|m\lambda/d|\le1$. Two of the others matter.
+
+\emph{Zero order.} With $m=0$ the equation gives $\beta=\alpha$ for every wavelength: part of the light goes straight
+through, unbent and unspread. It has to miss the sensor, and \cref{sec:camera} checks that it does.
+
+\emph{Second order.} With $m=2$, $\sin\beta=2\lambda/d$. Light of wavelength $\lambda$ in second order leaves in exactly the
+direction of light of wavelength $2\lambda$ in first order, and nothing behind the grating can tell the two apart. The
+only cure is to stop the short wavelength before it reaches the grating. That is the job of the long-pass filter:
+it blocks light below about \SI{\vFilterEdge}{\nm}, so first-order light up to about twice that, \SI{\vTwiceEdge}{\nm}, has no
+second-order light of half its wavelength on top of it. The filter's edge is not perfectly sharp, and
+\cref{sec:second} works out how much gets through.
+
+The orders with negative $m$ leave toward the other side, away from the camera arm, and end on the black wall of the
+instrument.
+
+\subsection{Rays that are not in the horizontal plane}\label{sec:conical}
+
+The derivation above assumed rays in the plane perpendicular to the grooves. Light from a slit point above or below
+the centre arrives tilted by the angle $\gamma$ of \cref{eq:gamma}, and needs the general rule. It is simplest in
+terms of the unit vector $\hat{\mathbf k}=(k_x,k_y,k_z)$ along the ray.
+
+Along the grooves (the $x$ direction) the grating looks the same everywhere, so it cannot change the way the wave's
+phase advances along $x$: $k_x$ is unchanged. Across the grooves (the $y$ direction) the argument of
+\cref{fig:grating}a holds with $\sin\alpha$ and $\sin\beta$ replaced by the $y$ components of the unit vectors,
+because those are what set the path differences between neighbouring grooves. The length of the vector stays one. So
+\begin{equation}\label{eq:grating3d}
+\boxed{\;k_x'=k_x,\qquad k_y'=k_y+\frac{m\lambda}{d},\qquad k_z'=\sqrt{1-k_x'^2-k_y'^2}\;}
+\end{equation}
+For a ray in the horizontal plane, $k_x=0$, $k_y=\sin\alpha$ and $k_y'=\sin\beta$, and this is \cref{eq:grating} again.
+
+\section{The camera lens and the sensor: from angle to pixel}\label{sec:camera}
+
+\subsection{Where each wavelength lands}
+
+The camera lens does the reverse of the collimator. Each wavelength reaches it as a parallel beam, and by
+\cref{eq:ftan} a parallel beam at the angle $\psi$ to the lens's axis is brought to a point at $\fcam\tan\psi$ in the
+focal plane, where the sensor is. The lens's axis lies along the arm, at the angle $\theta$, and light of wavelength
+$\lambda$ leaves the grating at the angle $\beta$. The beam therefore meets the lens at
+\begin{equation}\label{eq:psi}
+\psi=\beta-\theta
+\end{equation}
+and lands at
+\begin{equation}\label{eq:Y}
+\boxed{\;Y(\lambda)=\fcam\tan\bigl(\beta(\lambda)-\theta\bigr),\qquad \sin\beta=\frac{\lambda}{d}\;}
+\end{equation}
+from the centre of the sensor. Solving for the wavelength gives the wavelength of every column directly:
+\begin{equation}\label{eq:lambdaY}
+\lambda(Y)=d\,\sin\!\Bigl(\theta+\arctan\frac{Y}{\fcam}\Bigr).
+\end{equation}
+
+\subsection{The range on the sensor}
+
+The sensor is \SI{\vSensorW}{\mm} wide along the spectrum, so $Y$ runs from $-\SI{\vSensorHalfW}{\mm}$ to
+$+\SI{\vSensorHalfW}{\mm}$. The beams that land on its edges arrive at
+\begin{equation}
+\psimax=\arctan\frac{\SI{\vSensorHalfW}{\mm}}{\fcam}=\SI{\vPsiMaxDeg}{\degree}
+\end{equation}
+to the lens's axis, and \cref{eq:lambdaY} gives the wavelengths at the two edges:
+\begin{equation}\label{eq:band}
+\lambda_\pm=d\sin(\theta\pm\psimax).
+\end{equation}
+Using $\sin(\theta+\psi)-\sin(\theta-\psi)=2\cos\theta\sin\psi$, the width of the range is
+\begin{equation}\label{eq:bandwidth}
+\lambda_+-\lambda_-=2d\cos\theta\,\sin\psimax .
+\end{equation}
+The grating sets the scale through $d$, the camera lens and the sensor's width set $\psimax$, and the arm angle slides
+the window along the spectrum.
+
+\begin{build}
+$\lambda_-=\SI{\vLamLo}{\nm}$ and $\lambda_+=\SI{\vLamHi}{\nm}$: a range of \SI{\vBandWidth}{\nm}. Its middle is at
+\SI{\vBandMid}{\nm}, not at $\lamc=\SI{\vLamC}{\nm}$, because the sine in \cref{eq:lambdaY} is curved.
+The blue edge lies just above the filter's edge at \SI{\vFilterEdge}{\nm} and the red edge just below the place where
+second-order light begins (\cref{sec:second}). That is why $\lamc$ was chosen as it was: the window is as wide as the
+sensor allows and sits exactly between those two limits.
+\end{build}
+
+\subsection{Dispersion, and nanometres per pixel}
+
+How far apart do two close wavelengths land? Differentiate \cref{eq:Y} with respect to $\lambda$, and put in
+$\dd\beta/\dd\lambda$ from \cref{eq:angdisp}:
+\begin{equation}\label{eq:lindisp}
+\frac{\dd Y}{\dd\lambda}=\frac{\fcam}{\cos^2(\beta-\theta)}\,\frac{\dd\beta}{\dd\lambda}
+=\frac{\fcam}{d\,\cos\beta\,\cos^2(\beta-\theta)} .
+\end{equation}
+This is the \emph{linear dispersion}. At the centre of the sensor $\beta=\theta$ and it is $\fcam/(d\cos\theta)$. One pixel of
+pitch $a$ covers $a/(\dd Y/\dd\lambda)$ of wavelength.
+
+\begin{build}
+At the centre, $\dd Y/\dd\lambda=\SI{\vFcam}{\mm}/(\SI{\vDnm}{\nm}\times\vCosTheta)=\SI{\vDispUmNm}{\um}$ per nm, and one
+\SI{\vPixUm}{\um} pixel covers \SI{\vNmPx}{\nm}. The scale is not quite even: one pixel covers \SI{\vNmPxLo}{\nm} at the blue
+edge and \SI{\vNmPxHi}{\nm} at the red edge.
+\end{build}
+
+\subsection{The wavelength scale as a series}
+
+For calibration it is useful to know how far \cref{eq:lambdaY} is from a straight line. Write $t=Y/\fcam=\tan\psi$.
+Then $\sin(\theta+\psi)=\sin\theta\cos\psi+\cos\theta\sin\psi=(\sin\theta+t\cos\theta)/\sqrt{1+t^2}$, so
+\begin{equation}\label{eq:lambdaexact}
+\lambda=d\,\frac{\sin\theta+t\cos\theta}{\sqrt{1+t^2}} .
+\end{equation}
+Expanding $1/\sqrt{1+t^2}=1-t^2/2+\dots$ and counting in pixels from the centre, $Y=p\,a$, gives
+\begin{equation}\label{eq:series}
+\begin{gathered}
+\lambda(p)=\lamc+c_1p+c_2p^2+c_3p^3+\dots,\\[4pt]
+c_1=d\cos\theta\,\frac{a}{\fcam},\qquad c_2=-\frac{d\sin\theta}{2}\Bigl(\frac{a}{\fcam}\Bigr)^{2},\qquad
+c_3=-\frac{d\cos\theta}{2}\Bigl(\frac{a}{\fcam}\Bigr)^{3}.
+\end{gathered}
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{wavelength.pdf}
+\caption{The wavelength scale. (a) \Cref{eq:lambdaY} against the pixel column, with the straight line $\lamc+c_1p$.
+(b) The difference between the two, and the two correction terms of \cref{eq:series}.}
+\label{fig:wavelength}
+\end{figure}
+
+\begin{build}
+$c_1=\SI{\vSeriesOne}{\nm}$ per pixel, $c_2=\SI{\vSeriesTwo e-5}{\nm}$ per pixel$^2$ and $c_3=\SI{\vSeriesThree e-9}{\nm}$
+per pixel$^3$. A cubic fitted to the ray trace has \vFitOne, $\vFitTwo\times10^{-5}$ and $\vFitThree\times10^{-9}$.
+At the edges of the sensor, $p=\pm\vHalfPx$, the quadratic term amounts to \SI{\vBowTwo}{\nm} and the cubic term to
+\SI{\vBowThree}{\nm} (\cref{fig:wavelength}). A straight line through two calibration lamps' lines would be wrong by several
+nanometres. A fit of \cref{eq:lambdaY} itself, with $\theta$, $\fcam/a$ and the centre column as its three free numbers, has
+the right shape built in.
+\end{build}
+
+\subsection{Where the other orders land}
+
+The zero order leaves the grating at $\beta=0$ for every wavelength. By \cref{eq:Y} it lands at
+$Y=\fcam\tan(-\theta)=-\SI{\vZeroOrderMm}{\mm}$: \vZeroOrderRatio{} times as far from the centre as the edge of the sensor.
+It misses the sensor and ends on the inside of the camera's lens holder.
+
+Second-order light of wavelength $\lambda$ lands where first-order light of $2\lambda$ lands. \Cref{fig:orders} draws all three
+orders on one scale. The sensor's red edge is at \SI{\vLamHi}{\nm}, so what could reach the sensor in second order is
+light of \SI{\vHalfLo}{\nm} to \SI{\vHalfHi}{\nm}, which is below the filter's edge. Second-order light at the blue edge of the range,
+\SI{\vLamLoShort}{\nm}, leaves at $\beta=\SI{\vSecondLoBeta}{\degree}$, which is \SI{\vSecondLoOff}{\degree} off the lens's axis
+and outside $\psimax$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{orders.pdf}
+\caption{Where each order lands in the plane of the sensor, from \cref{eq:Y} with $\sin\beta=m\lambda/d$. The grey
+band is the sensor. First-order light fills it. Second-order light that the filter passes begins just beyond its red edge.}
+\label{fig:orders}
+\end{figure}
+
+\section{Spectral resolution}\label{sec:resolution}
+
+\subsection{The sensor holds a row of images of the slit}
+
+Take light of a single wavelength. Each point across the width of the slit gives a parallel beam in a slightly
+different direction, and the camera lens brings each of those beams to its own point. Together they form an image of the
+slit. A spectrum on the sensor is a row of such images, one for each wavelength, side by side and overlapping. How sharp
+the spectrum is depends on how wide one of them is.
+
+Follow the slit's width through the three stages. By \cref{eq:slitangle} it becomes a spread of angles
+$\Delta\alpha=w/\fcol$ at the grating. By \cref{eq:anamorphic} the grating turns that into
+$\Delta\beta=\Delta\alpha\cos\alpha/\cos\beta$. By the derivative of \cref{eq:ftan}, the camera lens turns a small change of
+angle $\Delta\beta$ into the distance $\fcam\Delta\beta/\cos^2\psi$. With $\alpha=0$ and $\psi=\beta-\theta$ the image of the
+slit is
+\begin{equation}\label{eq:slitimage}
+w'=w\,\frac{\fcam}{\fcol}\,\frac{1}{\cos\beta\,\cos^2(\beta-\theta)}
+\end{equation}
+wide. The first factor is the plain magnification of a collimator and camera lens. The second is the widening by the
+grating and by the slant at which the beam meets the sensor.
+
+\subsection{The band that reaches one pixel}
+
+Two wavelengths can only be told apart if their images of the slit do not lie on top of each other. They are just
+separated when they are $w'$ apart on the sensor. Dividing $w'$ by the linear dispersion of \cref{eq:lindisp} turns that into a
+difference of wavelength:
+\begin{equation}
+\Delta\lambda=\frac{w'}{\dd Y/\dd\lambda}
+=w\,\frac{\fcam}{\fcol}\,\frac{1}{\cos\beta\cos^2(\beta-\theta)}\times\frac{d\cos\beta\cos^2(\beta-\theta)}{\fcam} .
+\end{equation}
+Nearly everything cancels:
+\begin{equation}\label{eq:bandpass}
+\boxed{\;\Delta\lambda=\frac{w\,d}{\fcol}\;}
+\end{equation}
+The spectral resolution depends on three numbers only: the width of the slit, the groove spacing and the focal length of
+the collimator. It does not depend on the wavelength, on the camera lens, or on the arm angle. (In general it is
+$w\,d\cos\alpha/(m\fcol)$.) The camera lens decides how many pixels the band is spread over, not how wide the band is.
+
+The same $\Delta\lambda$ is the band of wavelengths that reaches any one point of the sensor: a point receives every
+wavelength whose image of the slit covers it.
+
+\begin{build}
+$\Delta\lambda=\SI{\vSlitUm}{\um}\times\SI{\vDnm}{\nm}/\SI{\vFcol}{\mm}=\SI{\vBandpassLong}{\nm}$ everywhere on the sensor. The
+slit's image is $w'=\SI{\vSlitImgC}{\um}$, or \vSlitImgPxC{} pixels, at the centre (\vSlitImgPxLo{} pixels at the blue edge,
+\vSlitImgPxHi{} at the red edge), and without the second factor of \cref{eq:slitimage} it would be \SI{\vSlitImgPlain}{\um}.
+The \SI{\vBandWidth}{\nm} on the sensor hold $\vBandWidth/\vBandpass\approx\vBands$ bands that can be told apart. The resolving power
+$\lambda/\Delta\lambda$ runs from \vResPowerLo{} at the blue edge to \vResPowerHi{} at the red edge.
+\end{build}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{lineshape.pdf}
+\caption{(a) Across the spectrum the slit's image gets wider in pixels and each pixel covers less wavelength. Their
+product, the band in nm, does not change. (b) What the math predicts for a row of pixels across a sharp spectral line:
+a flat-topped shape as wide as the slit's image. The two yellow lines of mercury are closer together than
+$\Delta\lambda$ and merge into one wider step.}
+\label{fig:lineshape}
+\end{figure}
+
+\subsection{What a spectral line looks like}
+
+A lamp with sharp emission lines, such as a fluorescent tube, shows what \cref{eq:slitimage} means. Each line appears on
+the sensor as the image of the slit: a stripe with a flat top, about \vSlitImgPxC{} pixels wide, and not a peak
+(\cref{fig:lineshape}b). The pixels sample the spectrum \vPxPerBand{} times more finely than the slit resolves it. Nothing is lost
+by adding that many neighbouring columns together, and the noise falls.
+
+\subsection{Is anything else limiting the resolution?}
+
+The slit is the intended limit. Four other effects blur the spectrum too, and each can be put in the same units.
+
+\begin{itemize}
+\item \emph{The number of grooves.} A grating cannot resolve better than $\lambda/(mG)$, where $G$ is the number of grooves the
+      beam covers. The beam is \SI{\vBeamY}{\mm} wide on the grating, which covers \vGrooves{} grooves:
+      \SI{\vGratingLimit}{\nm}.
+\item \emph{Diffraction at the camera lens.} A perfect lens of f-number $N$ images a point as a disc of diameter
+      $2.44\,\lambda N$. At $f/\vNcam$ that is \SI{\vAiryUm}{\um}, or \vAiryPx{} pixels: \SI{\vAiryNm}{\nm}.
+\item \emph{The pixel.} One pixel is \SI{\vNmPxShort}{\nm} wide.
+\item \emph{Lens blur.} The real lenses are not perfect. Their blur is not known and is not in the ray trace. If it were two
+      pixels, it would amount to \SI{\vLensBlurNm}{\nm}.
+\end{itemize}
+
+Independent blurs add roughly as the root of the sum of their squares. With these four the \SI{\vBandpass}{\nm} of the slit
+becomes \SI{\vResTotal}{\nm}: the slit dominates, as intended. The first three are small by a wide margin. Lens blur is the one
+that a measurement at first light has to confirm, by checking that a lamp line is about \vSlitImgPxC{} pixels wide and has
+steep sides.

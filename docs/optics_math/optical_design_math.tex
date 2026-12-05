@@ -1,0 +1,396 @@
+% The optics of the Labframe-HSI camera, derived step by step.
+%
+% Build:
+%     python build.py            numbers, figures and PDF in one go
+% or, one step at a time, from this folder:
+%     python derivations.py      writes numbers.tex
+%     python figures.py          writes figures/*.pdf
+%     latexmk -pdf optical_design_math.tex
+%
+% Every number in the text is a macro from numbers.tex, which derivations.py
+% computes from parameters.py. Do not type numbers of the design in here.
+\documentclass[11pt,letterpaper]{article}
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1   % no time stamps: the same source gives the same file
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={The optics of the Labframe-HSI camera, derived step by step}, pdfauthor={Labframe-HSI project}}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\sisetup{per-mode=symbol, detect-weight=true, range-phrase={ to }, range-units=single}
+\DeclareSIUnit\px{px}
+\DeclareSIUnit\mrad{mrad}
+\DeclareSIUnit\electron{e^-}
+\DeclareSIUnit\lines{lines}
+
+\graphicspath{{figures/}}
+\input{numbers.tex}
+
+% symbols used throughout
+\newcommand{\fobj}{f_\mathrm{obj}}
+\newcommand{\fcol}{f_\mathrm{col}}
+\newcommand{\fcam}{f_\mathrm{cam}}
+\newcommand{\lamc}{\lambda_\mathrm{c}}
+\newcommand{\psimax}{\psi_\mathrm{max}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% a box that collects the numbers of this build at the end of a derivation
+\newtcolorbox{build}{enhanced, colback=black!4, colframe=black!4, boxrule=0pt, arc=1.5pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=10pt, after skip=10pt,
+  fontupper=\small, title={In this build}, coltitle=black, fonttitle=\small\bfseries,
+  attach title to upper={\quad}}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parskip}{0.35em}
+\numberwithin{equation}{section}
+
+\title{\vspace{-1.5em}\textbf{The optics of the Labframe-HSI camera,\\ derived step by step}\\[0.4em]
+\large The math of a slit and grating imaging spectrograph, with the numbers of this build}
+\author{Labframe-HSI project\\ \small\url{https://github.com/CoraBeanz/Labframe-HSI}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent Labframe-HSI is a small hyperspectral camera made of three stock M12 lenses, a \SI{\vSlitUm}{\um} slit, a
+\SI{\vLpmm}{\lines\per\mm} grating film, a long-pass filter, a monochrome sensor and a scan mirror. This paper follows the light
+through it one part at a time and derives, from first principles, every number that describes what the camera
+does: which line of the scene it sees, which wavelength lands on which pixel
+(\SIrange{\vLamLoShort}{\vLamHiShort}{\nm} at \SI{\vNmPxShort}{\nm} per pixel), how sharp the spectrum is
+(\SI{\vBandpass}{\nm}), how the picture is distorted (smile and keystone), which rays get through, and how many
+electrons a pixel collects. Each result is first derived, then evaluated with the dimensions of this build. The
+closed-form results are compared with the Optiland ray trace of the design in \cref{sec:summary}: they agree to the
+last digit wherever the ray trace is exact. The last sections derive the tolerances and list what the math
+predicts for the first frames the camera will take.
+\end{abstract}
+
+\section{What the instrument does}\label{sec:intro}
+
+An ordinary camera records brightness against two directions in space. A hyperspectral camera adds a third axis: for
+every point of the scene it records a whole spectrum, the brightness at each wavelength $\lambda$. The result is called a data
+cube, with two axes of space and one of wavelength.
+
+A sensor has only two axes, so the cube has to be gathered one slice at a time. Labframe-HSI is a
+\emph{push-broom} instrument, and its slice is one line of the scene:
+
+\begin{enumerate}
+\item An \textbf{objective lens} forms an image of the scene on a metal foil with a narrow \textbf{slit} in it.
+      Only one thin line of the image gets through.
+\item A \textbf{collimator lens} turns the light from each point of the slit into a parallel beam.
+\item A \textbf{grating} bends each parallel beam by an angle that depends on its wavelength.
+\item A \textbf{camera lens} brings each parallel beam back to a point on the \textbf{sensor}. Beams that
+      differ in wavelength arrive at different angles, so they land in different places.
+\end{enumerate}
+
+One frame of the sensor is therefore a picture with position along the line on one axis and wavelength on the other.
+A \textbf{scan mirror} in front of the objective then moves the line across the scene, one step per frame, and the
+stack of frames is the cube. \Cref{fig:train} shows the optical train in the two views that matter: from above, where
+the grating spreads the light, and from the side, where the slit runs. \Cref{tab:parts} lists the parts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{train.pdf}
+\caption{The optical train to scale, without the scan mirror. (a) From above, in the plane in which the grating
+spreads the light. Three rays from one point of the slit are drawn. After the grating each is shown at the blue edge of
+the sensor (\SI{\vLamLoShort}{\nm}, blue), at the centre (\SI{\vLamC}{\nm}, black) and at the red edge
+(\SI{\vLamHiShort}{\nm}, red). The colours mark the place in the spectrum, not the colour the eye would see.
+(b) From the side, in the plane that contains the slit, with the bend at the grating straightened out. Light from the
+centre of the slit and from both ends of the part of it that is used is drawn at the centre wavelength. The thick ray
+of each colour is the chief ray, which goes through the middle of the camera lens's opening.}
+\label{fig:train}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{The parts, in the order the light meets them, and the numbers this paper starts from. All of them are in
+\code{parameters.py} at the root of the repository.}
+\label{tab:parts}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Part & What it is & Symbol & Value \\
+\midrule
+Scan mirror & first-surface mirror on a stepper motor & step & \SI{\vStepDeg}{\degree} in \vMicrosteps{} microsteps \\
+Objective & Commonlands CIL122, M12 & $\fobj$, $N_\mathrm{obj}$ & \SI{\vFobj}{\mm}, $f/\vNobj$ \\
+Slit & Thorlabs S50LK & $w$ & \SI{\vSlitUm}{\um} wide, \SI{\vSlitLen}{\mm} long \\
+Collimator & Arducam LN016, M12 & $\fcol$, $N_\mathrm{col}$ & \SI{\vFcol}{\mm}, $f/\vNcol$ \\
+Long-pass filter & SCHOTT GG495 glass, \SI{\vFilterT}{\mm} & edge & \SI{\vFilterEdge}{\nm} \\
+Grating & transmission film & $d$ & \SI{\vLpmm}{\lines\per\mm}, so $d=\SI{\vDnm}{\nm}$ \\
+Camera lens & Commonlands CIL161, M12 & $\fcam$, $N_\mathrm{cam}$ & \SI{\vFcam}{\mm}, $f/\vNcam$ \\
+Sensor & OV9281, monochrome & $a$ & \SI{\vPixUm}{\um} pixels, $\vPxDisp\times\vPxSlit$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How to read this paper.} Each section takes one stage, says in words what it does, derives the relation that
+governs it, and ends with a grey box that puts in the numbers of this build. Results that later sections lean on are
+framed. A symbol is defined where it first appears, and all of them are listed in \cref{sec:symbols}.
+Nothing beyond trigonometry and a first derivative is needed.
+
+\paragraph{Axes.} The $z$ axis runs along the optical axis in the direction the light travels, with $z=0$ at the
+slit. The $x$ axis runs along the slit, which stands upright in the instrument. The $y$ axis is horizontal, across the
+slit: it is the direction in which the grating spreads the light. On the sensor, $X$ runs along the image of the slit
+and $Y$ along the spectrum, both measured from the centre of the sensor. These are the axes of the ray-trace model in
+\code{optics/model.py}.
+
+\paragraph{Where the numbers come from.} No number of the design is typed into this paper. The script
+\code{derivations.py}, next to the paper's source, holds every formula below as a short Python function. It computes
+each quoted number from \code{parameters.py}, makes \vNumChecks{} checks on them, most against the results of the ray
+trace, and writes the file the paper reads its numbers from. If a dimension of the build changes, running the script and
+typesetting again updates the whole paper.
+
+\section{Three tools}\label{sec:tools}
+
+Three facts about lenses carry most of what follows. All three treat a lens as \emph{ideal}: thin, and free of
+aberrations. The lenses of this build are compound M12 lenses whose prescriptions are not published, so the ideal lens
+is also the best model available. \Cref{sec:resolution} comes back to what that leaves out.
+
+\subsection{A lens images a plane onto a plane}
+
+A lens of focal length $f$ images an object at distance $s$ in front of it at distance $s'$ behind it, with
+\begin{equation}\label{eq:lens}
+\frac{1}{s}+\frac{1}{s'}=\frac{1}{f}.
+\end{equation}
+The image is upside down and scaled by $s'/s$, because the ray through the centre of the lens goes straight on: a point
+at height $h$ is imaged at height $-h\,s'/s$. When the object moves off to infinity, $s'$ becomes $f$: parallel
+light comes to a focus in the \emph{focal plane}, one focal length behind the lens.
+
+\subsection{A lens turns angle into position, and position into angle}\label{sec:angle}
+
+Take a bundle of parallel rays that arrives at an angle $\psi$ to the axis. One ray of the bundle goes through the
+centre of the lens and continues undeviated. It meets the focal plane at height $f\tan\psi$. Because the bundle is
+parallel, the lens brings all its rays to the same point, so
+\begin{equation}\label{eq:ftan}
+\text{a parallel beam at angle } \psi \;\longrightarrow\; \text{a point at height } f\tan\psi \text{ in the focal plane.}
+\end{equation}
+Light paths can be run backwards, so the reverse holds too: a point at height $h$ in the front focal plane leaves the lens
+as a parallel beam at the angle $\arctan(h/f)$, on the other side of the axis. This is the whole working principle
+of a spectrograph. The collimator uses \cref{eq:ftan} backwards (position to angle), the grating changes the angle by an
+amount that depends on wavelength, and the camera lens uses it forwards (angle to position).
+
+\subsection{Cones, f-numbers and the stop}\label{sec:fnumber}
+
+The light that forms one image point is a cone. A lens with an opening of diameter $D$ that focuses at distance $f$ makes a cone of
+\emph{f-number}
+\begin{equation}\label{eq:fnumber}
+N=\frac{f}{D},\qquad \tan u=\frac{1}{2N},
+\end{equation}
+where $u$ is the half-angle of the cone. A small $N$ means a wide cone and much light. Two consequences are used later.
+A cone of f-number $N$ that comes to a point a distance $e$ before or behind a screen covers a circle of diameter
+\begin{equation}\label{eq:blur}
+c=\frac{e}{N}
+\end{equation}
+on that screen: this is how defocus becomes blur. And the light collected from a uniformly bright scene grows as $1/N^2$,
+which \cref{sec:light} derives.
+
+In a train of several lenses and openings, one opening limits the cone more than all the others. It is called the
+\emph{aperture stop}. The ray from a scene point through the centre of the stop is that point's \emph{chief ray}: it
+is the centre line of the bundle that gets through. An image of the stop, formed by the lenses on either side
+of it, is called a \emph{pupil}. In this instrument the stop is the opening of the camera lens (\cref{sec:pupils}).
+
+\section{The scan mirror: choosing the line}\label{sec:mirror}
+
+The spectrograph looks at one line of the scene. A flat mirror in front of the objective, turned by a stepper motor
+about a vertical shaft, decides which one. The slit is vertical too, so the line of sight is a vertical line, and
+turning the mirror sweeps it sideways across the scene.
+
+\subsection{Turning the mirror by \texorpdfstring{$\delta$}{delta} turns the view by \texorpdfstring{$2\delta$}{2 delta}}
+
+Let $\hat{\mathbf d}$ be the unit vector along a ray and $\hat{\mathbf n}$ the unit normal of the mirror. Reflection
+reverses the component of $\hat{\mathbf d}$ along the normal and keeps the rest:
+\begin{equation}\label{eq:reflect}
+\hat{\mathbf d}'=\hat{\mathbf d}-2\,(\hat{\mathbf d}\cdot\hat{\mathbf n})\,\hat{\mathbf n}.
+\end{equation}
+Look at this from above. If the ray travels at an angle $\rho$ to some fixed horizontal direction and the mirror's
+normal points at the angle $\phi$, \cref{eq:reflect} gives a reflected ray at the angle
+\begin{equation}
+\rho'=2\phi+\SI{180}{\degree}-\rho .
+\end{equation}
+The incoming ray is fixed by the objective, so $\rho$ does not change. Turning the mirror by $\delta$ adds $\delta$ to
+$\phi$ and therefore
+\begin{equation}\label{eq:twodelta}
+\boxed{\;\text{the view turns by } 2\delta \text{ when the mirror turns by } \delta.\;}
+\end{equation}
+The shaft is vertical, so the mirror's normal stays horizontal, and \cref{eq:reflect} leaves the vertical component of
+every ray alone. Each point of the line of sight therefore keeps its elevation and changes its compass direction by
+the same $2\delta$: the line stays vertical and straight at every scan angle, and it does not rotate.
+
+At rest the mirror stands at \SI{45}{\degree} to the optical axis and turns the view by \SI{90}{\degree}, out through the
+window in the front of the instrument (\cref{fig:mirror}a).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{mirror.pdf}
+\caption{The scan mirror. (a) Seen from above, at rest and turned. The turn is drawn twice as large as the
+largest one of a real scan, to make the angles visible. The mirror's face is a distance $b$ from the shaft. (b) Where
+the beam meets the mirror during a scan: the centre of the beam, from \cref{eq:walk}, and the width the full
+\SI{\vDobj}{\mm} beam of the objective covers. (c) The lines of sight of one scan on a flat wall \SI{1}{\m} away,
+one drawn for every \SI{2.5}{\degree} of the scan. The line of sight is longer at the ends of the scan than in the middle.}
+\label{fig:mirror}
+\end{figure}
+
+\subsection{Step size and the number of lines}
+
+The motor makes a full step of \SI{\vStepDeg}{\degree} and is driven in \vMicrosteps{} microsteps. One microstep turns the
+mirror by $\SI{\vStepDeg}{\degree}/\vMicrosteps=\SI{\vMirrorStepDeg}{\degree}$, and by \cref{eq:twodelta} the view by twice
+that, \SI{\vViewStepDeg}{\degree}. The scan moves \vLineSteps{} microsteps between frames. The step between neighbouring lines
+is therefore
+\begin{equation}
+\Delta\varphi = \vLineSteps\times 2\times\frac{\SI{\vStepDeg}{\degree}}{\vMicrosteps}=\SI{\vLineStepDeg}{\degree}=\SI{\vLineStepMrad}{\mrad}.
+\end{equation}
+This was chosen to match the thickness of the line of sight, which \cref{sec:objective} finds to be
+\SI{\vIfovMrad}{\mrad}: neighbouring lines overlap by \SI{\vOverlapPct}{\percent}, so nothing is skipped and little is
+measured twice. A scan of $\pm\SI{\vScanHalf}{\degree}$ uses the motor positions $-\vScanEnd,-\vScanEndMinus,\dots,+\vScanEnd$
+(in microsteps from the middle), which is
+\begin{equation}
+\frac{2\times\vScanEnd}{\vLineSteps}+1=\vScanLines \text{ lines.}
+\end{equation}
+
+\subsection{The beam walks across the mirror}
+
+The mirror, its clamp and the motor are reused from an earlier build, and in that clamp the reflecting face is not on
+the shaft's axis but $b=\SI{\vMirrorOffset}{\mm}$ in front of it. As the mirror turns, its face slides sideways, and the
+point where the optical axis meets it moves along the face.
+
+Put the origin on the shaft. With the normal at the angle $\phi$ to the optical axis, the face is the set of points
+$\mathbf q$ with $\mathbf q\cdot\hat{\mathbf n}=b$, where $\hat{\mathbf n}=(\cos\phi,\sin\phi)$, and the middle of the
+mirror is the point $b\,\hat{\mathbf n}$. The optical axis is a line parallel to the first coordinate axis. It is placed so that it
+meets the middle of the mirror at rest ($\phi=\SI{45}{\degree}$), which puts it at the height $b/\sqrt2$. It meets the turned face where
+$q_1\cos\phi+(b/\sqrt2)\sin\phi=b$. Measured along the face from its middle, with
+$\hat{\mathbf t}=(-\sin\phi,\cos\phi)$, that point is at $\mathbf q\cdot\hat{\mathbf t}$, which works out to
+\begin{equation}\label{eq:walk}
+u(\phi)=b\,\frac{1-\sqrt2\,\sin\phi}{\sqrt2\,\cos\phi},\qquad \phi=\SI{45}{\degree}+\delta .
+\end{equation}
+It is zero at rest, as it should be. A round beam of diameter $D$ that meets the mirror at the angle of incidence
+$\phi$ covers a width $D/\cos\phi$ on it, so the beam reaches from $u-D/(2\cos\phi)$ to $u+D/(2\cos\phi)$.
+
+\begin{build}
+At the ends of the scan the mirror is turned by $\delta=\pm\SI{10}{\degree}$ and \cref{eq:walk} gives
+$u=\SI{\vWalkPlus}{\mm}$ and $+\SI{\vWalkMinus}{\mm}$: the beam walks \SI{\vWalkTotal}{\mm} from end to end.
+The objective's full opening is $D=\fobj/N_\mathrm{obj}=\SI{\vDobj}{\mm}$. At rest that beam covers \SI{\vFootRest}{\mm} of the
+\SI{\vMirrorSize}{\mm} mirror. At $\delta=+\SI{10}{\degree}$ it reaches $\vFootHalfEnd+\vWalkPlusAbs=\SI{\vFootReach}{\mm}$
+from the middle, which leaves \SI{\vMirrorRoom}{\mm} to the edge (\cref{fig:mirror}b). The beam that actually reaches the
+sensor is narrower than this (\cref{sec:pupils}), so the real margin is larger.
+\end{build}
+
+\subsection{The scan on a flat wall}
+
+Because every line of sight keeps its elevation, the natural coordinates of the cube are two angles: the scan angle
+$\varphi=2\delta$ and the elevation $\varepsilon$ along the line. On a flat wall at distance $L$ that faces the middle
+of the scan, a line of sight with those angles lands at
+\begin{equation}\label{eq:wall}
+\left(L\tan\varphi,\;\; \frac{L\tan\varepsilon}{\cos\varphi}\right).
+\end{equation}
+The first term says that equal steps of the motor are not equal steps on the wall: they grow as $1/\cos^2\varphi$. The
+second says that the line is longer at the ends of the scan by $1/\cos\varphi$, because the wall is farther away
+there. At $\varphi=\SI{\vScanHalf}{\degree}$ that is \SI{\vWallStretch}{\percent} (\cref{fig:mirror}c). The picture on the
+wall is \SI{\vWallWidth}{\mm} wide at \SI{1}{\m}. Software that lays the cube out as a flat picture has to apply
+\cref{eq:wall}. Software that works in angles does not.
+
+\section{The objective and the slit: taking one line out of the scene}\label{sec:objective}
+
+The objective forms an image of the scene, and the slit sits in that image. What passes the slit is the part of the
+scene that the rest of the instrument will ever see. So this pair decides the footprint of one measurement on the
+scene: how thick the line is, how long, and over what range of distance it is sharp.
+
+\subsection{Where the image is}
+
+The objective is focused on a scene at $s=\SI{\vSobj}{\mm}$. From \cref{eq:lens} the image lies at
+\begin{equation}\label{eq:simg}
+s'=\frac{1}{1/\fobj-1/s}=\SI{\vSimg}{\mm}
+\end{equation}
+behind the lens. That is \SI{\vFocusOutUm}{\um} farther than for a scene at infinity, where $s'=\fobj$. In the build this
+is done by turning the lens out of its thread until the scene is sharp along the slit. The image is smaller than the scene by
+$s'/s=1/\vMagObjInv$.
+
+\subsection{How thick the line is}
+
+The slit is $w=\SI{\vSlitUm}{\um}$ wide. \Cref{fig:objective}a shows which strip of the scene is imaged onto that width: the
+rays through the centre of the lens from the two edges of the slit bound it. By similar triangles a strip of thickness
+$T$ at distance $s$ satisfies $T/s=w/s'$, so
+\begin{equation}\label{eq:ifov}
+\boxed{\;T=w\,\frac{s}{s'},\qquad \text{as an angle:}\quad \frac{T}{s}=\frac{w}{s'}\;}
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{objective.pdf}
+\caption{The objective and the slit, not to scale. (a) The strip of the scene, of thickness $T$, whose image falls on
+the slit of width $w$. (b) A point nearer than the focus distance comes to a focus a distance $e$ behind the slit. On
+the slit its light covers a circle of diameter $c$.}
+\label{fig:objective}
+\end{figure}
+
+\subsection{How long the line is}
+
+The slit is \SI{\vSlitLen}{\mm} long, but the sensor does not see all of it. \Cref{sec:picture} shows that the
+collimator and camera lens image the slit onto the sensor at a scale of $\fcam/\fcol$, so the \SI{\vSensorH}{\mm} height of the
+sensor holds a length
+\begin{equation}\label{eq:slitused}
+\ell=\SI{\vSensorH}{\mm}\times\frac{\fcol}{\fcam}=\SI{\vSlitUsed}{\mm}
+\end{equation}
+of the slit. Its two ends are imaged from scene points at $\pm\ell/2\times s/s'$ from the axis, so the line on the scene
+has the length $\ell\,s/s'$ and subtends the angle
+\begin{equation}\label{eq:fov}
+2\arctan\frac{\ell}{2s'} .
+\end{equation}
+
+\begin{build}
+Focused at \SI{1}{\m}, the line of sight is $\SI{\vLineLen}{\mm}$ long and \SI{\vLineThick}{\mm} thick at that distance:
+\SI{\vFovDeg}{\degree} by \SI{\vIfovDeg}{\degree} (\SI{\vIfovMrad}{\mrad}). The other pages of the repository quote the
+values for a far scene, where $s'$ is replaced by $\fobj$: \SI{\vFovInfDeg}{\degree} by \SI{\vIfovInfDeg}{\degree}, or
+about \SI{\vLineLenInf}{\mm} by \SI{\vLineThickInf}{\mm} at \SI{1}{\m}. The two differ by \SI{\vFocusDiffPct}{\percent}, which is
+less than the tolerance on the focal length of a stock lens.
+\end{build}
+
+\subsection{Depth of field}\label{sec:dof}
+
+A scene point that is not at the focus distance is imaged in front of or behind the slit (\cref{fig:objective}b). If
+its image lies a distance $e$ from the slit, \cref{eq:blur} says its light covers a circle of diameter $c=e/N$ on the
+slit. The f-number to use here is not the objective's own $f/\vNobj$. Only the part of the objective's cone that the rest
+of the instrument accepts reaches the sensor, and \cref{sec:pupils} finds that this is a cone of
+$N_\mathrm{slit}=\vNslit$. The design calls a point sharp while its blur stays below half the slit width, $c\le w/2$. The image may then
+move by
+\begin{equation}\label{eq:focustol}
+e=\frac{w}{2}\,N_\mathrm{slit}=\SI{\vFocusTol}{\um}
+\end{equation}
+either way. The scene distances that go with $s'+e$ and $s'-e$ follow from \cref{eq:lens} again:
+\begin{equation}\label{eq:dof}
+s_\mathrm{near}=\frac{1}{1/\fobj-1/(s'+e)},\qquad s_\mathrm{far}=\frac{1}{1/\fobj-1/(s'-e)} .
+\end{equation}
+
+\begin{build}
+Focused at \SI{1}{\m}, the instrument is sharp from \SI{\vDofNearM}{\m} to \SI{\vDofFarM}{\m}. The same
+\SI{\vFocusTol}{\um} is the tolerance on the objective's focus setting. The lens thread has a pitch of
+\SI{\vThreadPitch}{\mm}, so that is \vTurnObj{} of a turn.
+\end{build}
+
+\subsection{Does the slit diffract the light away?}
+
+A slit this narrow spreads the light that passes it. For a slit of width $w$ the first dark fringe of the
+diffraction pattern lies at the angle $\lambda/w$ from the direction the light would have taken. At $\lambda=\SI{\vLamC}{\nm}$
+that is \SI{\vSlitDiffMrad}{\mrad}, or \SI{\vSlitDiffDeg}{\degree}. The cone that the spectrograph accepts has a half-angle of
+\SI{\vConeHalfDeg}{\degree} (\cref{eq:fnumber} with $N=\vNslit$). The spread is a tenth of that, so the slit
+blurs the edge of the cone slightly and loses almost nothing. A slit of \SI{10}{\um} would spread the light
+by half the accepted cone, and a real share of it would miss the camera lens.
+
+\input{sec_spectrograph.tex}
+\input{sec_picture.tex}
+\input{sec_light.tex}
+\input{sec_end.tex}
+
+\end{document}

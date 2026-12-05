@@ -1,0 +1,281 @@
+% Sections 9 and 10: the picture along the slit, and which rays get through
+
+\section{The picture along the slit: scale, smile and keystone}\label{sec:picture}
+
+The last three sections followed light from the centre of the slit. This one follows light from a point at height $x$
+on the slit, all the way to the sensor, using the general grating rule of \cref{eq:grating3d}. It gives the scale of the
+picture along the slit and the two distortions that every spectrograph of this kind has.
+
+\subsection{One ray from slit to sensor}
+
+Take a slit point at height $x$ on the centre line of the slit ($y=0$). By \cref{eq:kcol,eq:gamma} its beam leaves the
+collimator along
+\begin{equation}
+\hat{\mathbf k}=(-\sin\gamma,\;0,\;\cos\gamma),\qquad \tan\gamma=\frac{x}{\fcol}.
+\end{equation}
+The grating, by \cref{eq:grating3d} with $m=1$, turns this into
+\begin{equation}\label{eq:kprime}
+\hat{\mathbf k}'=\Bigl(-\sin\gamma,\;\frac{\lambda}{d},\;\sqrt{\cos^2\gamma-\lambda^2/d^2}\Bigr).
+\end{equation}
+The camera lens looks along the arm, whose direction is $(0,\sin\theta,\cos\theta)$. Split $\hat{\mathbf k}'$ into the
+part along that axis and the two parts across it:
+\begin{equation}\label{eq:camframe}
+k_\parallel=k_y'\sin\theta+k_z'\cos\theta,\qquad k_Y=k_y'\cos\theta-k_z'\sin\theta,\qquad k_X=k_x' .
+\end{equation}
+The ray of the beam that goes through the centre of the lens meets the focal plane where the whole beam is focused
+(\cref{sec:angle}), at
+\begin{equation}\label{eq:XY}
+X=\fcam\,\frac{k_X}{k_\parallel},\qquad Y=\fcam\,\frac{k_Y}{k_\parallel}.
+\end{equation}
+\Cref{eq:kprime,eq:camframe,eq:XY} are the whole spectrograph in three lines. Everything else in this section is read
+off from them.
+
+It helps to describe the horizontal part of $\hat{\mathbf k}'$ by an angle again. Define $\tilde\beta$ by
+$\tan\tilde\beta=k_y'/k_z'$: it is the direction of the beam as seen from above. The horizontal part of
+$\hat{\mathbf k}'$ has the length $\sqrt{k_y'^2+k_z'^2}=\cos\gamma$, so
+\begin{equation}\label{eq:betatilde}
+\sin\tilde\beta=\frac{\lambda}{d\cos\gamma},
+\end{equation}
+and \cref{eq:camframe,eq:XY} become
+\begin{equation}\label{eq:XYangles}
+Y=\fcam\tan(\tilde\beta-\theta),\qquad X=-\,\frac{\fcam\tan\gamma}{\cos(\tilde\beta-\theta)} .
+\end{equation}
+
+\subsection{Scale along the slit}
+
+At the centre wavelength and for small $x$, $\tilde\beta=\theta$ and \cref{eq:XYangles} gives $X=-\fcam\tan\gamma$, which
+with \cref{eq:gamma} is
+\begin{equation}\label{eq:mag}
+X=-\frac{\fcam}{\fcol}\,x .
+\end{equation}
+The collimator and the camera lens image the slit upside down at the scale $\fcam/\fcol$. This is the factor that was
+borrowed in \cref{eq:slitused} to find the length of slit the sensor sees.
+
+\begin{build}
+$\fcam/\fcol=\vMag$. One \SI{\vPixUm}{\um} row of the sensor sees \SI{\vPixOnSlit}{\um} of the slit, which through the
+objective is \SI{\vPixIfovMrad}{\mrad} of the scene, or \SI{\vPixAtOneM}{\mm} at \SI{1}{\m}. The line of sight is
+\SI{\vIfovMrad}{\mrad} thick (\cref{sec:objective}), which is \vRowsPerLine{} rows. So the raw picture is sampled ten times more
+finely along the line than across it. Adding \vRowsPerLine{} rows together gives square picture elements and loses no detail
+that the other direction could match: about \vPointsAlong{} of them along the line.
+\end{build}
+
+\subsection{Smile: spectral lines are curved}
+
+Compare \cref{eq:betatilde} with the grating equation for the centre of the slit, $\sin\beta=\lambda/d$. They differ only
+by the factor $\cos\gamma$. A slit point at height $x$ behaves as if the grating were finer, with grooves
+$d\cos\gamma$ apart, or equally as if its light had the longer wavelength $\lambda/\cos\gamma$:
+\begin{equation}\label{eq:smile}
+\boxed{\;\text{light of wavelength } \lambda \text{ from height } x \text{ lands where } \frac{\lambda}{\cos\gamma} \text{ from the centre would.}\;}
+\end{equation}
+The reason is geometric. A beam that climbs or descends through the grating at the angle $\gamma$ crosses the grooves at a slant
+and sees them closer together. The shift, as a wavelength, is
+\begin{equation}\label{eq:smileapprox}
+\delta\lambda=\lambda\Bigl(\frac{1}{\cos\gamma}-1\Bigr)\approx\frac{\lambda\,\gamma^2}{2}\approx\frac{\lambda\,x^2}{2\fcol^2}.
+\end{equation}
+It grows with the square of the height, and it has the same sign above and below the centre. A spectral line, which
+ought to be a straight vertical stripe on the sensor, is therefore bent into a shallow arc that opens toward the long
+wavelengths: this is \emph{smile}. In pixels it is $\delta\lambda$ divided by the nanometres per pixel at that place.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{smile.pdf}
+\caption{(a) The shape of a spectral line on the sensor for five wavelengths, from \cref{eq:XYangles}. The circles are
+the ray trace's values at the ends of the slit. (b) How far beyond row 400 the end of the slit lands, from
+\cref{eq:keystone}.}
+\label{fig:smile}
+\end{figure}
+
+\begin{build}
+At the ends of the used slit $\gamma=\SI{\vGammaEndDeg}{\degree}$ and $1/\cos\gamma-1=\num{\vSmileFrac e-3}$ (the approximation
+$\gamma^2/2$ gives \num{\vSmileFracApprox e-3}). The ends of a line are shifted by \SI{\vSmileNmLo}{\nm}, \SI{\vSmileNmC}{\nm}
+and \SI{\vSmileNmHi}{\nm} at the blue edge, the centre and the red edge: \vSmilePxLo, \vSmilePxC{} and \vSmilePxHi{} pixels
+(\cref{fig:smile}a). That is up to three quarters of the width of the slit's image, so it has to be corrected before rows are added
+together, and \cref{eq:inverse} below does so. The only design quantity in \cref{eq:smileapprox} is $\fcol$: a
+longer collimator would give less smile.
+\end{build}
+
+\subsection{Keystone: the scale changes with wavelength}
+
+The second of \cref{eq:XYangles} says that the picture of the slit is not the same size at every wavelength. With
+$\psi=\tilde\beta-\theta$, the angle at which the beam meets the camera lens as seen from above,
+\begin{equation}\label{eq:keystone}
+\boxed{\;X=-\frac{\fcam}{\fcol}\,\frac{x}{\cos\psi}\;}
+\end{equation}
+At the centre wavelength $\psi=0$ and this is \cref{eq:mag}. Toward both ends of the spectrum the beam meets the lens
+at a slant, and the image of the slit is stretched by $1/\cos\psi$. A given scene point therefore lands on a slightly
+different row at different wavelengths: this is \emph{keystone}. It comes from nothing more than the flat sensor. Both coordinates in \cref{eq:XY} are divided by $k_\parallel$, the part of the
+beam's direction that points along the axis of the lens. A beam that slants sideways by $\psi$ has a smaller
+$k_\parallel$: it travels farther before it meets the sensor, and by then its height above the axis has grown by the same factor.
+
+\begin{build}
+At the edges of the sensor $\psi=\psimax=\SI{\vPsiMaxDeg}{\degree}$ and $1/\cos\psi-1=\SI{\vKeyPct}{\percent}$. The end of the slit,
+which lands on row \vHalfRows{} from the centre at \SI{\vLamC}{\nm}, lands \vKeyPxLo{} rows farther out at the blue edge and \vKeyPxHi{} at
+the red edge (\cref{fig:smile}b). That is a third of the \vRowsPerLine{} rows that one resolved point covers.
+\end{build}
+
+\subsection{From a pixel back to the scene}\label{sec:inverse}
+
+The three lines \cref{eq:kprime,eq:camframe,eq:XY} can be run backwards in closed form. The beam that is focused at the sensor point
+$(X,Y)$ arrived at the camera lens along the direction $(X,Y,\fcam)/r$ in the camera's own axes, with $r=\sqrt{\fcam^2+X^2+Y^2}$.
+Turning back by $\theta$ gives its components at the grating: $k_y'=(Y\cos\theta+\fcam\sin\theta)/r$ and $k_x'=X/r$.
+\Cref{eq:grating3d} then gives the wavelength from $k_y'$ and the height on the slit from $k_x'$:
+\begin{equation}\label{eq:inverse}
+\boxed{\;\lambda(X,Y)=d\,\frac{\fcam\sin\theta+Y\cos\theta}{\sqrt{\fcam^2+X^2+Y^2}},\qquad
+x(X,Y)=-\fcol\,\frac{X}{\sqrt{\fcam^2+Y^2}}\;}
+\end{equation}
+For $X=0$ the first is \cref{eq:lambdaexact}. The $X^2$ under the root is the smile, and the $Y^2$ in the second
+formula is the keystone. Together with the scan angle of \cref{sec:mirror} and \cref{eq:fov}, \cref{eq:inverse} assigns a
+wavelength and a direction in the scene to every pixel of every frame.
+
+These formulas are exact for ideal lenses. The real camera lens has some distortion of its own, so the constants will
+not be exactly the nominal ones. But \cref{eq:inverse} is the right \emph{form} for a calibration: a fit of its few
+constants to the lines of a lamp captures smile and keystone together, where a general polynomial in $X$ and $Y$
+needs many more terms.
+
+\subsection{The size of the cube}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Axis & Raw samples & Step & Resolved elements \\
+\midrule
+Across the scan & \vScanLines{} lines & \SI{\vLineStepMrad}{\mrad} & \vScanLines{} (the line is \SI{\vIfovMrad}{\mrad} thick) \\
+Along the line & \vPxSlit{} rows & \SI{\vPixIfovMrad}{\mrad} & about \vPointsAlong{} (\vRowsPerLine{} rows each) \\
+Wavelength & \vPxDisp{} columns & \SI{\vNmPxShort}{\nm} & about \vBands{} (\vPxPerBand{} columns each) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Which rays get through: stops, pupils and vignetting}\label{sec:pupils}
+
+So far a single ray stood for each beam. A beam has a width, and every lens and hole on the way can cut into it. This section
+finds which opening limits the light, how big the beam is on each part, and why the light is even along the line
+without the extra lens that spectrographs often need at the slit.
+
+\subsection{The stop, and the cone the spectrograph accepts}
+
+Compare the openings between the slit and the sensor with the beam they would have to pass. The objective delivers an
+$f/\vNobj$ cone to the slit, and that cone spreads to $\fcol/\vNobj=\SI{\vDcol}{\mm}$ at the collimator. The collimator's own
+opening is \SI{\vDcol}{\mm}, the filter is \SI{\vFilterD}{\mm} across, and the smallest hole in the wall that holds the filter and the grating is
+\SI{\vHoleD}{\mm}. The opening of the camera lens is
+\begin{equation}
+D_\mathrm{stop}=\frac{\fcam}{N_\mathrm{cam}}=\SI{\vDstop}{\mm},
+\end{equation}
+by far the smallest. It is the aperture stop. No separate stop had to be made.
+
+What does the stop accept, seen from the slit? Along the slit ($x$) the grating changes nothing, so a beam of height
+$D_\mathrm{stop}$ at the camera lens was a beam of height $D_\mathrm{stop}$ at the collimator. The cone it came from has the
+f-number
+\begin{equation}\label{eq:nslit}
+N_\mathrm{slit}=\frac{\fcol}{D_\mathrm{stop}}=N_\mathrm{cam}\,\frac{\fcol}{\fcam} .
+\end{equation}
+Across the slit ($y$) the grating has narrowed the beam by $\cos\beta$ (\cref{eq:beamwidth}), so a beam of width
+$D_\mathrm{stop}$ after the grating was $D_\mathrm{stop}/\cos\beta$ wide before it. The accepted cone is wider in that
+direction: its f-number is $N_\mathrm{slit}\cos\beta$.
+
+\begin{build}
+$N_\mathrm{slit}=\vNslit$ along the slit and \vNslitY{} across it at the centre wavelength. The beam between the collimator and
+the grating is \SI{\vBeamX}{\mm} by \SI{\vBeamY}{\mm}. Followed back through the slit to the objective, it fills an area of
+\SI{\vEpX}{\mm} by \SI{\vEpY}{\mm} in the middle of the objective's \SI{\vDobj}{\mm} opening. The $f/\vNobj$ objective
+delivers more than twice the light that is used. That spare light is what makes the next step work.
+\end{build}
+
+\subsection{Light from the ends of the line}
+
+For a point at the centre of the slit, the objective's cone is centred on the axis and the stop takes its middle. For a
+point at the end of the slit the question is whether the cone is still aimed at the stop.
+
+The light that the objective sends to an image point seems to come from a disc somewhere in front of the image: the
+objective's \emph{exit pupil}. Let it lie a distance $p$ in front of the slit. The chief ray of the objective's cone for the
+slit point at height $x$ runs from the centre of that disc through the point, so it rises at the slope $x/p$ and goes on
+diverging from the axis until it meets the collimator at the height $x\,(1+\fcol/p)$.
+
+The collimator then sends the whole beam off at the slope $-x/\fcol$ (\cref{sec:collimator}), back toward the
+axis. Where does the chief ray cross the axis? At the collimator's image of the exit pupil's centre. The pupil lies $p$ in front of the collimator's front focal plane, and for a
+thin lens a point that far in front of the front focus is imaged $\fcol^2/p$ behind the back focus (this is \cref{eq:lens}
+written with distances counted from the two focal points). Measured from the slit, the chief rays of all slit points cross the axis at
+\begin{equation}\label{eq:pupilimage}
+z_\mathrm{p}=2\fcol+\frac{\fcol^2}{p}.
+\end{equation}
+The stop sits at $z_\mathrm{stop}$. If the two coincide, every beam is centred on the stop and the ends of the line are
+as bright as the middle. If not, the beam from height $x$ arrives off centre by
+\begin{equation}\label{eq:mismatch}
+\boxed{\;\Delta=\frac{x}{\fcol}\,\bigl(z_\mathrm{p}-z_\mathrm{stop}\bigr)\;}
+\end{equation}
+The objective's beam has the radius $\fcol/(2N_\mathrm{obj})$ at this point and the stop has the radius
+$D_\mathrm{stop}/2$. The stop is still completely filled as long as
+\begin{equation}\label{eq:fillcondition}
+\Delta+\frac{D_\mathrm{stop}}{2}\le\frac{\fcol}{2N_\mathrm{obj}} .
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{pupils.pdf}
+\caption{Light from the end of the used slit, at the centre wavelength, for the two lenses that could have been the
+objective. Left: side view, with heights drawn \num{2.2} times larger than lengths. Right: every opening as that beam
+sees it, slid along the beam into the plane of the grating. Up is along the slit. The light that reaches the sensor is the area inside all four
+outlines.}
+\label{fig:pupils}
+\end{figure}
+
+A lens maker states where the exit pupil is through the \emph{chief ray angle}: the angle at which the chief ray
+arrives at a stated image height $h$. Then $p=h/\tan(\text{chief ray angle})$.
+
+\begin{build}
+The stop is at $z_\mathrm{stop}=\SI{\vZcam}{\mm}$ from the slit (the grating at \SI{\vZgrating}{\mm}, and the camera lens's opening an
+estimated \SI{\vArmPupil}{\mm} beyond it). For the \SI{12}{\mm} lens, listed with a chief ray angle of \SI{\vObjCra}{\degree}, $p=\SI{\vExitPupilA}{\mm}$,
+$z_\mathrm{p}=\SI{\vPupilImageA}{\mm}$, and for the end of the slit $\Delta=\SI{\vMismatchA}{\mm}$.
+\Cref{eq:fillcondition} reads $\vMismatchA+\vStopRadius=\vNeedA\le\vCollRadius$: the stop is filled, with room to spare.
+For the \SI{16}{\mm} lens, listed with \SI{\vCamCra}{\degree}, $p=\SI{\vExitPupilB}{\mm}$, $z_\mathrm{p}=\SI{\vPupilImageB}{\mm}$ and
+$\Delta=\SI{\vMismatchB}{\mm}$: $\vNeedB>\vCollRadius$, and part of the stop gets no light (\cref{fig:pupils}).
+This is why the \SI{12}{\mm} lens is the objective and the \SI{16}{\mm} lens the camera lens, and not the other way round.
+\end{build}
+
+The usual cure for a mismatch is a \emph{field lens}: a lens placed at the slit. A lens in the plane of an image does not
+move or blur that image, but it bends the chief rays, and so moves $z_\mathrm{p}$ onto the stop. Choosing an objective
+whose light leaves nearly parallel to the axis, so that $p$ is large and $z_\mathrm{p}\approx2\fcol$ lies near the
+stop, makes that extra part unnecessary.
+
+\subsection{Light along the slit, with every opening}
+
+\Cref{eq:fillcondition} treats the objective's beam alone. The collimator's rim and the holes in the wall are centred on
+the axis, not on the chief ray, and they cut into the beam as well. The clean way to handle all of them at once uses the
+fact that the light of one slit point is parallel between the collimator and the grating. Every opening can then be slid
+along the beam into one common plane, where each appears as a circle (the camera lens's as an ellipse, because of the
+grating). The light that reaches the sensor is what lies inside all of them. The right-hand side of \cref{fig:pupils} draws exactly this,
+and the function \code{throughput} in \code{derivations.py} counts the area.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{slitlight.pdf}
+\caption{Light reaching the sensor from the centre of the slit to the end of its used length, for the two candidate
+objectives. Lines: the overlap of the openings as described in the text. Markers: the Optiland ray trace.}
+\label{fig:slitlight}
+\end{figure}
+
+\Cref{fig:slitlight} compares the result with the ray trace. With the \SI{12}{\mm} objective the light is even along the
+line to within \SI{\vCornerLoss}{\percent}, and that loss occurs only at the ends of the line at the red edge of the spectrum.
+With the \SI{16}{\mm} lens as the objective the ends of the line would lose \SIrange{\vLossMinB}{\vLossMaxB}{\percent}.
+
+The positions of the pupils inside the three lenses are estimates, because the makers do not publish them. They only
+enter through $z_\mathrm{p}-z_\mathrm{stop}$ and through where the collimator's rim sits along the beam.
+\code{optics/pupil\_sensitivity.py} repeats the ray trace with other plausible values: the loss at the ends of the line stays between
+\SI{1}{\percent} and \SI{14}{\percent}. It is a smooth fall-off in every case, and dividing by a frame of a white surface
+removes it.
+
+\subsection{Why the red end gets a little more light than the blue}
+
+In \cref{fig:slitlight} the three wavelengths sit at different heights even at the centre of the slit. That is the
+anamorphic factor of \cref{sec:anamorphic} once more. The stop is a fixed circle. A beam that meets it at the angle
+$\psi$ sees it foreshortened to the width $D_\mathrm{stop}\cos\psi$, and before the grating that beam was wider by
+$1/\cos\beta$. The area of the beam that is accepted, and with it the light, is proportional to
+\begin{equation}\label{eq:anamthroughput}
+\frac{\cos\psi}{\cos\beta}.
+\end{equation}
+
+\begin{build}
+Relative to the centre wavelength, \cref{eq:anamthroughput} gives \vAnamTpLo{} at \SI{\vProbeLo}{\nm} and \vAnamTpHi{} at
+\SI{\vProbeHi}{\nm}. The ray trace, which counts a coarse grid of rays, finds \vTpLoRay{} and \vTpHiRay. Counting a fine grid gives \vTpLoFine{} and
+\vTpHiFine. The small shortfall at the red end is real. The beam the lens accepts there is wide and off centre: it
+reaches \SI{\vRedReach}{\mm} from the axis, just past the rim of the \SI{\vHoleD}{\mm} hole in front of the grating.
+\end{build}

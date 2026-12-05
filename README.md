@@ -45,7 +45,7 @@ The plan and what comes next are in [docs/plan.md](docs/plan.md). The whole desi
 5. **Assemble**: [docs/assembly.md](docs/assembly.md).
 6. **First light, focus and scanning**: [docs/first_light.md](docs/first_light.md).
 
-The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md).
+The reasons behind each design choice are in [docs/design_notes.md](docs/design_notes.md). The math behind the optics, derived step by step, is a paper: [docs/pdf/Labframe-HSI_optics_math.pdf](docs/pdf/Labframe-HSI_optics_math.pdf).
 
 ![Exploded view with every part named](cad/renders/exploded.png)
 
@@ -69,6 +69,8 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   PRINT_LIST.md        what to print and how (written by build.py)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, design report (index in docs/README.md)
+  optics_math/         the math of the optics as a paper: its source, and the scripts that make its numbers and figures
+  pdf/                 the documents that are kept as a PDF: the optics math paper and the design report
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
 ```

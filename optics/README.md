@@ -12,6 +12,8 @@ The optical design of the spectrograph as five small Python scripts. They read e
 
 `<pitch>` is the grating's lines per mm: 500 for the film (the default), 300 for the optional glass grating.
 
+The formulas behind these results are derived in [docs/optics_math/](../docs/optics_math/README.md). Its script `derivations.py` works the same numbers out in closed form and checks them against the files in `results/`.
+
 ## Running them
 
 From the repository root:

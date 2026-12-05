@@ -92,6 +92,8 @@ cad/render.py
 
 After a change to `parameters.py`, run all six. `optics/pupil_sensitivity.py` is a seventh, optional one: it only feeds the last table in [optics/README.md](../optics/README.md), takes a minute or two, and is worth re-running after a change to a lens or to the grating. `build.py` and `scan_geometry.py` are the two that refuse a design that does not work.
 
+The paper in [docs/optics_math/](../docs/optics_math/README.md) takes its numbers from `parameters.py` and from `optics/results/`. To bring it up to date after a change, run its two scripts and typeset it again, as its README describes.
+
 ## Looking for overhangs in the STL files
 
 [`overhang_survey.py`](overhang_survey.py) cuts each STL into small cubes and lists every patch of plastic that has nothing under it. It also says whether each file is one closed body and where its lowest point is.
