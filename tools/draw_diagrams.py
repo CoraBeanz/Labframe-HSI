@@ -37,7 +37,7 @@ FONT = 12
 
 
 def note(ax, x, y, text, ha="left", va="center", size=FONT, colour=INK, weight="normal"):
-    ax.text(x, y, text, ha=ha, va=va, fontsize=size, color=colour, fontweight=weight, linespacing=1.25)
+    return ax.text(x, y, text, ha=ha, va=va, fontsize=size, color=colour, fontweight=weight, linespacing=1.25)
 
 
 def pointer(ax, tail, tip, colour=INK):
@@ -74,158 +74,235 @@ def mm_to_points(ax):
 # The hall sensor
 # --------------------------------------------------------------------------
 LEG_W = 0.4          # a leg, as drawn
+LEG_STRAIGHT = 0.8   # an outer leg leaves the body straight for this far before it bends outward
 WIRE_W = 1.3         # a wire with its insulation
-SLEEVE = (1.9, 6.0)  # heat-shrink: across, and its length
+STRIP = 3.0          # bare end of a wire
 SLEEVE_INK = "#4a4a4a"
 COPPER = "#c58b4a"
+SOLDER = "#e6e8eb"
+TAPE = "#d08a1e"
+BEYOND = "#e4e7ea"   # plastic that lies beyond a cut
 
 
-def side_view(ax, x0=0.0, z_face=0.0, uncut=None, wire=None, joint=False, sleeve_at=None):
-    """The sensor lying printed face up, seen from the side, drawn to scale: the body with its printed
-    face at z_face and its leg end at x0, the legs leaving toward +x and bent down.
-    uncut: draw the rest of the legs, down to this far below the bend, as a dashed line.
-    wire: a wire comes up beside the leg from this far below the legs' level. joint: show its bare end
-    soldered along the leg. sleeve_at: the heat-shrink, its upper end this far below the legs' level.
-    Gives back (x of the hanging legs, z of the legs where they leave the body)."""
+def leg_x(xa, xb, d):
+    """Where the middle of a leg is, d below the body: xa at the body, xb at its end."""
+    if d <= LEG_STRAIGHT:
+        return xa
+    return xa + (xb - xa) * min(1.0, (d - LEG_STRAIGHT) / (P.HALL_LEG_CUT - LEG_STRAIGHT))
+
+
+def front_view(ax, x0=0.0, spread=True, name=True):
+    """The sensor seen with its printed face toward you and its legs down, to scale: the lower edge of its
+    body at height 0, its middle at x0, the legs cut to P.HALL_LEG_CUT. spread: the ends of the two outer legs
+    stand P.HALL_LEG_SPREAD from the middle one. Gives back, for each leg, x at the body and x at its end."""
+    wide, long, _ = P.HALL
+    ax.add_patch(Polygon([(x0 - wide / 2, 0), (x0 + wide / 2, 0), (x0 + wide / 2, long - 0.5), (x0 + wide / 2 - 0.45, long),
+                          (x0 - wide / 2 + 0.45, long), (x0 - wide / 2, long - 0.5)], closed=True, fc=BODY, ec=INK, lw=1.0,
+                         zorder=4))
+    if name:
+        ax.text(x0, long / 2, "3144", color="#f2f2f2", fontsize=FONT, ha="center", va="center", zorder=5)
+    legs = []
+    h = LEG_W / 2
+    for k in (-1, 0, 1):
+        xa = x0 + k * P.HALL_LEG_PITCH
+        xb = x0 + k * (P.HALL_LEG_SPREAD if spread else P.HALL_LEG_PITCH)
+        ax.add_patch(Polygon([(xa - h, 0), (xa + h, 0), (xa + h, -LEG_STRAIGHT), (xb + h, -P.HALL_LEG_CUT),
+                              (xb - h, -P.HALL_LEG_CUT), (xa - h, -LEG_STRAIGHT)], closed=True, fc=LEG, ec="none", zorder=3))
+        legs.append((xa, xb))
+    return legs
+
+
+def wires_on(ax, legs, down_to, sleeves_at=None):
+    """A wire soldered to each leg of front_view(): its bare end lies along the leg, and the wire leads on
+    away from the body, down to down_to. sleeves_at: where the upper end of each piece of heat-shrink is,
+    below the body. Up at P.HALL_JOINT[0] it covers the joint, further down it still waits on the wire."""
+    start, length, across = P.HALL_JOINT
+    cut = P.HALL_LEG_CUT
+    for (xa, xb), colour in zip(legs, WIRES):
+        ax.add_patch(Rectangle((xb - WIRE_W / 2, down_to), WIRE_W, -cut - down_to, fc=colour, ec="none", zorder=2))
+        if sleeves_at is None or sleeves_at > start + 0.01:           # the joint is in view
+            side = 0.42                                               # the bare end lies beside the leg
+            ax.add_patch(Polygon([(leg_x(xa, xb, cut - STRIP) + side - 0.25, -(cut - STRIP)),
+                                  (leg_x(xa, xb, cut - STRIP) + side + 0.25, -(cut - STRIP)), (xb + 0.25, -cut - 0.05),
+                                  (xb - 0.25, -cut - 0.05)], closed=True, fc=COPPER, ec="none", zorder=3))
+            xm = leg_x(xa, xb, cut - STRIP / 2) + side / 2
+            ax.add_patch(FancyBboxPatch((xm - 0.38, -(cut - 0.5)), 0.76, STRIP - 1.0,
+                                        boxstyle="round,pad=0.12,rounding_size=0.3", fc=SOLDER, ec="#8a8f96", lw=0.8, zorder=4))
+        if sleeves_at is not None:
+            if sleeves_at > start + 0.01:                             # waiting on the wire
+                ax.add_patch(Rectangle((xb - across / 2, -sleeves_at - length), across, length, fc=SLEEVE_INK, ec=INK, lw=0.9,
+                                       zorder=5))
+            else:                                                     # over the joint: thinner where it holds the bare leg only
+                thin = 0.72 * across / 2
+                x_top, x_mid = leg_x(xa, xb, start), leg_x(xa, xb, cut - STRIP)
+                ax.add_patch(Polygon([(x_top - thin, -start), (x_top + thin, -start), (x_mid + across / 2, -(cut - STRIP)),
+                                      (xb + across / 2, -start - length), (xb - across / 2, -start - length),
+                                      (x_mid - across / 2, -(cut - STRIP))], closed=True, fc=SLEEVE_INK, ec=INK, lw=0.9,
+                                     zorder=5))
+
+
+def tray_numbers():
+    """The hall arm's tray cut along its middle line, in the drawing's own measures: u from the closed end
+    of the pocket toward the web, v up from the top of the tray."""
+    long = P.HALL[1]
+    y_end = P.SENSOR_Y + long / 2
+    n = {"tip": -P.HALL_ARM_TRAY[2], "t_tip": P.HALL_ARM_TRAY[0], "t_root": P.HALL_ARM_TRAY[1],
+         "pocket": -P.HALL_POCKET_DEPTH, "trough": -P.HALL_ARM_TROUGH[1], "body": long,
+         "web0": y_end - (P.Y_BACK + P.MOTOR_PLATE_FIT + P.NOTCH[2]), "web1": y_end - (P.Y_BACK + P.HALL_ARM_BACK_GAP)}
+    n["ramp"] = n["body"] + (n["pocket"] - n["trough"])              # the 45 degree rise from the trough ends here
+    n["groove"] = n["web1"] - P.HALL_ARM_GROOVE[1]
+    n["window"] = n["trough"] + P.HALL_ARM_WINDOW
+    n["face"] = n["pocket"] + P.HALL[2]
+    n["foot"] = P.HALL_ARM_GAP
+    return n
+
+
+def tray_section(ax, top=9.0):
+    """Draws that cut, with the sensor, one leg, its sleeved joint and its wire, and the foot of the mirror
+    clamp with the magnet over the sensor. Gives back tray_numbers() and where the wire runs."""
+    n = tray_numbers()
     wide, long, thick = P.HALL
-    zl = z_face - thick / 2
-    xl = x0 + P.HALL_LEG_BEND
-    drop = P.HALL_LEG_DROP
-    ax.add_patch(Rectangle((x0 - long, z_face - thick), long, thick, fc=BODY, ec=INK, lw=1.0, zorder=4))
-    ax.add_patch(Rectangle((x0 - long + 0.25, z_face - 0.16), long - 0.5, 0.16, fc="#f2f2f2", ec="none", zorder=5))
-    ax.add_patch(Rectangle((x0, zl - LEG_W / 2), P.HALL_LEG_BEND + LEG_W / 2, LEG_W, fc=LEG, ec="none", zorder=3))
-    ax.add_patch(Rectangle((xl - LEG_W / 2, zl - drop), LEG_W, drop + LEG_W / 2, fc=LEG, ec="none", zorder=3))
-    if uncut:
-        ax.plot([xl, xl], [zl - drop, zl - uncut], color=LEG, lw=1.6, ls=(0, (2.5, 2)), zorder=3)
-    xw = xl + LEG_W / 2 + 0.25                                    # middle of the wire, which lies against the leg
-    if wire:
-        ax.add_patch(Rectangle((xw - WIRE_W / 2, zl - wire), WIRE_W, wire - drop - 0.3, fc=RED, ec="none", zorder=2))
-        if joint:                                                 # the bare end along the leg, with solder over both
-            ax.add_patch(Rectangle((xw - 0.25, zl - drop - 0.3), 0.5, drop - 0.7, fc=COPPER, ec="none", zorder=3))
-            ax.add_patch(FancyBboxPatch((xl - 0.1, zl - drop + 0.35), xw + 0.2 - xl, drop - 1.6,
-                                        boxstyle="round,pad=0.12,rounding_size=0.3", fc="#e6e8eb", ec="#8a8f96", lw=0.8,
-                                        zorder=4))
-    if sleeve_at is not None:
-        across, length = SLEEVE
-        ax.add_patch(Rectangle((xw - 0.25 - across / 2, zl - sleeve_at - length), across, length, fc=SLEEVE_INK, ec=INK,
-                               lw=0.9, zorder=5))
-    return xl, zl
+    start, length, across = P.HALL_JOINT
+    # plastic beyond the cut: the far wall of the pocket and the trough, of the opening, and of the groove
+    ax.add_patch(Polygon([(0.0, 0.0), (n["web0"], 0.0), (n["web0"], n["window"]), (n["groove"], n["window"]), (n["groove"], top),
+                          (n["web1"], top), (n["web1"], n["trough"]), (n["ramp"], n["trough"]), (n["body"], n["pocket"]),
+                          (0.0, n["pocket"])], closed=True, fc=BEYOND, ec="#9aa0a6", lw=0.7, zorder=1))
+    # plastic in the cut: the tray under the pocket and the trough with the foot of the web, and the web above the opening
+    ax.add_patch(Polygon([(n["tip"], 0.0), (0.0, 0.0), (0.0, n["pocket"]), (n["body"], n["pocket"]), (n["ramp"], n["trough"]),
+                          (n["web1"], n["trough"]), (n["web1"], -n["t_root"]), (n["web0"], -n["t_root"]), (n["tip"], -n["t_tip"])],
+                         closed=True, fc=PLASTIC, ec=INK, lw=1.0, zorder=2))
+    ax.add_patch(Polygon([(n["web0"], n["window"]), (n["groove"], n["window"]), (n["groove"], top), (n["web0"], top)],
+                         closed=True, fc=PLASTIC, ec=INK, lw=1.0, zorder=2))
+    for u in (n["web0"], n["groove"], n["web1"]):                    # the web goes on upward
+        ax.plot([u, u], [top, top + 1.2], color=INK, lw=1.0, ls=(0, (2.5, 2)), zorder=2)
+    # the sensor, printed face up, against the closed end
+    ax.add_patch(Rectangle((0.0, n["pocket"]), long, thick, fc=BODY, ec=INK, lw=1.0, zorder=4))
+    ax.add_patch(Rectangle((0.25, n["face"] - 0.16), long - 0.5, 0.16, fc="#f2f2f2", ec="none", zorder=5))
+    # one leg, its joint under the sleeve, pressed down until the sleeve lies on the floor of the trough
+    v_leg = n["pocket"] + thick / 2
+    v_low = n["trough"] + across / 2
+    u0, u1 = long + start, long + start + length
+    v0 = v_leg + (v_low - v_leg) * 0.35
+    ax.plot([long, u0, long + P.HALL_LEG_CUT], [v_leg, v0, v0 + (v_low - v0) * (P.HALL_LEG_CUT - start) / length], color=LEG,
+            lw=LEG_W * mm_to_points(ax), solid_capstyle="butt", zorder=3)
+    h = across / 2
+    ax.add_patch(Polygon([(u0, v0 - h * 0.72), (u0, v0 + h * 0.72), (u1, v_low + h), (u1, v_low - h)], closed=True, fc=SLEEVE_INK,
+                         ec=INK, lw=0.9, zorder=5))
+    # its wire: through the opening and up the groove
+    uw = n["groove"] + WIRE_W / 2 + 0.25
+    wire = Path([(u1 - 0.4, v_low), (uw - 2.3, v_low), (uw, v_low), (uw, v_low + 2.3), (uw, top + 1.2)],
+                [Path.MOVETO, Path.LINETO, Path.CURVE3, Path.CURVE3, Path.LINETO])
+    ax.add_patch(PathPatch(wire, fc="none", ec=RED, lw=WIRE_W * mm_to_points(ax), capstyle="butt", joinstyle="round", zorder=3))
+    # the foot of the mirror clamp at home, cut where the magnet is, and the magnet in it
+    mag_d, mag_t = P.MAGNET
+    half = P.ROTOR_TAB[2] * P.MAGNET_R / (P.SHAFT_Y - P.SENSOR_Y)    # the foot is cut at a slant, so it comes out wider
+    ax.add_patch(Rectangle((long / 2 - half, n["foot"]), 2 * half, P.ROTOR_TAB[0], fc="#d9534f", ec=INK, lw=1.0, zorder=2))
+    ax.add_patch(Rectangle((long / 2 - mag_d / 2, n["foot"]), mag_d, mag_t, fc="#8d9299", ec=INK, lw=1.0, zorder=3))
+    n.update(v_leg=v_leg, v_low=v_low, u0=u0, u1=u1, v0=v0, uw=uw, half=half, top=top)
+    return n
 
 
 def hall_make():
     wide, long, thick = P.HALL
     pitch = P.HALL_LEG_PITCH
-    bend, drop = P.HALL_LEG_BEND, P.HALL_LEG_DROP
-    fig, axes = plt.subplots(2, 2, figsize=(13.0, 9.4))
-    fig.subplots_adjust(left=0.015, right=0.99, top=0.93, bottom=0.01, wspace=0.03, hspace=0.14)
-    titles = ("1  Which leg is which", "2  Bend the legs, then cut them", "3  Solder a wire to each leg, then sleeve the joint",
-              "4  Where it sits in the base")
+    cut, spread = P.HALL_LEG_CUT, P.HALL_LEG_SPREAD
+    start, length, across = P.HALL_JOINT
+    fig, axes = plt.subplots(2, 2, figsize=(13.0, 9.4), gridspec_kw={"height_ratios": [3.4, 4.8]})
+    fig.subplots_adjust(left=0.015, right=0.99, top=0.93, bottom=0.01, wspace=0.03, hspace=0.16)
+    titles = ("1  Which leg is which", "2  Cut the legs, and spread the outer two",
+              "3  Solder a wire to each leg, then sleeve the joint", "4  Where it sits on the hall arm")
 
     # 1. which leg is which
     ax = axes[0][0]
-    panel(ax, (-8.0, 16.0), (-12.0, 4.6))
-    ax.add_patch(Polygon([(-wide / 2, 0), (wide / 2, 0), (wide / 2, long - 0.5), (wide / 2 - 0.45, long),
-                          (-wide / 2 + 0.45, long), (-wide / 2, long - 0.5)], closed=True, fc=BODY, ec=INK, lw=1.0, zorder=4))
-    ax.text(0, long / 2, "3144", color="#f2f2f2", fontsize=FONT, ha="center", va="center", zorder=5)
+    panel(ax, (-8.0, 17.5), (-10.2, 3.9))
+    front_view(ax, spread=False)
     for k in (-1, 0, 1):
-        ax.add_patch(Rectangle((k * pitch - LEG_W / 2, -8.5), LEG_W, 8.5, fc=LEG, ec="none", zorder=3))
-        ax.text(k * pitch, -9.0, str(k + 2), ha="center", va="top", fontsize=FONT + 1, fontweight="bold")
-    note(ax, 0, -11.3, "printed face toward you, legs down", ha="center", colour=NOTE)
+        ax.text(k * pitch, -cut - 0.5, str(k + 2), ha="center", va="top", fontsize=FONT + 1, fontweight="bold")
+    note(ax, 0, -cut - 3.0, "printed face toward you, legs down", ha="center", colour=NOTE)
     rows = (("1", "supply, 5 V", "red wire", RED), ("2", "ground", "black wire", BLACK), ("3", "output", "yellow wire", YELLOW))
     for i, (num, what, wire, colour) in enumerate(rows):
-        y = 0.6 - 2.2 * i
-        ax.text(4.6, y, num, fontsize=FONT + 1, fontweight="bold", va="center")
-        ax.text(5.7, y, what, fontsize=FONT + 1, va="center")
-        ax.add_patch(Rectangle((10.6, y - 0.3), 1.8, 0.6, fc=colour, ec="none"))
-        ax.text(12.8, y, wire, fontsize=FONT + 1, va="center")
-    note(ax, 4.6, -6.6, "The body is 4.1 mm wide, 3.0 mm tall\nand 1.5 mm thick. The legs are\n1.27 mm apart.", colour=NOTE)
+        y = 1.6 - 2.1 * i
+        ax.text(5.0, y, num, fontsize=FONT + 1, fontweight="bold", va="center")
+        ax.text(6.1, y, what, fontsize=FONT + 1, va="center")
+        ax.add_patch(Rectangle((11.2, y - 0.3), 1.8, 0.6, fc=colour, ec="none"))
+        ax.text(13.4, y, wire, fontsize=FONT + 1, va="center")
+    note(ax, 5.0, -6.3, "The body is 4.1 mm wide, 3.0 mm tall\nand 1.5 mm thick. The legs are\n1.27 mm apart. They are drawn "
+                        "cut\nto the length of drawing 2.", colour=NOTE)
 
-    # 2. bend and cut
+    # 2. cut and spread: the same view as drawing 1
     ax = axes[0][1]
-    panel(ax, (-6.5, 16.6), (-11.0, 4.4))
-    xl, zl = side_view(ax, uncut=9.5)
-    note(ax, -long / 2, 2.4, "printed face up", ha="center", colour=NOTE)
-    pointer(ax, (-long / 2, 1.8), (-long / 2, 0.0), colour=NOTE)
-    dimension(ax, (0.0, zl + 1.5), (xl, zl + 1.5), "about %.0f mm" % bend, offset=(0.0, 0.9))
-    dimension(ax, (xl + 1.3, zl), (xl + 1.3, zl - drop), "%.0f mm" % drop, offset=(0.4, 0.0), ha="left")
-    note(ax, xl + 1.0, zl - drop - 2.6, "cut the rest off", colour=NOTE)
-    pointer(ax, (xl + 0.9, zl - drop - 2.6), (xl + 0.05, zl - drop - 2.6), colour=NOTE)
-    note(ax, 6.6, -1.0, "Bend all three down together,\naway from the printed face,\nabout %.0f mm from the body.\n\n"
-                        "Hold them with flat pliers between\nthe body and the bend, so that the\nbending does not pull on the body.\n\n"
-                        "Then cut them, so that %.0f mm is\nleft below the bend." % (bend, drop), va="center")
+    panel(ax, (-9.5, 17.8), (-11.6, 4.2))
+    front_view(ax)
+    for k in (-1, 0, 1):                                        # what is cut off
+        ax.plot([k * spread, k * spread], [-cut - 0.5, -cut - 2.6], color=LEG, lw=1.6, ls=(0, (2.5, 2)), zorder=3)
+    dimension(ax, (-4.0, 0.0), (-4.0, -cut), "about\n%.0f mm" % cut, offset=(-0.4, 0.0), ha="right")
+    zd = -cut - 3.5
+    dimension(ax, (0.0, zd), (spread, zd), "about %.0f mm" % spread, offset=(0.0, -0.9))
+    ax.plot([0.0, 0.0], [zd + 0.6, zd - 0.4], color=INK, lw=0.7)
+    ax.plot([spread, spread], [zd + 0.6, zd - 0.4], color=INK, lw=0.7)
+    note(ax, -3.0, -cut - 1.6, "cut the\nrest off", ha="right", colour=NOTE)
+    pointer(ax, (-2.8, -cut - 1.6), (-spread - 0.15, -cut - 1.6), colour=NOTE)
+    note(ax, 5.2, -3.0, "Leave the legs straight, and\ncut all three to about %.0f mm.\n\n"
+                        "Then bend the two outer legs\na little outward, until the\nthree ends are about %.0f mm\n"
+                        "apart. That makes room for\nthree sleeves side by side.\n\n"
+                        "Hold a leg with flat pliers\nclose to the body while\nyou bend it." % (cut, spread), va="center")
 
-    # 3. solder and sleeve
+    # 3. solder and sleeve, still the same view
     ax = axes[1][0]
-    panel(ax, (-13.5, 21.3), (-19.5, 3.0))
-    across, length = SLEEVE
-    xl, zl = side_view(ax, wire=12.9, joint=True)
-    xw = xl + LEG_W / 2 + 0.25
-    z_wait = zl - drop - 1.6                                    # the upper end of the sleeve while it waits on the wire
-    ax.add_patch(Rectangle((xw - 0.25 - across / 2, z_wait - length), across, length, fc=SLEEVE_INK, ec=INK, lw=0.9,
-                           zorder=5))
-    note(ax, -4.4, zl - 2.6, "strip 3 mm, lay the\nbare end along the\nleg, and solder it", ha="right", colour=NOTE)
-    pointer(ax, (-4.1, zl - 2.6), (xl + 0.2, zl - 2.6), colour=NOTE)
-    note(ax, -4.4, z_wait - length / 2, "heat-shrink, %.0f mm\nlong: slip it onto\nthe wire before\nyou solder" % length,
+    panel(ax, (-21.5, 24.5), (-29.0, 5.0))
+    down = -22.5
+    xl, xr = -4.2, 5.6
+    legs = front_view(ax, x0=xl, name=False)
+    wait = cut + 4.5                                            # the sleeves wait this far below the body
+    wires_on(ax, legs, down, sleeves_at=wait)
+    note(ax, xl - 4.3, -(cut - STRIP / 2), "strip %.0f mm, lay the\nbare end along the\nleg, and solder it" % STRIP, ha="right",
+         colour=NOTE)
+    pointer(ax, (xl - 4.0, -(cut - STRIP / 2)), (xl - spread + 0.1, -(cut - STRIP / 2)), colour=NOTE)
+    note(ax, xl - 4.3, -wait - length / 2, "heat-shrink, %.0f mm\nlong: slip it onto\nthe wire before\nyou solder" % length,
          ha="right", colour=NOTE)
-    pointer(ax, (-4.1, z_wait - length / 2), (xw - 0.25 - across / 2, z_wait - length / 2), colour=NOTE)
-    xr, zr = side_view(ax, x0=9.0, wire=12.9, sleeve_at=0.5)
-    xa = xr + 2.9
-    ax.add_patch(FancyArrowPatch((xa, zr - drop - 4.6), (xa, zr - 1.4), arrowstyle="-|>", mutation_scale=16, lw=1.6,
-                                 color=INK))
-    note(ax, xa + 0.8, zr - 4.0, "then push the\nsleeve up to\nthe bend and\nshrink it", colour=NOTE)
-    note(ax, 4.0, -16.3, "The same for all three legs.", ha="center")
+    pointer(ax, (xl - 4.0, -wait - length / 2), (xl - spread - across / 2, -wait - length / 2), colour=NOTE)
+    legs = front_view(ax, x0=xr, name=False)
+    wires_on(ax, legs, down, sleeves_at=start)
+    xa = xr + spread + across / 2 + 1.5
+    ax.add_patch(FancyArrowPatch((xa, -wait - 1.0), (xa, -start - 1.5), arrowstyle="-|>", mutation_scale=16, lw=1.6, color=INK))
+    note(ax, xa + 0.9, -(start + wait) / 2 - 1.2, "then push each\nsleeve up over its\njoint and shrink it", colour=NOTE)
+    note(ax, xa + 0.9, 1.3, "about %.1f mm of\neach leg stays bare" % start, colour=NOTE)
+    pointer(ax, (xa + 0.7, 1.3), (xr + pitch + 0.25, -start / 2), colour=NOTE)
+    note(ax, (xl + xr) / 2, -25.6, "Red on leg 1, black on leg 2, yellow on leg 3.\nEach sleeve covers its joint, the bare end "
+                                   "of the wire\nand the end of the leg.", ha="center")
 
-    # 4. in the base, seen from behind the back wall, which is cut away
+    # 4. on the arm: a cut along the arm's middle line, seen from the side of the flange's screw hole
     ax = axes[1][1]
-    back, _ = P.HALL_POST
-    top = 0.0                                                   # the top of the post
-    face = top - (P.HALL_Z - P.HALL_FACE_Z)
-    floor = top - (P.HALL_Z - P.Z_FLOOR)
-    x_stop = -long                                              # the closed end of the pocket; the leg end of the body is at 0
-    x_post0, x_post1 = x_stop - back, -P.HALL_OVERHANG
-    left, right = -16.4, 20.2
-    panel(ax, (left, right), (floor - 5.4, floor - 5.4 + 23.7))
-    ax.add_patch(Rectangle((left, floor - 5.4), right - left, 5.4, fc=PLASTIC, ec="none", zorder=1))
-    ax.add_patch(Polygon([(x_post0, floor), (x_post0, top), (x_stop, top), (x_stop, top - P.HALL_POCKET_DEPTH),
-                          (x_post1, top - P.HALL_POCKET_DEPTH), (x_post1, floor)], closed=True, fc=PLASTIC, ec=INK, lw=1.0,
-                         zorder=2))
-    ax.plot([left, x_post0], [floor, floor], color=INK, lw=1.0, zorder=2)
-    ax.plot([x_post1, right], [floor, floor], color=INK, lw=1.0, zorder=2)
-    # the hole in the back wall lies in front of this view: 8 mm along from the middle of the sensor
-    hx, hz, hr = P.HALL_CABLE_HOLE[0] - long / 2, floor + P.HALL_CABLE_HOLE[1], P.HALL_CABLE_HOLE[2] / 2
-    ax.add_patch(Circle((hx, hz), hr, fc="white", ec=INK, lw=1.0, ls=(0, (4, 3)), zorder=1))
-    xl, zl = side_view(ax, z_face=face, sleeve_at=0.5)
-    xw = xl + LEG_W / 2 + 0.25
-    z_end = zl - 0.5 - SLEEVE[1]                                # the lower end of the sleeves
-    wire = Path([(xw, z_end + 0.6), (xw, z_end - 0.2), (xw, z_end - 1.2), (xw + 1.3, z_end - 1.2), (hx - 0.3, hz - 0.6)],
-                [Path.MOVETO, Path.LINETO, Path.CURVE3, Path.CURVE3, Path.LINETO])
-    ax.add_patch(PathPatch(wire, fc="none", ec=RED, lw=WIRE_W * mm_to_points(ax), capstyle="round", joinstyle="round",
-                           zorder=2))
-    mag_d, mag_t = P.MAGNET
-    z_mag = top + P.HALL_GAP
-    ax.add_patch(Rectangle((-long / 2 - 4.6, z_mag), 9.2, 3.4, fc="#d9534f", ec=INK, lw=1.0, zorder=2))
-    ax.add_patch(Rectangle((-long / 2 - mag_d / 2, z_mag), mag_d, mag_t, fc="#8d9299", ec=INK, lw=1.0, zorder=3))
-    note(ax, -long / 2, z_mag + 2.5, "mirror clamp", ha="center", colour="white", size=FONT - 1)
-    dimension(ax, (-long / 2, face), (-long / 2, z_mag), "")
-    xn = 9.3
-    note(ax, xn, top + 6.05, "magnet, when the\nmirror is at home", colour=NOTE)
-    pointer(ax, (xn - 0.2, top + 6.05), (-long / 2 + mag_d / 2 - 0.5, z_mag + 0.8), colour=NOTE)
-    note(ax, xn, top + 1.9, "%.1f mm from the magnet\nto the sensor's face" % (P.ROTOR_BOTTOM - P.HALL_FACE_Z), colour=NOTE)
-    pointer(ax, (xn - 0.2, top + 1.9), (-long / 2 + 0.15, (face + z_mag) / 2), colour=NOTE)
-    # the legs are bare from the body to the sleeves, and the magnet passes over them
-    note(ax, xn, top - 2.2, "bare legs: cover them\nonce the sensor is in", colour=NOTE)
-    pointer(ax, (xn - 0.2, top - 2.2), (xl + LEG_W / 2 + 0.05, zl - 0.15), colour=NOTE)
-    note(ax, xn, top - 5.5, "the three sleeves", colour=NOTE)
-    pointer(ax, (xn - 0.2, top - 5.5), (xw - 0.25 + SLEEVE[0] / 2, top - 5.5), colour=NOTE)
-    note(ax, xn, hz - 1.3, "hole in the back wall:\nthe wires leave by it", colour=NOTE)
-    pointer(ax, (xn - 0.2, hz - 1.3), (hx + hr * 0.82, hz - 1.3), colour=NOTE)
-    note(ax, -6.4, top + 0.8, "closed end of the\npocket: the sensor\nis pushed against it", ha="right", colour=NOTE)
-    pointer(ax, (-6.2, top + 0.8), (x_stop, top - 0.8), colour=NOTE)
-    note(ax, -6.4, top - 4.4, "a small drop of\nglue under the body", ha="right", colour=NOTE)
-    pointer(ax, (-6.2, top - 4.4), (-long / 2 - 0.3, top - P.HALL_POCKET_DEPTH), colour=NOTE)
-    note(ax, -6.4, floor + 2.2, "post", ha="right", colour=NOTE)
-    pointer(ax, (-6.2, floor + 2.2), (x_post0 + 0.8, floor + 2.2), colour=NOTE)
-    note(ax, left + 0.6, floor - 1.6, "floor of the scan chamber")
+    panel(ax, (-10.6, 24.6), (-14.0, 12.0))
+    n = tray_section(ax, top=5.6)
+    mid = long / 2
+    gap = P.ROTOR_BOTTOM - P.SENSOR_FACE_Z
+    dimension(ax, (mid, n["face"]), (mid, n["foot"]), "%.1f mm" % gap, offset=(0.35, 0.05), ha="left")
+    note(ax, (n["web0"] + n["groove"]) / 2, 3.3, "web", ha="center", colour=INK, size=FONT - 2).set_rotation(90)
+    note(ax, 3.6, (n["trough"] - 0.5 * (n["t_tip"] + n["t_root"])) / 2 - 0.35, "tray", ha="center", colour=INK, size=FONT - 1)
+    # above
+    note(ax, -10.2, 9.7, "magnet, when the\nmirror is at home", colour=NOTE)
+    pointer(ax, (-5.6, 8.5), (mid - P.MAGNET[0] / 2 + 0.7, n["foot"] + 0.8), colour=NOTE)
+    note(ax, 2.2, 9.7, "foot of the mirror clamp:\nit passes %.1f mm above\nthe top of the tray" % n["foot"], colour=NOTE)
+    pointer(ax, (4.6, 7.9), (mid + n["half"] - 1.0, n["foot"] + P.ROTOR_TAB[0] - 0.7), colour=NOTE)
+    xn = n["web1"] + 1.4
+    note(ax, xn, 7.4, "the wires go up\nthe groove in the\nback of the web", colour=NOTE)
+    pointer(ax, (xn - 0.2, 6.6), (n["uw"] + WIRE_W / 2, 4.4), colour=NOTE)
+    note(ax, xn, 0.2, "opening at the\nfoot of the web:\nthe sensor goes\nthrough it from\nthe back", colour=NOTE)
+    pointer(ax, (xn - 0.2, 0.2), (n["web1"] - 0.5, (n["trough"] + n["window"]) / 2 + 1.1), colour=NOTE)
+    # at the left
+    xm = n["tip"] - 1.1
+    note(ax, xm, -1.6, "closed end of\nthe pocket: the\nsensor is pushed\nagainst it", ha="right", colour=NOTE)
+    pointer(ax, (xm + 0.2, -0.9), (0.0, n["pocket"] + 0.8), colour=NOTE)
+    note(ax, xm, -7.4, "a small drop of\nglue under\nthe body", ha="right", colour=NOTE)
+    pointer(ax, (xm + 0.2, -6.6), (mid - 0.6, n["pocket"]), colour=NOTE)
+    # below
+    note(ax, -10.2, -11.6, "bare legs: cover them\nonce the sensor is in", colour=NOTE)
+    pointer(ax, (-2.6, -10.5), (long + 0.75, n["v_leg"] - 0.3), colour=NOTE)
+    note(ax, 5.4, -11.6, "the three sleeved joints, pressed\ndown into the trough: nothing may\nstand higher than the top of the\n"
+                         "tray (dashed line)", colour=NOTE)
+    pointer(ax, (9.0, -9.6), ((n["u0"] + n["u1"]) / 2 + 0.6, n["v_low"] - across / 2 + 0.25), colour=NOTE)
+    ax.plot([n["tip"] - 1.0, n["web0"]], [0.0, 0.0], color=NOTE, lw=0.9, ls=(0, (5, 3)), zorder=6)
 
     for ax, title in zip(axes.flat, titles):
         box = ax.get_position()

@@ -302,6 +302,13 @@ HALL_ARM_WINDOW = 3.5              # [design] height of the opening at the foot 
 HALL_ARM_TIE = (1.5, 3.0, 0.7)     # [design] the tie's place on the tower: it starts this far above the rim of the base, its height
                                    # (a tie 2.5 mm wide), and the depth of the groove under it (wires of 1.0 to 1.5 mm stand proud)
 HALL_ARM_CAP = (1.0, 0.8)          # [design] the cap above the tie: thickness, and how far it stands out to the front and the sides
+# How the sensor is made for the arm. No printed part depends on these three: the drawings of the
+# assembly page and the stand-in that the clearance checks use are made from them.
+HALL_LEG_CUT = 6.0                 # [design] the legs stay straight and are cut to this length
+HALL_LEG_SPREAD = 2.0              # [design] the ends of the two outer legs are bent this far from the middle one: room for
+                                   # three sleeved joints side by side
+HALL_JOINT = (1.5, 6.0, 2.0)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
+                                   # length, and how thick the joint is with it
 HALL_ARM_X = HALL_X + (NOTCH[0] + HALL_ARM_FIT + NOTCH[1]) / 2   # the arm's middle line: web, groove, trough and sensor are centred on it
 SENSOR_X = HALL_ARM_X                                    # middle of the sensor's body: on the circle the magnet travels
 SENSOR_Y = SHAFT_Y - math.sqrt(MAGNET_R ** 2 - (SENSOR_X - SHAFT_X) ** 2)
