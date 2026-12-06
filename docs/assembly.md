@@ -25,7 +25,7 @@ Making the hall sensor (the first half of step 3) and the controller (step 9) ne
 
 ## What to have on the bench
 
-If the old scan head was built, the 25 mm lens, the 16 mm lens, the filter and the grating film are inside it, and the 12 mm lens is in the holder of its camera. Open the head before step 1 and take them out. Read the three points under "If the old scan head was built" in [section 10](#10-scan-head) first. They say how to switch the head off, take it off the arm and take its lid off safely. Leave the motor and the mirror on the lid until section 10.
+If the old scan head was built, the 25 mm lens, the 16 mm lens, the filter and the grating film are inside it, and the 12 mm lens is in the holder of its camera. Open the head before step 1 and take them out. Read the three points under "If the old scan head was built" in [section 10](#10-scan-head) first. They say how to switch the head off, take it off the arm and take its lid off safely. Leave the motor and the mirror on the lid for now. The magnet test of section 9 takes the mirror clamp off the motor, and section 10 takes the motor off the lid.
 
 **Printed parts**, from [cad/PRINT_LIST.md](../cad/PRINT_LIST.md):
 
