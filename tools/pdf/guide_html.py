@@ -45,7 +45,7 @@ def fix_link(m):
 
 # height each picture may take, in mm. The two drawings and the pictures with names in them get the most
 MAX_H = {"exploded.png": 140, "section_top.png": 108, "fit_coupon.png": 84, "step_inserts.png": 122,
-         "hall_make.png": 152, "hall_sensor.png": 100, "step_core_block.png": 104, "core_block_section.png": 78,
+         "hall_make.png": 152, "hall_sensor.png": 110, "step_core_block.png": 104, "core_block_section.png": 78,
          "step_block_in.png": 90, "step_filter_grating.png": 112, "step_camera.png": 102, "wiring.png": 152,
          "step_scan_head.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
          "assembly.png": 96}
@@ -118,9 +118,8 @@ NEWPAGE = ("the-build-at-a-glance", "what-to-have-on-the-bench", "names-used-on-
            "2-heat-set-inserts", "4-core-block", "5-core-block-into-the-base", "6-filter-and-grating",
            "7-camera", "8-first-light-and-alignment", "10-scan-head", "11-lid")
 WIDE_TABLES = ("the-build-at-a-glance", "2-heat-set-inserts")     # sections whose own table runs across the page
-# subsections that start a page: the one after the wiring drawing, and the two about the motor, so that
-# the controller step does not end with a few lines on a page of their own
-NEWPAGE_SUB = ("build-it", "find-the-motors-two-coils")
+# subsections that start a page: the one after the wiring drawing
+NEWPAGE_SUB = ("build-it",)
 def keep_short(m):
     return m.group(0).replace("<table", '<table class="keep"', 1) if m.group(0).count("<tr") <= 6 else m.group(0)
 
@@ -136,7 +135,13 @@ def flush():
     html = "\n".join(run)
     n = text_len(html)
     if sec[0] == "what-to-have-on-the-bench":
-        # six short checklists: three columns, each list kept whole under its heading
+        # what stands before the first list runs across the page. Then the short checklists: three columns,
+        # each list kept whole under its heading
+        lead = []
+        while run and not run[0].startswith("<p><strong>"):
+            lead.append(run.pop(0))
+        if lead:
+            parts.append('<div class="narrow">%s</div>' % "\n".join(lead))
         groups, cur = [], []
         for block in run:
             if block.startswith("<p>") and cur:
@@ -169,6 +174,8 @@ for tag, html in top_blocks(body):
 flush()
 parts.append("</section>")
 body = "\n".join(parts)
+# a paragraph that ends with a colon leads into what follows it: the two stay in one column
+body = re.sub(r"<p>((?:(?!</p>).)*:)</p>", r'<p class="leadin">\1</p>', body, flags=re.S)
 for s in NEWPAGE:
     assert 'data-sec="%s"' % s in body, s
 for s in NEWPAGE_SUB:
@@ -187,8 +194,9 @@ section.flow h2 { margin-top: 15pt; }
 .narrow:has(+ figure) { break-after: avoid; }
 .narrow p { break-inside: avoid; }
 NEWPAGE_SUB { break-before: page; margin-top: 0; }
-p:has(+ ol), p:has(+ ul) { break-after: avoid; }
+p:has(+ ol), p:has(+ ul), p.leadin { break-after: avoid; }
 h3 { font-size: 12.5pt; margin: 11pt 0 5pt; break-after: avoid; }
+.cols + h3 { border-top: 0.6pt solid #c9ccd2; padding-top: 7pt; }   /* a rule under two columns: what follows is a new part */
 p { margin: 0 0 6.5pt; orphans: 2; widows: 2; }
 a { color: #1a4f9c; text-decoration: none; }
 ul, ol { margin: 0 0 7pt; padding-left: 17pt; }
@@ -197,7 +205,7 @@ li > p { margin-bottom: 4pt; }
 .cols > ol > li, .cols > ul > li { break-inside: avoid; }
 li:has(table) { break-inside: auto !important; }
 .cols { columns: 2; column-gap: 9mm; }
-.cols3 { columns: 3; column-gap: 9mm; }
+.cols3 { columns: 3; column-gap: 9mm; font-size: 9.4pt; line-height: 1.38; }
 .narrow { max-width: 178mm; }
 .group { break-inside: avoid; margin-bottom: 9pt; }
 .group p { margin-bottom: 4pt; }

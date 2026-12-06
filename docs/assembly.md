@@ -1,6 +1,6 @@
 # Assembly
 
-From printed parts to an instrument that scans. This page is for one instrument with the bought slit (Thorlabs S50LK) and the 500 lines/mm grating film. Allow three evenings: one for the inserts and the hall sensor, whose glue cures overnight with the base open, one up to the first spectrum, and one for the controller and the scan head.
+From printed parts to an instrument that scans. This page is for one instrument with the bought slit (Thorlabs S50LK) and the 500 lines/mm grating film. Allow three evenings: one for the inserts and the hall sensor, whose glue cures overnight with the base open, one up to the first spectrum, and one for the controller and the scan head. If the magnet and the mirror are not glued to the clamp yet, their glue needs a night in the open as well. Build the controller while the printer runs, find the magnet's working face when you try the hall sensor in section 3, and glue both on the first evening, as [section 10](#10-scan-head) says. Otherwise allow a fourth evening.
 
 ![Exploded view with every part named](../cad/renders/exploded.png)
 
@@ -25,6 +25,8 @@ Making the hall sensor (the first half of step 3) and the controller (step 9) ne
 
 ## What to have on the bench
 
+If the old scan head was built, the 25 mm lens, the 16 mm lens, the filter and the grating film are inside it, and the 12 mm lens is in the holder of its camera. Open the head before step 1 and take them out. Read the three points under "If the old scan head was built" in [section 10](#10-scan-head) first. They say how to switch the head off, take it off the arm and take its lid off safely. Leave the motor and the mirror on the lid until section 10.
+
 **Printed parts**, from [cad/PRINT_LIST.md](../cad/PRINT_LIST.md):
 
 - [ ] Fit coupon
@@ -43,6 +45,12 @@ Making the hall sensor (the first half of step 3) and the controller (step 9) ne
 - [ ] Yellow long-pass filter, 12.5 mm
 - [ ] Grating film, a piece about 15 × 15 mm
 
+**For first light and the controller** ([first_light.md](first_light.md)):
+
+- [ ] The halogen lamp and the CFL bulb
+- [ ] White paper, dark tape, and a sheet printed with black bars 5 mm thick
+- [ ] A PC with Python, PlatformIO and a copy of the [previous build's repository](https://github.com/CoraBeanz/linescan-hyperspectral-splatting), for its firmware
+
 **Scan mirror and controller:**
 
 - [ ] NEMA 8 motor with its four M2 × 5 screws
@@ -51,13 +59,14 @@ Making the hall sensor (the first half of step 3) and the controller (step 9) ne
 - [ ] ESP32 board and its USB cable
 - [ ] TMC2209 driver module (BIGTREETECH V1.3)
 - [ ] 12 V supply with its screw-terminal adapter
-- [ ] Breadboard and jumper wires
+- [ ] A breadboard and jumper wires, and a second breadboard if the ESP32 board has its two rows of pins 25.4 mm apart (section 9)
+- [ ] With the old controller board in place of the breadboard: a 3-pin JST XH plug with its wires, for J4
 - [ ] Two 10 kΩ resistors, one 1 kΩ resistor and one 100 µF 25 V electrolytic capacitor
 
 **Screws and inserts** (the full table is in [bom.md](bom.md#fasteners)):
 
 - [ ] 11 M3 heat-set inserts and 4 M2 heat-set inserts, and one more of each for the practice holes of the fit coupon
-- [ ] 11 M3 × 8 screws and 2 M3 washers
+- [ ] 11 M3 × 8 screws and 2 M3 washers. One more M3 × 8 and an M3 nut if the mirror clamp was never on the motor's shaft
 - [ ] 4 M2 × 5 screws for the camera board
 - [ ] 2 screws for the table, M6 or 1/4"-20
 
@@ -77,7 +86,7 @@ Making the hall sensor (the first half of step 3) and the controller (step 9) ne
 - [ ] 2.5 mm hex key with a long arm, and a 1.5 mm key
 - [ ] Flat-nosed pliers, side cutters, tweezers and a wire stripper
 - [ ] Multimeter and a small screwdriver
-- [ ] Calipers, a sharp knife and a magnifier
+- [ ] Calipers, a sharp knife, a magnifier and a marker pen
 - [ ] PTFE thread tape and Kapton tape
 - [ ] Two strips of card 0.5 mm thick, and a torch
 
@@ -118,7 +127,7 @@ Follow [cad/PRINT_LIST.md](../cad/PRINT_LIST.md). Black PETG or PLA, matte if yo
    | Three notches | `core_block_loose.stl` |
 
    If you are between two, take the looser one. A second turn of tape takes up the play.
-2. The coupon also has an M3 and an M2 insert hole and an M3 clearance hole. Press an insert into each to practise and to check the fit.
+2. The coupon also has an M3 insert hole, an M2 insert hole and an M3 clearance hole. Press an insert into each of the two insert holes to practise. An M3 screw should pass through the third.
 3. Print the rest. The core block uses 0.1 mm layers, like the coupon (and the optional blade slit disc). Everything else uses 0.2 mm. Nothing needs supports. Make sure they are switched off for the core block in particular: supports inside its slit slot would stand on the face the slit seats on.
 
 **Print the base and the lid from the same set of files.** The lid has a key that fits the slot in the base's partition. An earlier lid without the key would leave that slot open to light, and the new lid does not go down onto an earlier base.
@@ -187,11 +196,11 @@ The hall post stands low in the scan chamber, near the back wall. The pocket in 
 1. Slip one cable tie loosely round the three wires, close to the sensor. It is fiddly to get a tie round them at the bottom of the chamber later.
 2. From inside the scan chamber, push the free ends of the three wires out through the wire hole. Pull the wires through until the sensor is over its post. The loose tie stays inside.
 3. Lay the sensor in the pocket with its printed face **up** and its legs toward the partition, hanging down in front of the post. Push the body back until it **stops against the closed end of the pocket**. That stop decides where the sensor sits along the magnet's path, and with it the angle at which the mirror finds home, so make sure the sensor reaches it. The pocket is 0.2 mm wider than the sensor on each side. If the body will not go in, scrape the sides of the pocket. Do not bend the legs to make room.
-4. **Check which wire is where.** Look down on the three legs where they leave the sensor's body, and follow each to its wire. The leg nearest the back wall carries the red wire (leg 1, 5 V). The leg nearest the middle of the chamber carries the yellow one. If it is the other way round, the wires are on the wrong legs, or the legs were bent toward the printed face, so that the sensor lies face down: do not connect it. Solder the wires again in the first case, and make a new sensor in the second. Then measure the three pairs of wires once more at their free ends, as in the test above. The legs can be pushed together on the way in.
+4. **Check which wire is where.** Look down on the three legs where they leave the sensor's body, and follow each to its wire. The leg nearest the back wall carries the red wire (leg 1, 5 V). The leg nearest the middle of the chamber carries the yellow one. If it is the other way round, the wires are on the wrong legs, or the legs were bent toward the printed face, so that the sensor lies face down: do not connect it. Solder the wires again in the first case, and make a new sensor in the second. In every case, measure the three pairs of wires once more at their free ends now, as in the test above. The legs can be pushed together on the way in.
 5. **Check its height before you glue anything.** Lay the back of a knife blade or the edge of a steel rule across the top of the post, over the sensor. It must lie flat on the post on both sides of the pocket, and it must not rock on the sensor. The sensor's face should be level with the post's top or a little below it: the pocket is 0.2 mm deeper than the sensor is thick. The magnet passes 1.0 mm over the post.
 6. **Glue it.** Lift the sensor out, put a small drop of CA gel on the floor of the pocket, lay the sensor back, and hold it down and against the closed end until the glue holds, about half a minute. Nothing but the glue keeps the sensor down and against its stop, and the wires can lever it up while the glue is soft: let them lie loose. Keep the glue off the printed face and off the top of the post. Nothing may stand higher than the post, because that is where the magnet passes. Then lay the blade across the post once more: it must still not rock.
 7. **Cover the bare legs.** Between the body and the sleeves the three legs are bare for about 2 mm, and they lie under the magnet's path, 0.75 mm below the top of the post. Nothing touches them in normal running. But the magnet is metal, and only glue holds it in the clamp: if it ever came loose over the post, it would fall onto the legs, and two of them carry 5 V and ground. Brush a coat of nail varnish over the bare part of the legs, or spread a second small drop of CA gel over it. Keep it below the top of the post.
-8. **Lead the wires out.** Lay the three wires side by side flat on the floor, from the sleeves to the wire hole, without pulling on the sensor and without a loop of slack. Slide the loose tie along them until it lies against the inside of the back wall, and pull it tight there, with its head on top of the wires. Do not leave a tie near the sensor: the mirror clamp passes over that spot. Put the second tie round the wires outside, right against the wall. The hole is 4.5 mm across and the ties do not pass through it. So a tug on the wires outside stops at the wall and never reaches the sensor, and the wires cannot be pushed in toward the mirror either. Cut the tail of each tie off short.
+8. **Lead the wires out.** Lay the three wires side by side flat on the floor, from the sleeves to the wire hole, without pulling on the sensor and without a loop of slack. Slide the loose tie along them until it lies against the inside of the back wall, and pull it tight there, with its head on top of the wires. Tweezers help to pull the tie tight at the bottom of the chamber. Do not leave a tie near the sensor: the mirror clamp passes over that spot. Put the second tie round the wires outside, right against the wall. The hole is 4.5 mm across and the ties do not pass through it. So a tug on the wires outside stops at the wall and never reaches the sensor, and the wires cannot be pushed in toward the mirror either. Cut the tail of each tie off short.
 9. **Let the glue cure with the base open** before a lens or the mirror comes near. The fumes of fresh CA glue can haze glass and mirror coatings. Overnight is safe.
 
 ### How the wires run outside
@@ -210,12 +219,10 @@ Both lenses, the slit and its clamp go into the block on the bench, before the b
 
 The block has a **front** face (it was on the print bed) and a **rear** face. The rear is the one nearer the small insert hole in the top.
 
-1. **Collimator.** Wrap one turn of PTFE tape round the thread of the 25 mm lens. Screw its threaded end into the rear of the block. Stop when the gap between the block and the lens's shoulder (the step up to its 17 mm head) is **your measured back focus minus 7 mm**: 2 mm for a back focus of 9 mm. That is its rough focus position. It gets its final focus later.
+1. **Collimator.** Wrap one turn of PTFE tape round the thread of the 25 mm lens. Screw its threaded end into the rear of the block. Stop when the gap between the block and the lens's shoulder (the step up to its 17 mm head) is **your measured back focus minus 7 mm**: 2 mm for a back focus of 9 mm. The back focus is the one measured in item 1 of [measure_first.md](measure_first.md). That is its rough focus position. It gets its final focus later.
 2. **Objective.** Wrap one turn of PTFE tape round the thread of the 12 mm lens. Screw it into the front of the block, gently, until its head stops against the block. Then back it out **three and a half turns**. A dot of marker on the head makes the turns easy to count. That is its rough focus position for a scene 1 m away: its head is then 1.7 mm clear of the block.
-3. **Slit.** First turn the block over, slot down, and tap it on the table, so that any crumbs from the two threads fall out. Then hold the disc by its rim. Lower it into the slot with the face **nearer the foil toward the front** of the block (toward the finger recess), and with the slit standing upright. It settles onto the two ramps.
+3. **Slit.** The foil is delicate: never touch it, and never blow on it with canned air. First turn the block over, slot down, and tap it on the table, so that any crumbs from the two threads fall out. Then hold the disc by its rim. Lower it into the slot with the face **nearer the foil toward the front** of the block (toward the finger recess), and with the slit standing upright. [measure_first.md](measure_first.md), section 4, says how to find that face without touching the foil. It settles onto the two ramps.
 4. **Clamp.** The clamp is a short bar with a hooked nose at one end. Put it on top of the block with the nose hanging into the slot behind the disc and the screw hole over the insert. Fit an M3 × 8 and tighten it gently, just until the disc no longer turns under a fingertip. The nose pushes the disc down onto the ramps and forward onto its seat.
-
-The slit foil is delicate. Never touch it or blow on it with canned air.
 
 ![The core block cut through the middle](../cad/renders/core_block_section.png)
 
@@ -269,11 +276,13 @@ The slots are wider than the screws on purpose. The ring inside the base decides
 
 ## 8. First light and alignment
 
-Stop here and go to [first_light.md](first_light.md). The focus and alignment steps need the lid off and the scan chamber empty, so that you can reach the lenses and the instrument can look straight out of the port. The hall sensor on its post and its wires on the floor lie below the line of sight and do not matter.
+Stop here and go to [first_light.md](first_light.md). The focus and alignment steps need the lid loose, not screwed down, and the scan chamber empty, so that you can reach the lenses and the instrument can look straight out of the port. The hall sensor on its post and its wires on the floor lie below the line of sight and do not matter.
 
 ## 9. Controller on a breadboard
 
-The controller of the scan mirror is an ESP32 board and a TMC2209 stepper driver module, with the firmware of the previous build, unchanged. The previous build drew a circuit board to carry the two. This build does without it: the same circuit goes onto a breadboard, as the previous build's manual also describes, and the firmware cannot tell the difference. If you do have that controller board, use it: the ESP32 and the module sit in its sockets, and the hall sensor's three wires get a 3-pin JST XH plug for J4 with the red wire on pin 1, the black on pin 2 and the yellow on pin 3. Fit that plug only when the wires are through the wire hole of the base: it does not pass the hole. The motor will plug into J3, but only when section D1 of [first_light.md](first_light.md) says so. If the old head is still wired to that board, take its motor and its hall sensor off the board first, as the first point of [section 10](#10-scan-head) says: 12 V off, wait until the green MOTOR PWR LED is dark, USB cable out, and only then the two plugs. If the ESP32 has never been flashed, do step 1 of "Build it" first. Then skip to ["Try the hall sensor"](#try-the-hall-sensor-and-find-the-magnets-working-face).
+The controller of the scan mirror is an ESP32 board and a TMC2209 stepper driver module, with the firmware of the previous build, unchanged. The previous build drew a circuit board to carry the two. This build does without it: the same circuit goes onto a breadboard, as the previous build's manual also describes, and the firmware cannot tell the difference.
+
+**If you do have that controller board, use it.** The ESP32 and the module sit in its sockets, and the hall sensor's three wires get a 3-pin JST XH plug for J4 with the red wire on pin 1, the black on pin 2 and the yellow on pin 3. Fit that plug only when the wires are through the wire hole of the base: it does not pass the hole. Then measure the three pairs of wires once more at the plug, and check red, black and yellow against pins 1, 2 and 3. The motor will plug into J3, but only when section D1 of [first_light.md](first_light.md) or section 12 says so. If the old head is still wired to that board, take its motor and its hall sensor off the board first, as the first point of [section 10](#10-scan-head) says: 12 V off, wait until the green MOTOR PWR LED is dark, USB cable out, and only then the two plugs. If its ESP32 has never been flashed, do step 1 of "Build it" first. Then leave out the rest of "Build it" and go on to ["Try the hall sensor"](#try-the-hall-sensor-and-find-the-magnets-working-face). With a breadboard, read on.
 
 **How it is powered.** The ESP32 and the driver's logic run from the USB cable alone. The 12 V supply powers only the motor. With the USB cable out, the motor cannot move even with the 12 V on.
 
@@ -285,8 +294,10 @@ The controller of the scan mirror is an ESP32 board and a TMC2209 stepper driver
 
 Wire with the USB cable out and the 12 V supply off. **The motor is not connected in this section at all.**
 
+**How a breadboard is joined inside.** The five holes of each short row are connected to each other. The rows left and right of the middle groove are not connected. All the holes of a long rail along the edge are connected. So a pin and a wire are joined when they sit in the same short row.
+
 1. **Flash the ESP32 first**, before anything else is connected to it, so that no old program can drive the motor. Step 2 of section D1 in [first_light.md](first_light.md) has the command. Then pull the USB cable.
-2. **Put the ESP32 and the driver module on the breadboard.** If the ESP32 board is so wide that it covers every hole on one side, set it across two breadboards. Look at the module from its potentiometer side with the potentiometer at the top. Its left row reads, from the top: EN, MS1, MS2, RX, TX, CLK, STEP, DIR. Its right row reads: VS, GND, A2, A1, B1, B2, VIO, GND. An older module (V1.2) reads PDN, PDN in place of RX, TX, VM in place of VS and VDD in place of VIO: the connections are the same, pin for pin. **Look at the underside of the module before you push it in.** The previous build's board notes say that it carries one more pin, DIAG, in the top row between EN and VS, two holes from EN. If your module has that pin, or any other pin between its two rows, bend it outward with pliers, past the top edge of the module, until it reaches no hole and touches nothing. In a hole of the EN pin's row, DIAG would be joined to EN and hold it down, so that the motor is not held off while the ESP32 starts. A pin in a hole of the VS pin's row would get the 12 V.
+2. **Look at the underside of the driver module first.** The previous build's board files draw one more pin on it, DIAG, in the top row between EN and VS, two holes from EN: the dashed ring in the picture above. If your module has that pin, or any other pin between its two rows, bend it outward with pliers, past the top edge of the module, until it reaches no hole and touches nothing. In a hole of the EN pin's row, DIAG would be joined to EN and hold it down, so that the motor is not held off while the ESP32 starts. A pin in a hole of the VS pin's row would get the 12 V. **Then put the ESP32 and the driver module on the breadboard.** If the ESP32 board is so wide that it covers every hole on one side, set it across two breadboards. Look at the module from its potentiometer side with the potentiometer at the top. Its left row reads, from the top: EN, MS1, MS2, RX, TX, CLK, STEP, DIR. Its right row reads: VS, GND, A2, A1, B1, B2, VIO, GND. An older module (V1.2) reads PDN, PDN in place of RX, TX, VM in place of VS and VDD in place of VIO: the connections are the same, pin for pin.
 3. **Make the connections of the table**, one row at a time. Use one long rail of the breadboard for ground and another for the ESP32's 3.3 V. Nothing else goes on a long rail: not the 5 V, and above all not the 12 V. On a long breadboard a rail is often broken in the middle: keep to one half of it, or bridge the gap with a wire.
 
    | From | To | Notes |
@@ -319,10 +330,10 @@ The sensor answers to one pole of a magnet only. So one face of the magnet is it
 1. The sensor's three wires have passed the test for a short in section 3, and they are on the breadboard as the table says. If the sensor's legs are still bare, lay a strip of Kapton tape over them now. The magnet and the hex key of step 3 are metal and must not touch the legs: two of them carry 5 V and ground.
 2. Plug the USB cable in. Open PlatformIO's monitor with `pio device monitor -e esp32dev` in the old repository's `firmware` folder. Type `STATUS` and press Enter: the answer contains `hall=0`.
 3. Hold each face of the magnet in turn close over the sensor's printed face, within a millimetre or two. For one face only, an `EV HALL on=1` line appears, and while that face is over the sensor `STATUS` answers with `hall=1`. Mark that face with a dot of paint or marker. If the magnet is loose, it is easiest to handle stuck to the end of a steel hex key.
-4. If the magnet is already glued into the mirror clamp, hold the clamp so that the magnet's free face is over the sensor. It should give `hall=1`. If it does not, the magnet is in the wrong way up: take it out and glue it back the other way round. In an old head that is still together, the clamp sits on the motor under the head's lid: take that lid off first, as the first three points of [section 10](#10-scan-head) say.
-5. Leave the monitor with Ctrl+C and pull the USB cable.
+4. If the magnet is already glued into the mirror clamp, the clamp has to be free in your hand for this. If it is still on the motor of an old head, take the head's lid off first, if it is not off already, as the first three points of [section 10](#10-scan-head) say, and then take the clamp off the motor's shaft, as step 1 of section 10 says. On the old lid the magnet cannot reach a sensor that is in the base: the lid is 126 mm long and the scan chamber is 34 mm by 41 mm. Hold the clamp by its hub, the part that grips the shaft, never by the mirror, with the magnet's free face within a millimetre or two of the sensor's printed face. It should give `hall=1`. If it does not at that distance, go through the checks below this list before you blame the magnet, and try both faces of a second magnet if you have one: when one of them gives `hall=1`, the sensor works. Then the magnet in the clamp is in the wrong way up: take it out and glue it back the other way round.
+5. Leave the monitor with Ctrl+C and pull the USB cable. If you taped the legs, take the tape off again before the sensor goes into its pocket. Step 7 of section 3 covers them for good.
 
-If neither face gives `hall=1`: check the three wires against the table, then the 10 kΩ resistor from GPIO 33 to 3.3 V, then that the red wire reads about 4.7 V against the ground rail. Measure at a jumper wire pushed into the red wire's row, not at the ESP32's pin. The 5 V pin is the USB supply behind a diode, so it does not reach 5 V. Under 4.5 V the sensor does not work: try another USB port or a shorter cable. A sensor that still shows nothing is dead. Take the next one from the pack.
+If neither face gives `hall=1`: check the three wires against the table, then the 10 kΩ resistor from GPIO 33 to 3.3 V, then that the red wire reads about 4.7 V against the ground rail. Measure at a jumper wire pushed into the red wire's row, not at the ESP32's pin, and keep its free end clear of everything else. On the old controller board there is no row. Measure there at the ESP32's 5V pin, the end pin of its row, against pin 3 of J5. The 5 V pin is the USB supply behind a diode, so it does not reach 5 V. Under 4.5 V the sensor may not work: try another USB port or a shorter cable. A sensor that still shows nothing is dead. Take the next one from the pack.
 
 ### Find the motor's two coils
 
@@ -342,7 +353,7 @@ If the motor's leads are bare stranded wire, solder a header pin to each, as for
 
 Once the objective is focused (step C4 of [first_light.md](first_light.md)):
 
-**If the old scan head was built**, its motor and mirror have to come out of it first.
+**If the old scan head was built**, its motor and mirror have to come out of it first. If you opened the head before step 1 to get the lenses, the three points below are already done.
 
 - **Take the motor off the controller before you touch it.** If the old head is still wired to its controller, switch the 12 V supply off, wait ten seconds (on the old controller board, wait until the green MOTOR PWR LED is dark), and pull the controller's USB cable. Then unplug the motor's cable from the controller, and the old hall sensor's as well.
 - **If the old head is still on the arm, it comes off the arm for this, and the work is done on the bench.** The previous build's manual works at the arm's wrist with the arm supported and its servo power switched off (["Mount the head on the arm"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#mount-the-head-on-the-arm), which also says which cables run along the arm), and it plugs the two camera ribbons in with the Jetson Nano powered off. So support the arm first and then switch its servo power off: without power the arm drops. Power the Jetson Nano off as well. Then unplug the two camera ribbons and cut the ties that hold the motor's and the hall sensor's cables to the arm. The head then comes off lid first, as the next point says.
@@ -353,7 +364,7 @@ Then start at step 1 below.
 **If the old scan head was never put together**, two things come first:
 
 - **Find the magnet's working face**, in section 9. It has to be known before the magnet is glued.
-- **Glue the magnet and the mirror to the clamp**, as steps 2 and 3 of ["Stepper, magnet and mirror"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#stepper-magnet-and-mirror) in the previous build's manual say: the magnet into the clamp with its working face out, and the mirror onto the clamp's pad. Leave the clamp off the shaft: it does not pass through the motor plate. Let the glue cure in the open before the mirror goes into the instrument.
+- **Glue the magnet and the mirror to the clamp**, as steps 2 and 3 of ["Stepper, magnet and mirror"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#stepper-magnet-and-mirror) in the previous build's manual say: the magnet into the clamp with its working face out, and the mirror onto the clamp's pad. If the mirror is still part of its sheet, cut a piece of 20 × 20 mm first, as step 2 of ["Prepare the bought parts"](https://github.com/CoraBeanz/linescan-hyperspectral-splatting/blob/main/docs/manual/README.md#prepare-the-bought-parts) there says. Leave the clamp off the shaft: it does not pass through the motor plate. Let the glue cure in the open, away from the lenses, before the mirror goes into the instrument. Overnight is safe.
 
 Then start at step 2 below. Its four M2 × 5 screws reach 3.2 mm into the motor. If one stops before its head is down in its pocket, the motor's threads are shallower than that: file 1 mm off all four, as step 1 of the old manual says. Step 3 needs an M3 nut and one more M3 × 8 screw than the [fastener table](bom.md#fasteners) counts, for the clamp's pinch screw.
 
@@ -376,11 +387,13 @@ Then start at step 2 below. Its four M2 × 5 screws reach 3.2 mm into the motor.
 
 *Left: the lid goes straight down. Right: the underside of the lid, with the five things that reach down from it.*
 
-Lower the lid straight down. Its lip goes inside the walls, its tongue drops into the filter slot, and a small pad sits over the cartridge. A thin wall across the lid, the curtain, comes down just in front of the grating wall, so that no light gets over that wall. The lid's key drops into the slot in the partition, above the objective, and closes that slot to light. Three M3 × 8.
+Lower the lid straight down. Its lip goes inside the walls, its tongue drops into the filter slot, and a small pad sits over the cartridge. A thin wall across the lid, the curtain, comes down just in front of the grating wall, so that no light gets over that wall. The lid's key drops into the slot in the partition, above the objective, and closes that slot to light.
 
 The key goes down blind, into the gap between the edge of the motor plate and the front of the core block. That gap is 3.3 mm wide and the key is 2.2 mm thick. If the lid stops 6 to 9 mm up, the end of the key is standing on the plate or on the block: move the lid a little along its length until the key drops in.
 
 If the lid does not go down flat, do not force it and do not pull it down with the screws. The key has 0.4 mm of room on each side in the slot. Look for a ridge on the edges of the slot or of the key, and scrape it off.
+
+When the lid lies flat on the rim all round, fix it with three M3 × 8.
 
 The scan chamber needs no separate cover: the motor plate closes it.
 

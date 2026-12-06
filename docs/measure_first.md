@@ -6,6 +6,8 @@ Most dimensions in [`parameters.py`](../parameters.py) come from vendor drawings
 
 The collimator has to sit with its focus exactly on the slit. The design assumes the focus is **9 mm** behind the rear end of the lens barrel, from your "about 9 mm". It works from about **8 to 11 mm**. At 7 mm the lens has run out of travel and at 12 mm it touches the grating wall, and a little travel has to be left over on each side for finding focus and for the slit foil sitting deeper or shallower than estimated.
 
+If the 25 mm lens is still inside a built scan head, read "What to have on the bench" in [assembly.md](assembly.md#what-to-have-on-the-bench) before you take it out.
+
 How to measure it:
 
 1. Work at a table near a bright window, with the room otherwise dim. Lay the 25 mm lens on the edge of a book so that it cannot move, with its front (the 17 mm head) toward the window and its threaded end pointing into the room.
@@ -33,7 +35,7 @@ If the hole spacing or the board size is different, change `CAM_HOLE_PITCH` or `
 - **11 M3 heat-set inserts** and **4 M2 inserts**. The previous build used 6 and 8. One more of each is worth having, for the practice holes in the fit coupon.
 - **11 M3 × 8 screws** and 2 M3 washers. If the mirror clamp was never put on the motor's shaft, one more M3 × 8 and an M3 nut for its pinch screw.
 - **For the hall sensor:** a bare A3144, which is the three-legged part itself with no circuit board, three thin stranded wires, heat-shrink tube about 1.5 mm across, and two small cable ties. The sensor needs no board in this build: the three wires are soldered to its legs, and it lies in a pocket in the base ([assembly.md, section 3](assembly.md#3-hall-sensor)). Nothing about it has to be measured.
-- **For the controller:** the ESP32 board, the TMC2209 driver module and the 12 V supply of the previous build, a breadboard, jumper wires, two 10 kΩ resistors, one 1 kΩ resistor and one 100 µF 25 V electrolytic capacitor ([assembly.md, section 9](assembly.md#9-controller-on-a-breadboard)). The previous build's parts list has the small parts as owned but not checked, so look for them now.
+- **For the controller:** the ESP32 board, the TMC2209 driver module and the 12 V supply of the previous build, a breadboard (and a second one if the ESP32 board is the wide kind, with its two rows of pins 25.4 mm apart), jumper wires, two 10 kΩ resistors, one 1 kΩ resistor and one 100 µF 25 V electrolytic capacitor ([assembly.md, section 9](assembly.md#9-controller-on-a-breadboard)). The previous build's parts list has the small parts as owned but not checked, so look for them now.
 
 ## 4. When the slit arrives
 

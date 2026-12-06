@@ -283,7 +283,7 @@ def wiring():
         t = ax.text(x0 - 1.2, y, rest, ha="right", va="center", fontsize=FONT, color=NOTE if grey else INK)
         if bold:
             ax.text(x0 - 1.2 - width(t), y, bold, ha="right", va="center", fontsize=FONT, fontweight="bold", color=INK)
-    # The previous build's board notes name one more pin between the two rows: DIAG, in the top row, 5.08 mm
+    # The previous build's board files draw one more pin between the two rows: DIAG, in the top row, 5.08 mm
     # (two holes) from EN, where the rows are 12.7 mm apart. On a breadboard it may go into no hole.
     xd, yd, faint = x0 + 0.5 + (x1 - x0 - 1.0) * 5.08 / 12.7, top - 2.2, "#aab1bd"
     ax.add_patch(Circle((xd, yd), 0.17, fc="none", ec=faint, lw=1.1, ls=(0, (2, 1.5))))
