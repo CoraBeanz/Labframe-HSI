@@ -88,7 +88,7 @@ def analyse():
         microsteps_for_full_scan=2 * P.SCAN_END_POS,
         microsteps_per_line=P.SCAN_LINE_STEP,
         lines_for_full_scan=P.SCAN_LINES,
-        hall_sensor_at_mirror_deg=P.HOME_DEG,
+        hall_sensor_at_mirror_deg=round(P.HOME_DEG, 2),
         hall_sensor_at_microsteps=int(round(P.HOME_DEG / step)),
         note="margins are the smallest gap between the beam edge and the edge of the part, over all "
              "view angles and all positions along the slit; negative would mean clipping. Angles are "

@@ -2,6 +2,8 @@
 
 From printed parts to an instrument that scans. This page is for one instrument with the bought slit (Thorlabs S50LK) and the 500 lines/mm grating film. Allow three evenings: one for the inserts and the hall sensor, whose glue cures overnight with the base open, one up to the first spectrum, and one for the controller and the scan head. If the magnet and the mirror are not glued to the clamp yet, their glue needs a night in the open as well. Build the controller while the printer runs, find the magnet's working face when you try the hall sensor in section 3, and glue both on the first evening ([section 10](#10-scan-head) says how). Otherwise allow a fourth evening.
 
+> **This part of the page is being rewritten (6 December 2026).** The hall sensor no longer goes onto the post inside the base: by hand, nobody can glue it at the bottom of the scan chamber. It now sits on a printed arm, `hall_arm.stl`, which is screwed to the motor plate, so it is soldered, glued and tried on the bench, and the scan head goes into the base as one piece. Print `hall_arm.stl` and the new `motor_plate.stl` ([cad/PRINT_LIST.md](../cad/PRINT_LIST.md)). The base and the lid stay as they are. Sections 3, 9 and 10 below still describe the post. Until they are rewritten, leave the hall sensor out of the base: sections 4 to 8 do not need it.
+
 ![Exploded view with every part named](../cad/renders/exploded.png)
 
 ## The build at a glance
@@ -160,6 +162,8 @@ Start with the two in the pad. They are the awkward ones: they sit 41 mm down in
 | Camera plate | The four standoffs | 4 × M2 |
 
 ## 3. Hall sensor
+
+> **Being rewritten.** This section still describes the post inside the base. See the note at the head of the page: the sensor now sits on the hall arm, and nothing is glued into the base.
 
 **What it does.** A stepper motor does not know which way it points when it is switched on. The hall sensor gives the mirror a fixed mark to start from. A small magnet sits in the foot of the mirror clamp. Once in every turn it passes 1.2 mm above the sensor, and for as long as it is there the sensor pulls its output wire down from 3.3 V to 0 V. When the controller is told to `HOME`, it turns the mirror slowly, notes where the magnet arrives and where it leaves, and takes the middle as its mark. From that mark it is a fixed 40° of rotation (711 microsteps) to the working position, where the mirror stands at 45° and the instrument looks straight out of the scan window. So every scan starts from the same angle.
 

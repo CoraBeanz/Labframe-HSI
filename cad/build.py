@@ -92,7 +92,10 @@ PRINTED = [
     ("lid" + SUFFIX, lid_mod.lid, [(X_AXIS, 180)], True, "yes",
      "Top face on the bed (upside down). 0.2 mm layers."),
     ("motor_plate", scan_mod.motor_plate, [(X_AXIS, 180)], True, "yes",
-     "Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls."),
+     "Top face on the bed, so the screw-head pockets and the nut pocket face up. 0.2 mm layers, 4 walls."),
+    ("hall_arm", scan_mod.hall_arm, [(X_AXIS, 90)], True, "yes",
+     "On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, "
+     "no supports. The groove and the opening at its foot bridge on their own."),
     ("port_plug", scan_mod.port_plug, [(Y_AXIS, -90)], True, "yes",
      "Flange on the bed. 0.2 mm layers."),
     ("core_block_tight", block_with_clearance(0.20), [(Y_AXIS, -90)], False, "optional",
@@ -172,6 +175,11 @@ def write_print_list(report):
             line += ", or %s in its place, whichever the fit coupon picks" % " or ".join("`%s.stl`" % n for n in others)
         lines.append(line)
     lines += ["",
+              "If you printed the parts before 6 December 2026: two files are new since then, and nothing else "
+              "changed. `hall_arm.stl` did not exist, and `motor_plate.stl` has one more hole, with a pocket for "
+              "an M3 nut under it. Print these two. The hall sensor now sits on the arm, which is screwed to "
+              "the motor plate, and no longer on the post inside the base. That takes one more M3 x 8 screw and "
+              "one M3 nut.", "",
               "The table below has them in the same order, with the settings for each. Every other file in "
               "`stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and "
               "`lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror "
@@ -213,7 +221,7 @@ def main():
     shapes, notes, turns, in_assembly, needed = {}, {}, {}, {}, {}
     for name, fn, turn, assembled, need, note in PRINTED:
         if SUFFIX and name not in ONLY_VARIANT and name not in (
-                "core_block", "camera_plate", "motor_plate", "port_plug", "slit_clamp", "grating_cartridge_film",
+                "core_block", "camera_plate", "motor_plate", "hall_arm", "port_plug", "slit_clamp", "grating_cartridge_film",
                 "grating_cartridge_glass13", "grating_cartridge_glass25"):
             continue
         shapes[name] = fn()
@@ -254,8 +262,8 @@ def main():
     report["checks"]["clashes_mm3"] = clashes
 
     # full turn of the scan mirror: nothing may touch it
-    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "objective_lens", "hall_sensor", "hall_wires",
-                                    "port_plug") if k in solids}
+    fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "hall_arm", "objective_lens", "hall_sensor",
+                                    "hall_wires", "port_plug") if k in solids}
     gaps = {k: (1e9, None) for k in fixed}          # smallest gap to each fixed part, and the angle it occurs at
     sweep_clash = 0.0
     for deg in range(0, 360, 5):
@@ -272,35 +280,69 @@ def main():
         "min_gap_mm": round(gaps[closest][0], 2), "closest": [closest, gaps[closest][1]],
         "gap_to_each_mm": {k: round(g, 2) for k, (g, _) in sorted(gaps.items())}}
 
-    # the hall sensor with its legs and sleeves is lowered into the empty scan chamber from above, and
-    # the core block with both lenses, the slit and its clamp is lowered onto its pad the same way, the
-    # objective coming down the slot in the partition. Neither may meet the base on its way. (The block
-    # is tried as its bounding box: its threads make the real solid slow, and they are inside it)
+    # two things are lowered into the base from above and may not meet it on the way. The scan head,
+    # as one piece: motor plate, motor, mirror clamp with mirror and magnet, and the hall arm with its
+    # sensor and wires. And the core block with both lenses, the slit and its clamp, onto its pad, the
+    # objective coming down the slot in the partition. (The block is tried as its bounding box: its
+    # threads make the real solid slow, and they are inside it)
     base_solid = solids["base" + SUFFIX]
 
-    def lowering(pieces):
+    def lowering(pieces, into):
         worst = 0.0
         for piece in pieces:
             for up in range(1, 62, 2):
                 m = piece.copy()
                 m.translate(V(0, 0, float(up)))
-                worst = max(worst, overlap(m, base_solid))
+                worst = max(worst, max(overlap(m, obstacle) for obstacle in into))
         return worst
 
     bb = tight_box(solids["core_block"])
     block_box = Part.makeBox(bb.XLength, bb.YLength, bb.ZLength, V(bb.XMin, bb.YMin, bb.ZMin))
-    hall_drop = lowering([vendor["hall_sensor"].fuse(scan_mod.hall_tail())])
+    arm_set = solids["hall_arm"].fuse([vendor["hall_sensor"], vendor["hall_wires"]])
+    head = [solids["motor_plate"], vendor["stepper_motor"], arm_set]
+    for deg in (0.0, P.HOME_DEG):                   # the mirror at its working angle, and with the magnet over the sensor
+        rp = scan_mod.rotor_parts(deg)
+        head.append(rp["mirror_clamp"].fuse([rp["mirror"], rp["magnet"]]))
+    # the head comes after the core block, so the objective's head already stands in the chamber
+    head_drop = lowering(head, [base_solid, vendor["objective_lens"]])
     block_drop = lowering([block_box, vendor["objective_lens"], vendor["collimator_lens"],
-                           vendor["slit_disc"], solids["slit_clamp"]])
+                           vendor["slit_disc"], solids["slit_clamp"]], [base_solid])
     head_gap = P.PARTITION_SLOT_W / 2 - P.OBJ_HEAD_D / 2
-    report["checks"]["hall_sensor_goes_in"] = {
-        "max_overlap_lowering_mm3": round(hall_drop, 3),
-        "face_below_top_of_post_mm": round(P.HALL_Z - P.HALL_FACE_Z, 2),
-        "face_to_magnet_mm": round(P.ROTOR_BOTTOM - P.HALL_FACE_Z, 2)}
+
+    # the hall arm slides onto the motor plate from the back, with the motor on the plate and the
+    # clamp on the shaft: straight toward the front, flange on the plate, until its web is home in
+    # the notch. Tried in half-millimetre steps from 24 mm out, with the mirror at every 15 degrees
+    others = [solids["motor_plate"], vendor["stepper_motor"]]
+    for deg in range(0, 360, 15):
+        rp = scan_mod.rotor_parts(float(deg))
+        others.append(rp["mirror_clamp"].fuse([rp["mirror"], rp["magnet"]]))
+    arm_slide = 0.0
+    for k in range(1, 49):
+        m = arm_set.copy()
+        m.translate(V(0, -0.5 * k, 0))
+        arm_slide = max(arm_slide, max(overlap(m, o) for o in others))
+
+    # where the sensor ends up: its face against the magnet's face, and its middle against the middle
+    # of the magnet with the mirror turned to HOME_DEG
+    at_home = scan_mod.rotor_parts(P.HOME_DEG)["magnet"].BoundBox.Center
+    off_centre = ((at_home.x - P.SENSOR_X) ** 2 + (at_home.y - P.SENSOR_Y) ** 2) ** 0.5
+    face_to_magnet = P.ROTOR_BOTTOM - P.SENSOR_FACE_Z
+    arm_gaps = {k: round(solids["hall_arm"].distToShape(solids[k])[0], 2)
+                for k in ("base" + SUFFIX, "stepper_motor", "objective_lens") if k in solids}
+    report["checks"]["hall_arm"] = {
+        "max_overlap_sliding_on_mm3": round(arm_slide, 3),
+        "sensor_face_below_top_of_tray_mm": round(P.TRAY_TOP_Z - P.SENSOR_FACE_Z, 2),
+        "sensor_face_to_magnet_mm": round(face_to_magnet, 2),
+        "magnet_off_the_sensor_at_home_mm": round(off_centre, 3),
+        "home_deg": round(P.HOME_DEG, 2), "home_pos_microsteps": P.HOME_POS,
+        "gap_to_each_mm": arm_gaps}
+    report["checks"]["scan_head_goes_in_as_one_piece"] = {"max_overlap_lowering_mm3": round(head_drop, 3)}
     report["checks"]["core_block_goes_in_with_both_lenses"] = {
         "max_overlap_lowering_mm3": round(block_drop, 3),
         "room_each_side_of_the_lens_head_mm": round(head_gap, 2)}
-    hall_ok = hall_drop < 0.02 and P.HALL_Z - P.HALL_FACE_Z >= 0.1
+    hall_ok = (arm_slide < 0.02 and head_drop < 0.02 and P.TRAY_TOP_Z - P.SENSOR_FACE_Z >= 0.1
+               and off_centre < 0.05 and 1.0 <= face_to_magnet <= 2.0
+               and min(arm_gaps.values()) >= 0.5)
     block_ok = block_drop < 0.02 and head_gap >= 0.5
 
     # ---- the print meshes, still in memory ---------------------------------------
@@ -331,7 +373,8 @@ def main():
     report["checks"]["passed"] = ok
     say("clashes:", clashes or "none")
     say("mirror full turn:", report["checks"]["mirror_full_turn"])
-    say("hall sensor goes in:", report["checks"]["hall_sensor_goes_in"])
+    say("hall arm:", report["checks"]["hall_arm"])
+    say("scan head goes in as one piece:", report["checks"]["scan_head_goes_in_as_one_piece"])
     say("core block goes in with both lenses:", report["checks"]["core_block_goes_in_with_both_lenses"])
     say("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
 

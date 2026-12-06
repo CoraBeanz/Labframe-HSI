@@ -80,15 +80,26 @@
       "facets": 984
     },
     "motor_plate": {
-      "volume_cm3": 4.1,
+      "volume_cm3": 4.0,
       "print_size_mm": [
         33.6,
         40.4,
         4.0
       ],
       "needed": "yes",
-      "print": "Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls.",
-      "facets": 3108
+      "print": "Top face on the bed, so the screw-head pockets and the nut pocket face up. 0.2 mm layers, 4 walls.",
+      "facets": 3428
+    },
+    "hall_arm": {
+      "volume_cm3": 2.2,
+      "print_size_mm": [
+        18.8,
+        51.0,
+        16.7
+      ],
+      "needed": "yes",
+      "print": "On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the opening at its foot bridge on their own.",
+      "facets": 490
     },
     "port_plug": {
       "volume_cm3": 1.0,
@@ -168,17 +179,29 @@
       ],
       "gap_to_each_mm": {
         "base": 1.0,
-        "hall_sensor": 1.2,
-        "hall_wires": 1.75,
+        "hall_arm": 1.5,
+        "hall_sensor": 1.7,
+        "hall_wires": 1.45,
         "motor_plate": 0.5,
         "objective_lens": 2.76,
         "port_plug": 1.8
       }
     },
-    "hall_sensor_goes_in": {
-      "max_overlap_lowering_mm3": 0.0,
-      "face_below_top_of_post_mm": 0.2,
-      "face_to_magnet_mm": 1.2
+    "hall_arm": {
+      "max_overlap_sliding_on_mm3": 0.0,
+      "sensor_face_below_top_of_tray_mm": 0.2,
+      "sensor_face_to_magnet_mm": 1.7,
+      "magnet_off_the_sensor_at_home_mm": 0.0,
+      "home_deg": 99.37,
+      "home_pos_microsteps": -1767,
+      "gap_to_each_mm": {
+        "base": 0.6,
+        "stepper_motor": 0.73,
+        "objective_lens": 8.92
+      }
+    },
+    "scan_head_goes_in_as_one_piece": {
+      "max_overlap_lowering_mm3": 0.0
     },
     "core_block_goes_in_with_both_lenses": {
       "max_overlap_lowering_mm3": 0.0,
@@ -187,5 +210,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 76.2
+  "seconds": 135.9
 }

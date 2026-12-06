@@ -4,7 +4,7 @@ This file is written by `cad/build.py`, so it always matches the STL files. Do n
 
 ## One instrument
 
-One instrument with the Thorlabs slit and the 500 lines/mm film takes 9 prints, one of each, in this order:
+One instrument with the Thorlabs slit and the 500 lines/mm film takes 10 prints, one of each, in this order:
 
 1. `fit_coupon.stl`, before anything else
 2. `core_block.stl`, or `core_block_tight.stl` or `core_block_loose.stl` in its place, whichever the fit coupon picks
@@ -14,7 +14,10 @@ One instrument with the Thorlabs slit and the 500 lines/mm film takes 9 prints, 
 6. `grating_cartridge_film.stl`
 7. `lid.stl`
 8. `motor_plate.stl`
-9. `port_plug.stl`
+9. `hall_arm.stl`
+10. `port_plug.stl`
+
+If you printed the parts before 6 December 2026: two files are new since then, and nothing else changed. `hall_arm.stl` did not exist, and `motor_plate.stl` has one more hole, with a pocket for an M3 nut under it. Print these two. The hall sensor now sits on the arm, which is screwed to the motor plate, and no longer on the post inside the base. That takes one more M3 x 8 screw and one M3 nut.
 
 The table below has them in the same order, with the settings for each. Every other file in `stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and `lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror clamp of the previous build, and it is needed only if the old clamp is missing or broken. It prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.
 
@@ -33,15 +36,16 @@ Parts are listed in the order to print them. Sizes are as the part lies on the b
 | 5 | camera plate | [`stl/camera_plate.stl`](stl/camera_plate.stl) | yes | 45 x 60 x 7.6 | 8.3 | Flat face on the bed. 0.2 mm layers, 4 walls. |
 | 6 | grating cartridge film | [`stl/grating_cartridge_film.stl`](stl/grating_cartridge_film.stl) | yes | 38 x 30 x 4 | 4.1 | Film recess up. 0.2 mm layers. |
 | 7 | lid | [`stl/lid.stl`](stl/lid.stl) | yes | 94.2 x 59.8 x 19.8 | 13.1 | Top face on the bed (upside down). 0.2 mm layers. |
-| 8 | motor plate | [`stl/motor_plate.stl`](stl/motor_plate.stl) | yes | 33.6 x 40.4 x 4 | 4.1 | Top face on the bed, so the screw-head pockets face up. 0.2 mm layers, 4 walls. |
-| 9 | port plug | [`stl/port_plug.stl`](stl/port_plug.stl) | yes | 26 x 26 x 4.6 | 1.0 | Flange on the bed. 0.2 mm layers. |
-| 10 | core block tight | [`stl/core_block_tight.stl`](stl/core_block_tight.stl) | optional | 32 x 34 x 32.1 | 25.4 | In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best. |
-| 11 | core block loose | [`stl/core_block_loose.stl`](stl/core_block_loose.stl) | optional | 32 x 34 x 32.1 | 25.3 | In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best. |
-| 12 | blade slit disc | [`stl/blade_slit_disc.stl`](stl/blade_slit_disc.stl) | optional | 25.3 x 25.3 x 2.5 | 1.1 | Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill. |
-| 13 | grating cartridge glass13 | [`stl/grating_cartridge_glass13.stl`](stl/grating_cartridge_glass13.stl) | optional | 38 x 30 x 4 | 3.9 | Only for a 12.7 mm square glass grating. Pocket up. |
-| 14 | grating cartridge glass25 | [`stl/grating_cartridge_glass25.stl`](stl/grating_cartridge_glass25.stl) | optional | 38 x 30 x 4 | 2.4 | Only for a 25 mm square glass grating. Pocket up. |
+| 8 | motor plate | [`stl/motor_plate.stl`](stl/motor_plate.stl) | yes | 33.6 x 40.4 x 4 | 4.0 | Top face on the bed, so the screw-head pockets and the nut pocket face up. 0.2 mm layers, 4 walls. |
+| 9 | hall arm | [`stl/hall_arm.stl`](stl/hall_arm.stl) | yes | 18.8 x 51 x 16.7 | 2.2 | On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the opening at its foot bridge on their own. |
+| 10 | port plug | [`stl/port_plug.stl`](stl/port_plug.stl) | yes | 26 x 26 x 4.6 | 1.0 | Flange on the bed. 0.2 mm layers. |
+| 11 | core block tight | [`stl/core_block_tight.stl`](stl/core_block_tight.stl) | optional | 32 x 34 x 32.1 | 25.4 | In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best. |
+| 12 | core block loose | [`stl/core_block_loose.stl`](stl/core_block_loose.stl) | optional | 32 x 34 x 32.1 | 25.3 | In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best. |
+| 13 | blade slit disc | [`stl/blade_slit_disc.stl`](stl/blade_slit_disc.stl) | optional | 25.3 x 25.3 x 2.5 | 1.1 | Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill. |
+| 14 | grating cartridge glass13 | [`stl/grating_cartridge_glass13.stl`](stl/grating_cartridge_glass13.stl) | optional | 38 x 30 x 4 | 3.9 | Only for a 12.7 mm square glass grating. Pocket up. |
+| 15 | grating cartridge glass25 | [`stl/grating_cartridge_glass25.stl`](stl/grating_cartridge_glass25.stl) | optional | 38 x 30 x 4 | 2.4 | Only for a 25 mm square glass grating. Pocket up. |
 
-The parts that are always needed add up to about 174 cm3 if they were solid, so the whole instrument takes about 220 g of filament at most.
+The parts that are always needed add up to about 176 cm3 if they were solid, so the whole instrument takes about 220 g of filament at most.
 
 Every STL is already turned the way it prints. No part needs supports: the only overhangs are short bridges (the longest is 27 mm, the roof of the slit slot in the core block), 45 degree faces (the two seat ramps in the slit slot, the lead-ins of the threads and the teardrop-shaped holes) and the tops of round holes.
 

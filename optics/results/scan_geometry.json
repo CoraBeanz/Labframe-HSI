@@ -19,7 +19,7 @@
   "microsteps_for_full_scan": 356,
   "microsteps_per_line": 2,
   "lines_for_full_scan": 179,
-  "hall_sensor_at_mirror_deg": 40.0,
-  "hall_sensor_at_microsteps": 711,
+  "hall_sensor_at_mirror_deg": 99.37,
+  "hall_sensor_at_microsteps": 1767,
   "note": "margins are the smallest gap between the beam edge and the edge of the part, over all view angles and all positions along the slit; negative would mean clipping. Angles are counter-clockwise seen from above, from the mirror's 45 degree working angle"
 }

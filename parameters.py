@@ -206,13 +206,17 @@ ROTOR_PAD = (2.0, 8.5)             # [old CAD] mirror pad: thickness, half-width
 ROTOR_TAB = (3.0, 11.0, 3.5)       # [old CAD] magnet tab: height, reach behind the shaft, half-width
 MAGNET = (5.0, 1.6)                # [measured in the last build] homing magnet, diameter x thickness
 MAGNET_R = 8.0                     # [old CAD] magnet centre from the shaft axis, opposite the mirror
-HOME_DEG = 40.0                    # [old CAD] the magnet is over the hall sensor when the mirror is turned this far
-                                   # counter-clockwise (seen from above) from its 45 degree working angle
+POST_DEG = 40.0                    # [old CAD] the magnet is over the post in the scan chamber when the mirror is turned this far
+                                   # counter-clockwise (seen from above) from its 45 degree working angle. The hall sensor sat
+                                   # on that post until the tenth revision. HOME_DEG, further down, is where it sits now
 HALL = (4.1, 3.0, 1.5)             # [datasheet] A3144 body: across the three legs, along them, thickness
 HALL_LEG_PITCH = 1.27              # [datasheet] between two legs
 HALL_GAP = 1.0                     # [old CAD] magnet face to the face of the wall the sensor sits in (here: the top of its post)
-# The sensor is a bare A3144 with three wires soldered to its legs: no circuit board. It lies in a pocket
-# in the top of a small post, printed face up, and its legs are bent down in front of the post.
+# The sensor is a bare A3144 with three wires soldered to its legs: no circuit board. Up to the ninth
+# revision it lay in a pocket in the top of a small post on the floor of the scan chamber, with its legs
+# bent down in front of the post. Nobody's fingers reach down there, so since the tenth revision it lies
+# in the hall arm (below). The post and the hole for its wires are still in the base, unused, so that a
+# base printed before stays good. The values from here to HALL_CABLE_HOLE describe that post.
 HALL_POCKET_DEPTH = 1.7            # [design] the pocket is 0.2 mm deeper than the sensor is thick, so its face ends up just below
                                    # the top of the post. The old pocket was 1.7 mm deep as well [old CAD]
 HALL_POCKET_SIDE = 0.2             # [design] room each side of the sensor body in its pocket
@@ -238,6 +242,7 @@ SCAN_VIEW_STEP_DEG = 2 * MOTOR_STEP_DEG / MICROSTEPS   # one microstep swings th
 SCAN_END_POS = SCAN_LINE_STEP * round(SCAN_HALF_RANGE_DEG / SCAN_VIEW_STEP_DEG / SCAN_LINE_STEP)   # a scan runs from -this to +this
 SCAN_LINES = 2 * SCAN_END_POS // SCAN_LINE_STEP + 1    # positions -178, -176 ... +178: both ends count
 MOTOR_PLATE_T = 4.0                # [old CAD] same thickness as the old lid's motor pad, so the same M2 screws fit
+MOTOR_PLATE_FIT = 0.3              # [design] room between the motor plate and the chamber's walls, all round
 PLATE_SEAT_Z = MIRROR_TO_MOTOR_FACE - MOTOR_PLATE_T   # the motor plate rests on pilasters at this height
 
 MIRROR_AXIS_TO_LENS = 10.0         # [design] mirror centre to the front of the objective
@@ -253,11 +258,59 @@ PILASTER = 6.5                     # [design] an insert in a post sits half of t
                                    # (except the lid post beside the core block: 2.15 mm from the back wall, see BLOCK_SIDE_GAP)
 PILASTER_WALL = 1.6                # [design] plastic round an insert on the free sides of its post
 
-_a = math.radians(45.0 - HOME_DEG)
-HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # hall sensor centre (magnet position at home)
+_a = math.radians(45.0 - POST_DEG)
+HALL_X = SHAFT_X - MAGNET_R * math.sin(_a)        # middle of the pocket in the post (unused since the tenth revision)
 HALL_Y = SHAFT_Y - MAGNET_R * math.cos(_a)
-HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # top of the hall sensor's post
-HALL_FACE_Z = HALL_Z - HALL_POCKET_DEPTH + HALL[2]   # the sensor's face, with the sensor down on the floor of its pocket: 0.2 mm below
+HALL_Z = ROTOR_BOTTOM - HALL_GAP                  # top of the post
+HALL_FACE_Z = HALL_Z - HALL_POCKET_DEPTH + HALL[2]   # the face of a sensor down on the floor of that pocket: 0.2 mm below
+
+# ---- hall arm: the sensor hangs from the motor plate (tenth revision) ----
+# A printed arm carries the sensor. Its flange lies on top of the motor plate, its web hooks into the
+# notch in the plate's back edge and runs down along the back wall, and its tray reaches forward under
+# the foot of the mirror clamp. The sensor is glued into the tray on the bench. The arm slides onto the
+# plate from the back once the clamp is on the shaft, one M3 screw from above holds it, and the scan
+# head then goes into the base as one piece.
+NOTCH = (3.0, 11.0, 4.5)           # [design] notch in the back edge of the motor plate: from and to along X, counted from the
+                                   # middle of the old post, and its depth. As it was before the arm, so the arm fits an old plate's notch
+NOTCH_CHAMFER = 0.5                # [design] on the notch's edges at the plate's top face. That face lies on the print bed, and
+                                   # the first layer spreads: the chamfer keeps the spread out of the arm's way
+HALL_ARM_FIT = 0.4                 # [design] room beside the arm's web in the notch. All of it is on the side away from the
+                                   # partition: the arm is pushed forward and toward the partition, into the corner of the notch
+HALL_ARM_RELIEF = 0.6              # [design] the web's edge that points into that corner is cut back, so that the rounded
+                                   # inside corner of a printed notch does not hold the web off its two faces
+HALL_ARM_BACK_GAP = 0.6            # [design] between the arm's back face and the back wall of the chamber
+HALL_ARM_FLANGE = (3.0, 7.5, -12.9, 5.9)   # [design] the flange that lies on the plate: thickness, depth from the arm's back
+                                   # face (it stops 0.7 mm short of the motor), and its two ends along X from the arm's middle line
+HALL_ARM_SCREW = (-9.1, 4.4)       # [design] the arm's M3 screw: along X from the arm's middle line, and from the arm's back face
+HALL_ARM_HOLE = 3.8                # [design] its hole in the flange. Wide, so that the notch decides where the arm sits, not the screw
+M3_NUT = (5.5, 2.4)                # [ISO 4032] M3 nut: across flats, thickness
+NUT_POCKET = (5.7, 2.6)            # [design] pocket for it in the underside of the motor plate: across flats, depth. The pocket
+                                   # faces up on the print bed, and the screw pulls the nut in
+HALL_ARM_WEB_W = 9.2               # [design] width of the web below the plate. In the notch it is as wide as the notch lets it be
+HALL_ARM_WEB_STEP = 1.5            # [design] the web gets wider this far below the plate
+HALL_ARM_GAP = 1.5                 # [design] foot of the mirror clamp to the top of the tray. The post had 1.0 mm: the arm hangs
+                                   # from the plate on a 31 mm lever, so it gets half a millimetre more
+HALL_ARM_TRAY = (4.5, 7.5, 1.5)    # [design] tray: thickness at its tip, thickness where it leaves the web, and the wall beyond
+                                   # the closed end of the sensor's pocket
+HALL_ARM_TROUGH = (6.4, 2.8)       # [design] trough behind the pocket, for the three sleeved joints side by side: width, depth.
+                                   # Deep enough that a joint 2.5 mm thick can be pressed down below the top of the tray
+HALL_ARM_GROOVE = (5.0, 2.2)       # [design] groove up the back of the web for the three wires: width, depth
+HALL_ARM_WINDOW = 3.5              # [design] height of the opening at the foot of the web. The sensor goes through it from the back
+# Above the flange the web goes on as a short tower that ends above the rim of the base. A cable tie
+# round it presses the three wires into the groove, which is shallow there, and a cap keeps the tie
+# from sliding off the top. So a tug on the wires stops at the tie and never reaches the sensor.
+HALL_ARM_TIE = (1.5, 3.0, 0.7)     # [design] the tie's place on the tower: it starts this far above the rim of the base, its height
+                                   # (a tie 2.5 mm wide), and the depth of the groove under it (wires of 1.0 to 1.5 mm stand proud)
+HALL_ARM_CAP = (1.0, 0.8)          # [design] the cap above the tie: thickness, and how far it stands out to the front and the sides
+HALL_ARM_X = HALL_X + (NOTCH[0] + HALL_ARM_FIT + NOTCH[1]) / 2   # the arm's middle line: web, groove, trough and sensor are centred on it
+SENSOR_X = HALL_ARM_X                                    # middle of the sensor's body: on the circle the magnet travels
+SENSOR_Y = SHAFT_Y - math.sqrt(MAGNET_R ** 2 - (SENSOR_X - SHAFT_X) ** 2)
+TRAY_TOP_Z = ROTOR_BOTTOM - HALL_ARM_GAP                 # top of the tray
+SENSOR_FACE_Z = TRAY_TOP_Z - HALL_POCKET_DEPTH + HALL[2]   # the sensor's face, 0.2 mm below the top of the tray
+HOME_DEG = 45.0 + math.degrees(math.asin((SENSOR_X - SHAFT_X) / MAGNET_R))   # the magnet is over the sensor when the mirror is
+                                   # turned this far counter-clockwise (seen from above) from its 45 degree working angle
+HOME_POS = -round(HOME_DEG / (MOTOR_STEP_DEG / MICROSTEPS))   # the firmware's `home_pos` for it, in microsteps (its default,
+                                   # -711, was for the post)
 
 # ---- grating wall (part of the base): filter slot, baffle, cartridge slot ----
 GWALL_GAP = 3.0                    # [design] collimator front to the wall (room if its back focus is longer)
@@ -345,7 +398,10 @@ def summary():
         "x_chamber": round(X_CHAMBER, 2),
         "shaft_xy": (round(SHAFT_X, 2), round(SHAFT_Y, 2)),
         "x_mirror": round(X_MIRROR, 2),
-        "hall_xyz": (round(HALL_X, 2), round(HALL_Y, 2), round(HALL_Z, 2)),
+        "old_hall_post_xyz": (round(HALL_X, 2), round(HALL_Y, 2), round(HALL_Z, 2)),
+        "hall_sensor_xyz": (round(SENSOR_X, 2), round(SENSOR_Y, 2), round(SENSOR_FACE_Z, 2)),
+        "home_deg": round(HOME_DEG, 2),
+        "home_pos_microsteps": HOME_POS,
         "x_partition": round(X_PARTITION, 2),
         "x_block": (round(X_BLOCK_FRONT, 2), round(X_BLOCK_REAR, 2)),
         "x_septum_datum_slotrear": (round(X_SEPTUM_FRONT, 2), round(X_DATUM, 2), round(X_SLOT_REAR, 2)),
