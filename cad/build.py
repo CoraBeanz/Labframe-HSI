@@ -95,7 +95,8 @@ PRINTED = [
      "Top face on the bed, so the screw-head pockets and the nut pocket face up. 0.2 mm layers, 4 walls."),
     ("hall_arm", scan_mod.hall_arm, [(X_AXIS, 90)], True, "yes",
      "On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, "
-     "no supports. The groove and the opening at its foot bridge on their own."),
+     "no supports. The groove and the two narrow strips under the cable tie are short bridges that print "
+     "on their own."),
     ("port_plug", scan_mod.port_plug, [(Y_AXIS, -90)], True, "yes",
      "Flange on the bed. 0.2 mm layers."),
     ("core_block_tight", block_with_clearance(0.20), [(Y_AXIS, -90)], False, "optional",
@@ -180,6 +181,13 @@ def write_print_list(report):
               "an M3 nut under it. Print these two. The hall sensor now sits on the arm, which is screwed to "
               "the motor plate, and no longer on the post inside the base. That takes one more M3 x 8 screw and "
               "one M3 nut.", "",
+              "`hall_arm.stl` changed once more in the evening of 6 December 2026. You can tell the two arms "
+              "apart by the flange, the flat part with the screw hole: it is 3 mm thick on the first arm and "
+              "4 mm on this one. The trough for the three soldered joints is 8.1 mm wide where the first arm "
+              "had 6.4 mm, and the tower's back is set forward under the cable tie, so that no wire stands out "
+              "behind the arm. A first arm is still good if the three sleeved joints of your sensor measure "
+              "6.4 mm or less side by side. If they measure more, print the arm again. The motor plate is the "
+              "same for both.", "",
               "The table below has them in the same order, with the settings for each. Every other file in "
               "`stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and "
               "`lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror "
@@ -340,9 +348,19 @@ def main():
     report["checks"]["core_block_goes_in_with_both_lenses"] = {
         "max_overlap_lowering_mm3": round(block_drop, 3),
         "room_each_side_of_the_lens_head_mm": round(head_gap, 2)}
+    # the three joints of the stand-in are as thick as the builder is told they may be. They have to lie
+    # side by side on the floor of the trough, behind its ramp, with their tops below the top of the tray
+    joint_start, _, joint_thick = P.HALL_JOINT
+    joints_room = P.HALL_ARM_TROUGH[0] - 3 * joint_thick
+    joints_below_top = P.HALL_ARM_TROUGH[1] - joint_thick
+    report["checks"]["hall_arm"].update({
+        "trough_wider_than_three_joints_by_mm": round(joints_room, 2),
+        "joints_below_top_of_tray_mm": round(joints_below_top, 2),
+        "sleeves_begin_behind_the_ramp_by_mm": round(joint_start - P.HALL_ARM_RAMP, 2)})
     hall_ok = (arm_slide < 0.02 and head_drop < 0.02 and P.TRAY_TOP_Z - P.SENSOR_FACE_Z >= 0.1
                and off_centre < 0.05 and 1.0 <= face_to_magnet <= 2.0
-               and min(arm_gaps.values()) >= 0.5)
+               and min(arm_gaps.values()) >= 0.5
+               and joints_room >= 0.3 and joints_below_top >= 0.2 and joint_start >= P.HALL_ARM_RAMP)
     block_ok = block_drop < 0.02 and head_gap >= 0.5
 
     # ---- the print meshes, still in memory ---------------------------------------

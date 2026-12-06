@@ -91,15 +91,15 @@
       "facets": 3428
     },
     "hall_arm": {
-      "volume_cm3": 2.2,
+      "volume_cm3": 2.4,
       "print_size_mm": [
         18.8,
-        51.0,
+        51.6,
         16.7
       ],
       "needed": "yes",
-      "print": "On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the opening at its foot bridge on their own.",
-      "facets": 490
+      "print": "On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the two narrow strips under the cable tie are short bridges that print on their own.",
+      "facets": 544
     },
     "port_plug": {
       "volume_cm3": 1.0,
@@ -181,7 +181,7 @@
         "base": 1.0,
         "hall_arm": 1.5,
         "hall_sensor": 1.7,
-        "hall_wires": 1.45,
+        "hall_wires": 1.8,
         "motor_plate": 0.5,
         "objective_lens": 2.76,
         "port_plug": 1.8
@@ -197,8 +197,11 @@
       "gap_to_each_mm": {
         "base": 0.6,
         "stepper_motor": 0.73,
-        "objective_lens": 8.92
-      }
+        "objective_lens": 8.56
+      },
+      "trough_wider_than_three_joints_by_mm": 0.6,
+      "joints_below_top_of_tray_mm": 0.3,
+      "sleeves_begin_behind_the_ramp_by_mm": 0.05
     },
     "scan_head_goes_in_as_one_piece": {
       "max_overlap_lowering_mm3": 0.0
@@ -210,5 +213,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 135.9
+  "seconds": 107.4
 }

@@ -149,7 +149,7 @@ def tray_numbers():
     n = {"tip": -P.HALL_ARM_TRAY[2], "t_tip": P.HALL_ARM_TRAY[0], "t_root": P.HALL_ARM_TRAY[1],
          "pocket": -P.HALL_POCKET_DEPTH, "trough": -P.HALL_ARM_TROUGH[1], "body": long,
          "web0": y_end - (P.Y_BACK + P.MOTOR_PLATE_FIT + P.NOTCH[2]), "web1": y_end - (P.Y_BACK + P.HALL_ARM_BACK_GAP)}
-    n["ramp"] = n["body"] + (n["pocket"] - n["trough"])              # the 45 degree rise from the trough ends here
+    n["ramp"] = n["body"] + P.HALL_ARM_RAMP                          # the rise from the trough's floor to the pocket's begins here
     n["groove"] = n["web1"] - P.HALL_ARM_GROOVE[1]
     n["window"] = n["trough"] + P.HALL_ARM_WINDOW
     n["face"] = n["pocket"] + P.HALL[2]
@@ -237,13 +237,13 @@ def hall_make():
         ax.plot([k * spread, k * spread], [-cut - 0.5, -cut - 2.6], color=LEG, lw=1.6, ls=(0, (2.5, 2)), zorder=3)
     dimension(ax, (-4.0, 0.0), (-4.0, -cut), "about\n%.0f mm" % cut, offset=(-0.4, 0.0), ha="right")
     zd = -cut - 3.5
-    dimension(ax, (0.0, zd), (spread, zd), "about %.0f mm" % spread, offset=(0.0, -0.9))
+    dimension(ax, (0.0, zd), (spread, zd), "about %g mm" % spread, offset=(0.0, -0.9))
     ax.plot([0.0, 0.0], [zd + 0.6, zd - 0.4], color=INK, lw=0.7)
     ax.plot([spread, spread], [zd + 0.6, zd - 0.4], color=INK, lw=0.7)
     note(ax, -3.0, -cut - 1.6, "cut the\nrest off", ha="right", colour=NOTE)
     pointer(ax, (-2.8, -cut - 1.6), (-spread - 0.15, -cut - 1.6), colour=NOTE)
     note(ax, 5.2, -3.0, "Leave the legs straight, and\ncut all three to about %.0f mm.\n\n"
-                        "Then bend the two outer legs\na little outward, until the\nthree ends are about %.0f mm\n"
+                        "Then bend the two outer legs\na little outward, until the\nthree ends are about %g mm\n"
                         "apart. That makes room for\nthree sleeves side by side.\n\n"
                         "Hold a leg with flat pliers\nclose to the body while\nyou bend it." % (cut, spread), va="center")
 
@@ -266,7 +266,7 @@ def hall_make():
     xa = xr + spread + across / 2 + 1.5
     ax.add_patch(FancyArrowPatch((xa, -wait - 1.0), (xa, -start - 1.5), arrowstyle="-|>", mutation_scale=16, lw=1.6, color=INK))
     note(ax, xa + 0.9, -(start + wait) / 2 - 1.2, "then push each\nsleeve up over its\njoint and shrink it", colour=NOTE)
-    note(ax, xa + 0.9, 1.3, "about %.1f mm of\neach leg stays bare" % start, colour=NOTE)
+    note(ax, xa + 0.9, 1.3, "about %.0f mm of\neach leg stays bare" % start, colour=NOTE)
     pointer(ax, (xa + 0.7, 1.3), (xr + pitch + 0.25, -start / 2), colour=NOTE)
     note(ax, (xl + xr) / 2, -25.6, "Red on leg 1, black on leg 2, yellow on leg 3.\nEach sleeve covers its joint, the bare end "
                                    "of the wire\nand the end of the leg.", ha="center")
@@ -288,7 +288,7 @@ def hall_make():
     xn = n["web1"] + 1.4
     note(ax, xn, 7.4, "the wires go up\nthe groove in the\nback of the web", colour=NOTE)
     pointer(ax, (xn - 0.2, 6.6), (n["uw"] + WIRE_W / 2, 4.4), colour=NOTE)
-    note(ax, xn, 0.2, "opening at the\nfoot of the web:\nthe sensor goes\nthrough it from\nthe back", colour=NOTE)
+    note(ax, xn, 0.2, "opening at the\nfoot of the web:\nthe wires go\nthrough it to\nthe groove", colour=NOTE)
     pointer(ax, (xn - 0.2, 0.2), (n["web1"] - 0.5, (n["trough"] + n["window"]) / 2 + 1.1), colour=NOTE)
     # at the left
     xm = n["tip"] - 1.1

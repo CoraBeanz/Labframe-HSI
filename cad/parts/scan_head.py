@@ -80,6 +80,7 @@ def hall_arm():
     zp = P.PLATE_SEAT_Z + P.MOTOR_PLATE_T                 # top of the plate = underside of the flange
     ft, fd, fx0, fx1 = P.HALL_ARM_FLANGE
     xn0, xn1 = nx0 + P.HALL_ARM_FIT, nx1                  # the web where it passes the notch: against the side toward the partition
+    xl = xc + P.HALL_ARM_SHIFT                            # middle line of the web below the plate, of the tray and of the trough
     hw = P.HALL_ARM_WEB_W / 2
     zs = P.PLATE_SEAT_Z - P.HALL_ARM_WEB_STEP             # the web gets wider below this
     zt = P.TRAY_TOP_Z
@@ -95,33 +96,38 @@ def hall_arm():
         box(xc + fx0, xc + fx1, yb, yb + fd, zp, zp + ft),                                    # flange
         box(xn0, xn1, yb, yf, zs, z_cap),                                                     # web in the notch, and the tower above
         box(xn0 - cap_out, xn1 + cap_out, yb, yf + cap_out, z_cap, z_cap + cap_t),            # cap over the cable tie
-        box(xc - hw, xc + hw, yb, yf, zt - root_t, zs),                                       # web below the plate
+        box(xl - hw, xl + hw, yb, yf, zt - root_t, zs),                                       # web below the plate
         prism_yz([(yb, zt), (y_tip, zt), (y_tip, zt - tip_t), (yf, zt - root_t), (yb, zt - root_t)],
-                 xc - hw, xc + hw)])                                                          # tray, deeper at its root
+                 xl - hw, xl + hw)])                                                          # tray, deeper at its root
     gw, gd = P.HALL_ARM_GROOVE
     tw, td = P.HALL_ARM_TROUGH
     pw = P.HALL[0] / 2 + P.HALL_POCKET_SIDE
     zfl = zt - td                                         # floor of the trough
-    # the trough is wider and deeper than the pocket. It narrows and rises to the pocket's size over
-    # its last stretch, at 45 degrees or less, because on the print bed that end of it is a roof
-    y_ramp = y_open - (td - P.HALL_POCKET_DEPTH)
+    # the trough is wider and deeper than the pocket, and it lies a little to one side of it. It narrows
+    # and rises to the pocket's size over its last stretch, at 45 degrees or less, because on the print
+    # bed that end of it is a roof
+    y_ramp = y_open - P.HALL_ARM_RAMP
 
-    def _mouth(y, half, z_floor):
-        pts = [V(xc - half, y, z_floor), V(xc + half, y, z_floor), V(xc + half, y, zt + 1), V(xc - half, y, zt + 1)]
+    def _mouth(y, x0, x1, z_floor):
+        pts = [V(x0, y, z_floor), V(x1, y, z_floor), V(x1, y, zt + 1), V(x0, y, zt + 1)]
         return Part.makePolygon(pts + [pts[0]])
 
-    ramp = Part.makeLoft([_mouth(y_ramp - EPS, tw / 2, zfl), _mouth(y_open, pw, zt - P.HALL_POCKET_DEPTH)], True)
+    ramp = Part.makeLoft([_mouth(y_ramp - EPS, xl - tw / 2, xl + tw / 2, zfl),
+                          _mouth(y_open, xc - pw, xc + pw, zt - P.HALL_POCKET_DEPTH)], True)
     ax, ay = arm_screw()
     ch, e = P.NOTCH_CHAMFER, EPS
-    z_shallow = z_tie - 0.3                               # the groove is shallow from here up
-    z_ramp = z_shallow - (gd - tie_groove)                # and rises to that at 45 degrees
+    # under the cable tie the tower's back is set forward, until the groove is only as deep as
+    # HALL_ARM_TIE says. The wires then stand proud of the groove's edges, where the tie presses on
+    # them, and still lie inside the arm's back face, clear of the back wall. The rise to that is at
+    # 45 degrees: the back is the face on the print bed
+    waist = gd - tie_groove
+    z_waist = z_tie - 0.3
     cuts = [
-        box(xc - gw / 2, xc + gw / 2, yb - 1, yb + gd, zfl, z_ramp + e),                      # groove up the back, for the wires
-        prism_yz([(yb - 1, z_ramp), (yb + gd, z_ramp), (yb + tie_groove, z_shallow), (yb - 1, z_shallow)],
-                 xc - gw / 2, xc + gw / 2),
-        box(xc - gw / 2, xc + gw / 2, yb - 1, yb + tie_groove, z_shallow - e, z_cap + cap_t + 1),   # shallow under the tie
-        box(xc - tw / 2, xc + tw / 2, yb - 1, yf + e, zfl, zfl + P.HALL_ARM_WINDOW),          # opening at the foot of the web
-        box(xc - tw / 2, xc + tw / 2, yf - e, y_ramp, zfl, zt + 1),                           # trough for the sleeved joints
+        box(xc - gw / 2, xc + gw / 2, yb - 1, yb + gd, zfl, z_cap + cap_t + 1),               # groove up the back, for the wires
+        box(xn0 - 1, xn1 + 1, yb - 1, yb + waist, z_waist - e, z_cap),                        # the tower's back under the tie
+        prism_yz([(yb - 1, z_waist - waist - 1), (yb + waist, z_waist), (yb - 1, z_waist)], xn0 - 1, xn1 + 1),
+        box(xl - tw / 2, xl + tw / 2, yb - 1, yf + e, zfl, zfl + P.HALL_ARM_WINDOW),          # opening at the foot of the web
+        box(xl - tw / 2, xl + tw / 2, yf - e, y_ramp, zfl, zt + 1),                           # trough for the sleeved joints
         ramp,                                                                                 # its end, sloping up to the pocket
         box(xc - pw, xc + pw, y_open - e, y_end, zt - P.HALL_POCKET_DEPTH, zt + 1),           # pocket for the sensor
         cyl_z(zp - 1, zp + ft + 1, P.HALL_ARM_HOLE / 2, ax, ay),                              # screw
@@ -197,25 +203,24 @@ def hall_sensor():
                P.SENSOR_FACE_Z - t, P.SENSOR_FACE_Z)
 
 
-HALL_SLEEVE = (2.0, 6.0)        # heat-shrink on each soldered leg, as drawn: across, and its length
-HALL_SLEEVE_FROM = 1.5          # the sleeves start this far behind the sensor's body, as drawn
 HALL_WIRE_D = 1.4               # one wire with its insulation, as drawn
 
 
 def hall_tail():
     """The sensor's three legs, straight, and the heat-shrink over the three soldered joints, lying
-    side by side in the trough of the hall arm. A stand-in: the real ones are made by hand."""
+    side by side on the floor of the hall arm's trough. A stand-in: the real ones are made by hand.
+    The joints are as thick as P.HALL_JOINT says, which is as thick as the builder is told they may be."""
     y0 = P.SENSOR_Y - P.HALL[1] / 2                 # the end of the body the legs leave from
     zl = P.SENSOR_FACE_Z - P.HALL[2] / 2            # the legs leave the body at half its thickness
-    across, length = HALL_SLEEVE
-    y1 = y0 - HALL_SLEEVE_FROM
+    start, length, across = P.HALL_JOINT
+    xj = P.HALL_ARM_X + P.HALL_ARM_SHIFT            # the middle joint lies on the middle line of the trough
+    zfl = P.TRAY_TOP_Z - P.HALL_ARM_TROUGH[1]
+    y1 = y0 - start
     parts = []
-    for k in (-1, 0, 1):
-        x = P.SENSOR_X + k * P.HALL_LEG_PITCH
-        parts.append(box(x - 0.2, x + 0.2, y1 - 0.5, y0, zl - 0.2, zl + 0.2))
-    # the three sleeves side by side: the two outer legs are spread a little to make room
-    parts.append(box(P.SENSOR_X - 1.5 * across, P.SENSOR_X + 1.5 * across, y1 - length, y1,
-                     zl - across / 2, zl + across / 2))
+    for k in (-1, 0, 1):                            # the two outer legs are spread, to make room for three sleeves
+        xa, xb = P.SENSOR_X + k * P.HALL_LEG_PITCH, xj + k * across
+        parts.append(prism_xy([(xa - 0.2, y0), (xa + 0.2, y0), (xb + 0.2, y1 - 0.5), (xb - 0.2, y1 - 0.5)], zl - 0.2, zl + 0.2))
+    parts.append(box(xj - 1.5 * across, xj + 1.5 * across, y1 - length, y1, zfl, zfl + across))
     return fuse(parts)
 
 
@@ -228,16 +233,10 @@ def hall_wires():
     d = HALL_WIRE_D
     half = 1.5 * d
     zfl = P.TRAY_TOP_Z - P.HALL_ARM_TROUGH[1]
-    y_sleeves = P.SENSOR_Y - P.HALL[1] / 2 - HALL_SLEEVE_FROM - HALL_SLEEVE[1]
+    y_sleeves = P.SENSOR_Y - P.HALL[1] / 2 - P.HALL_JOINT[0] - P.HALL_JOINT[1]
     y_in = yb + (P.HALL_ARM_GROOVE[1] - d) / 2      # the band lies in the middle of the groove's depth
-    tie_up, tie_h, tie_groove = P.HALL_ARM_TIE
-    z_ramp = P.WALL_TOP + tie_up - 0.3 - (P.HALL_ARM_GROOVE[1] - tie_groove)   # where the groove starts to get shallow
-    y_out = yb + tie_groove - d                     # under the cable tie the wires stand proud of the groove
-    rise = y_in - y_out
+    tie_up, tie_h, _ = P.HALL_ARM_TIE
     top = P.WALL_TOP + tie_up + tie_h + P.HALL_ARM_CAP[0] + 4.0
     return fuse([hall_tail(),
                  box(xc - half, xc + half, y_in, y_sleeves + 0.5, zfl + 0.2, zfl + 0.2 + d),
-                 box(xc - half, xc + half, y_in, y_in + d, zfl + 0.2, z_ramp),
-                 prism_yz([(y_in, z_ramp), (y_in + d, z_ramp), (y_out + d, z_ramp + rise), (y_out, z_ramp + rise)],
-                          xc - half, xc + half),
-                 box(xc - half, xc + half, y_out, y_out + d, z_ramp + rise, top)])
+                 box(xc - half, xc + half, y_in, y_in + d, zfl + 0.2, top)])

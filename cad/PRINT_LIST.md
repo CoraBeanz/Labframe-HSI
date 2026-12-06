@@ -19,6 +19,8 @@ One instrument with the Thorlabs slit and the 500 lines/mm film takes 10 prints,
 
 If you printed the parts before 6 December 2026: two files are new since then, and nothing else changed. `hall_arm.stl` did not exist, and `motor_plate.stl` has one more hole, with a pocket for an M3 nut under it. Print these two. The hall sensor now sits on the arm, which is screwed to the motor plate, and no longer on the post inside the base. That takes one more M3 x 8 screw and one M3 nut.
 
+`hall_arm.stl` changed once more in the evening of 6 December 2026. You can tell the two arms apart by the flange, the flat part with the screw hole: it is 3 mm thick on the first arm and 4 mm on this one. The trough for the three soldered joints is 8.1 mm wide where the first arm had 6.4 mm, and the tower's back is set forward under the cable tie, so that no wire stands out behind the arm. A first arm is still good if the three sleeved joints of your sensor measure 6.4 mm or less side by side. If they measure more, print the arm again. The motor plate is the same for both.
+
 The table below has them in the same order, with the settings for each. Every other file in `stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and `lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror clamp of the previous build, and it is needed only if the old clamp is missing or broken. It prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.
 
 Do the two caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long prints. A reading outside its limits changes some of these parts, and the page says which. The fit coupon depends on none of them.
@@ -37,7 +39,7 @@ Parts are listed in the order to print them. Sizes are as the part lies on the b
 | 6 | grating cartridge film | [`stl/grating_cartridge_film.stl`](stl/grating_cartridge_film.stl) | yes | 38 x 30 x 4 | 4.1 | Film recess up. 0.2 mm layers. |
 | 7 | lid | [`stl/lid.stl`](stl/lid.stl) | yes | 94.2 x 59.8 x 19.8 | 13.1 | Top face on the bed (upside down). 0.2 mm layers. |
 | 8 | motor plate | [`stl/motor_plate.stl`](stl/motor_plate.stl) | yes | 33.6 x 40.4 x 4 | 4.0 | Top face on the bed, so the screw-head pockets and the nut pocket face up. 0.2 mm layers, 4 walls. |
-| 9 | hall arm | [`stl/hall_arm.stl`](stl/hall_arm.stl) | yes | 18.8 x 51 x 16.7 | 2.2 | On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the opening at its foot bridge on their own. |
+| 9 | hall arm | [`stl/hall_arm.stl`](stl/hall_arm.stl) | yes | 18.8 x 51.6 x 16.7 | 2.4 | On its back, as oriented: the long flat face with the groove on the bed. 0.2 mm layers, 4 walls, no supports. The groove and the two narrow strips under the cable tie are short bridges that print on their own. |
 | 10 | port plug | [`stl/port_plug.stl`](stl/port_plug.stl) | yes | 26 x 26 x 4.6 | 1.0 | Flange on the bed. 0.2 mm layers. |
 | 11 | core block tight | [`stl/core_block_tight.stl`](stl/core_block_tight.stl) | optional | 32 x 34 x 32.1 | 25.4 | In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best. |
 | 12 | core block loose | [`stl/core_block_loose.stl`](stl/core_block_loose.stl) | optional | 32 x 34 x 32.1 | 25.3 | In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best. |

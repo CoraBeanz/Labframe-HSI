@@ -279,41 +279,57 @@ HALL_ARM_FIT = 0.4                 # [design] room beside the arm's web in the n
 HALL_ARM_RELIEF = 0.6              # [design] the web's edge that points into that corner is cut back, so that the rounded
                                    # inside corner of a printed notch does not hold the web off its two faces
 HALL_ARM_BACK_GAP = 0.6            # [design] between the arm's back face and the back wall of the chamber
-HALL_ARM_FLANGE = (3.0, 7.5, -12.9, 5.9)   # [design] the flange that lies on the plate: thickness, depth from the arm's back
-                                   # face (it stops 0.7 mm short of the motor), and its two ends along X from the arm's middle line
+HALL_ARM_FLANGE = (4.0, 7.5, -12.9, 5.9)   # [design] the flange that lies on the plate: thickness, depth from the arm's back
+                                   # face (it stops 0.7 mm short of the motor), and its two ends along X from the arm's middle line.
+                                   # 4 mm thick, so that an M3 x 8 just fills the nut and an M3 x 10, if one is taken by mistake,
+                                   # still ends 1.5 mm from the corner of the mirror (the first arm, 3 mm thick, left it 0.7 mm)
 HALL_ARM_SCREW = (-9.1, 4.4)       # [design] the arm's M3 screw: along X from the arm's middle line, and from the arm's back face
 HALL_ARM_HOLE = 3.8                # [design] its hole in the flange. Wide, so that the notch decides where the arm sits, not the screw
 M3_NUT = (5.5, 2.4)                # [ISO 4032] M3 nut: across flats, thickness
 NUT_POCKET = (5.7, 2.6)            # [design] pocket for it in the underside of the motor plate: across flats, depth. The pocket
                                    # faces up on the print bed, and the screw pulls the nut in
-HALL_ARM_WEB_W = 9.2               # [design] width of the web below the plate. In the notch it is as wide as the notch lets it be
+HALL_ARM_WEB_W = 10.1              # [design] width of the web below the plate, and of the tray. In the notch the web is as wide
+                                   # as the notch lets it be
+HALL_ARM_SHIFT = 0.45              # [design] the web below the plate, the tray and the trough lie this far toward the partition
+                                   # from the arm's middle line. A trough wide enough for hand-made joints only has room on that
+                                   # side: 1.0 mm is left to the post under the plate's back corner, and on the other side the
+                                   # 1.4 mm to the old hall post stay as they were. The sensor's pocket stays on the middle line
 HALL_ARM_WEB_STEP = 1.5            # [design] the web gets wider this far below the plate
 HALL_ARM_GAP = 1.5                 # [design] foot of the mirror clamp to the top of the tray. The post had 1.0 mm: the arm hangs
                                    # from the plate on a 31 mm lever, so it gets half a millimetre more
 HALL_ARM_TRAY = (4.5, 7.5, 1.5)    # [design] tray: thickness at its tip, thickness where it leaves the web, and the wall beyond
                                    # the closed end of the sensor's pocket
-HALL_ARM_TROUGH = (6.4, 2.8)       # [design] trough behind the pocket, for the three sleeved joints side by side: width, depth.
-                                   # Deep enough that a joint 2.5 mm thick can be pressed down below the top of the tray
+HALL_ARM_TROUGH = (8.1, 2.8)       # [design] trough behind the pocket, for the three sleeved joints side by side: width, depth.
+                                   # Three joints of 2.5 mm lie flat in it with room to spare, and 2.7 mm each is the most it
+                                   # takes. Joints that do not fit side by side ride up on one another into the path of the
+                                   # clamp's foot: the first arm's trough, 6.4 mm wide, took them only up to 2.1 mm each
 HALL_ARM_GROOVE = (5.0, 2.2)       # [design] groove up the back of the web for the three wires: width, depth
 HALL_ARM_WINDOW = 3.5              # [design] height of the opening at the foot of the web. The sensor goes through it from the back
 # Above the flange the web goes on as a short tower that ends above the rim of the base. A cable tie
 # round it presses the three wires into the groove, which is shallow there, and a cap keeps the tie
 # from sliding off the top. So a tug on the wires stops at the tie and never reaches the sensor.
 HALL_ARM_TIE = (1.5, 3.0, 0.7)     # [design] the tie's place on the tower: it starts this far above the rim of the base, its height
-                                   # (a tie 2.5 mm wide), and the depth of the groove under it (wires of 1.0 to 1.5 mm stand proud)
-HALL_ARM_CAP = (1.0, 0.8)          # [design] the cap above the tie: thickness, and how far it stands out to the front and the sides
+                                   # (a tie 2.5 mm wide), and the depth of the groove under it (wires of 1.0 to 1.5 mm stand proud
+                                   # of the groove's edges, so the tie presses on them). The groove keeps its full depth there:
+                                   # it is the tower's back that is set forward, so no wire stands out behind the arm's back face
+HALL_ARM_CAP = (1.6, 0.8)          # [design] the cap above the tie: thickness, and how far it stands out to the front and the sides
 # How the sensor is made for the arm. No printed part depends on these three: the drawings of the
 # assembly page and the stand-in that the clearance checks use are made from them.
 HALL_LEG_CUT = 6.0                 # [design] the legs stay straight and are cut to this length
-HALL_LEG_SPREAD = 2.0              # [design] the ends of the two outer legs are bent this far from the middle one: room for
+HALL_LEG_SPREAD = 2.5              # [design] the ends of the two outer legs are bent this far from the middle one: room for
                                    # three sleeved joints side by side
-HALL_JOINT = (1.5, 6.0, 2.0)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
-                                   # length, and how thick the joint is with it
+HALL_JOINT = (2.3, 6.0, 2.5)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
+                                   # length, and how thick the joint is with it. As thick as the builder is told a joint may be
 HALL_ARM_X = HALL_X + (NOTCH[0] + HALL_ARM_FIT + NOTCH[1]) / 2   # the arm's middle line: web, groove, trough and sensor are centred on it
 SENSOR_X = HALL_ARM_X                                    # middle of the sensor's body: on the circle the magnet travels
 SENSOR_Y = SHAFT_Y - math.sqrt(MAGNET_R ** 2 - (SENSOR_X - SHAFT_X) ** 2)
 TRAY_TOP_Z = ROTOR_BOTTOM - HALL_ARM_GAP                 # top of the tray
 SENSOR_FACE_Z = TRAY_TOP_Z - HALL_POCKET_DEPTH + HALL[2]   # the sensor's face, 0.2 mm below the top of the tray
+HALL_ARM_RAMP = max(HALL_ARM_TROUGH[1] - HALL_POCKET_DEPTH,
+                    HALL_ARM_TROUGH[0] / 2 + abs(HALL_ARM_SHIFT) - HALL[0] / 2 - HALL_POCKET_SIDE)
+                                   # behind the pocket the trough narrows and rises to the pocket's size over this length. So long
+                                   # that neither its floor nor a side is steeper than 45 degrees, because on the print bed that
+                                   # end of the trough is a roof. The legs are bare there: the sleeves begin behind it
 HOME_DEG = 45.0 + math.degrees(math.asin((SENSOR_X - SHAFT_X) / MAGNET_R))   # the magnet is over the sensor when the mirror is
                                    # turned this far counter-clockwise (seen from above) from its 45 degree working angle
 HOME_POS = -round(HOME_DEG / (MOTOR_STEP_DEG / MICROSTEPS))   # the firmware's `home_pos` for it, in microsteps (its default,
