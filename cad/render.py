@@ -345,9 +345,8 @@ def fit_coupon():
 # The hall sensor: a bare A3144 with three wires, on its arm
 # --------------------------------------------------------------------------
 HALL_WIRE_COLOURS = ("#d62828", "#2b2b2b", "#f2c200")     # 5 V, ground, output: legs 1 to 3, counted from the side of the arm's screw
-HALL_LEGS = (6.0, 2.0)                                    # the legs as drawn: their length, and how far apart their ends are spread
-HALL_SLEEVE = (1.5, 6.0, 0.95)                            # heat-shrink as drawn: starts this far behind the body, length, radius
-HALL_WIRE_R = 0.65                                        # one wire with its insulation, as drawn
+HALL_WIRE_R = 0.65                                        # one wire with its insulation, as drawn. The legs and the heat-shrink
+                                                          # are drawn as parameters.py gives them (HALL_LEG_CUT, HALL_JOINT)
 SLEEVE_COLOUR = "#3d3d3d"
 TIE = "#f3f3f3"
 TAPE = "#d08a1e"
@@ -357,7 +356,8 @@ def hall_numbers():
     """What the pictures need of the hall arm, worked out from parameters.py the way parts/scan_head.py
     does it, in the frame of the finished instrument."""
     n = types.SimpleNamespace()
-    n.xc = P.HALL_ARM_X                                             # the arm's middle line
+    n.xc = P.HALL_ARM_X                                             # the arm's middle line: the sensor and the groove lie on it
+    n.xl = n.xc + P.HALL_ARM_SHIFT                                  # middle line of the web below the plate, the tray and the trough
     n.yb = P.Y_BACK + P.HALL_ARM_BACK_GAP                           # its back face
     n.yf = P.Y_BACK + P.MOTOR_PLATE_FIT + P.NOTCH[2]                # the front face of the web
     n.x0, n.x1 = P.HALL_X + P.NOTCH[0] + P.HALL_ARM_FIT, P.HALL_X + P.NOTCH[1]      # the web in the notch, and the tower
@@ -380,16 +380,20 @@ def _check_hall(meshes):
     n = hall_numbers()
     gw, gd = P.HALL_ARM_GROOVE
     tw = P.HALL_ARM_TROUGH[0]
+    waist = gd - P.HALL_ARM_TIE[2]                                                  # the tower's back is set forward this far under the tie
     solid = [(n.xc, P.SENSOR_Y, n.zt - P.HALL_POCKET_DEPTH - 1.0),                  # the tray under the pocket
              (n.xc, n.y_end + 0.75, n.zt - 0.5),                                    # the closed end of the pocket
              (n.xc, n.yb + gd + 1.0, 0.0), (n.xc - gw / 2 - 0.6, n.yb + 1.0, 0.0),  # the web in front of the groove and beside it
-             (n.xc, n.yb + P.HALL_ARM_TIE[2] + 0.6, n.z_tie + 1.0),                 # the tower under the cable tie
+             (n.xl - tw / 2 - 0.5, n.yf + 2.0, n.zfl + 0.5), (n.xl + tw / 2 + 0.5, n.yf + 2.0, n.zfl + 0.5),   # the trough's two walls
+             (n.x0 + 0.6, n.yb + waist + 0.4, n.z_tie + 1.0),                       # the tower under the cable tie, beside the groove
              (n.screw[0] - 3.0, n.screw[1], n.zp + 1.5)]                            # the flange
     empty = [(n.xc, P.SENSOR_Y, n.zt - 0.5),                                        # the pocket
-             (n.xc, n.yf + 2.0, n.zfl + 0.5), (n.xc + tw / 2 - 0.3, n.yf + 2.0, n.zfl + 0.5),    # the trough
-             (n.xc, (n.yb + n.yf) / 2, n.zfl + 1.0),                                # the opening at the foot of the web
+             (n.xl, n.yf + 2.0, n.zfl + 0.5), (n.xl + tw / 2 - 0.3, n.yf + 2.0, n.zfl + 0.5),
+             (n.xl - tw / 2 + 0.3, n.yf + 2.0, n.zfl + 0.5),                        # the trough, from wall to wall
+             (n.xl, (n.yb + n.yf) / 2, n.zfl + 1.0),                                # the opening at the foot of the web
              (n.xc, n.yb + 1.0, -10.0), (n.xc, n.yb + 1.0, 15.0),                   # the groove
-             (n.xc, n.yb + 0.3, n.z_tie + 1.0),                                     # shallow under the cable tie
+             (n.xc, n.yb + 1.0, n.z_tie + 1.0),                                     # which keeps its depth under the cable tie
+             (n.x0 + 0.6, n.yb + waist - 0.4, n.z_tie + 1.0),                       # the tower's back, set forward there
              (n.screw[0], n.screw[1], n.zp + 1.5)]                                  # the screw hole
     b = meshes["hall_sensor"].bounds
     want = (P.SENSOR_X - P.HALL[0] / 2, P.SENSOR_X + P.HALL[0] / 2, n.y_open, n.y_end, P.SENSOR_FACE_Z - P.HALL[2],
@@ -456,48 +460,46 @@ def hall_drawn(p, wires="all", ties=True, tape=False, move=(0.0, 0.0, 0.0)):
     groove. move: where the arm is drawn, away from its place in the instrument."""
     n = hall_numbers()
     move = np.array(move, float)
-    legs, spread = HALL_LEGS
-    start, length, rs = HALL_SLEEVE
+    legs = P.HALL_LEG_CUT
+    start, length, across = P.HALL_JOINT
+    rs = across / 2
     r = HALL_WIRE_R
     ys0, ys1 = n.y_open - start, n.y_open - start - length          # the sleeves: from and to
-    zs = n.zfl + rs + 0.1                                           # they lie on the floor of the trough
+    zs = n.zfl + rs                                                 # they lie on the floor of the trough, side by side
     zw = n.zfl + r + 0.1
-    y_in = n.yb + P.HALL_ARM_GROOVE[1] / 2                          # the middle of the groove's depth
-    y_out = n.yb + P.HALL_ARM_TIE[2] - r                            # under the cable tie the wires stand proud of the groove
-    z_shallow = n.z_tie - 0.3
-    z_ramp = z_shallow - (P.HALL_ARM_GROOVE[1] - P.HALL_ARM_TIE[2])
+    y_in = n.yb + P.HALL_ARM_GROOVE[1] - r - 0.1                    # the wires lie against the floor of the groove
     y_down = P.Y_BACK - P.WALL_T - 3.0                              # where they come down outside the back wall
     table = P.Z_BED + 0.75
     for k, colour in zip((-1, 0, 1), HALL_WIRE_COLOURS):
-        x0, x1, x2 = n.xc + k * P.HALL_LEG_PITCH, n.xc + k * spread, n.xc + k * 2.2 * r
+        x0, x1, x2 = n.xc + k * P.HALL_LEG_PITCH, n.xl + k * across, n.xc + k * 2.2 * r
         leg = [(x0, n.y_open, n.zl), (x0, n.y_open - 0.4, n.zl), (x1, ys0 - 0.1, zs), (x1, n.y_open - legs, zs)]
         _tube(p, np.array(leg) + move, "#d0d3d8", 0.22, smooth=False)
         sleeve = pv.Cylinder(center=np.array((x1, (ys0 + ys1) / 2, zs)) + move, direction=(0, 1, 0), radius=rs,
                              height=length, resolution=28).triangulate()
         p.add_mesh(sleeve, color=SLEEVE_COLOUR, smooth_shading=False, specular=0.1, ambient=0.35)
         p.add_mesh(sleeve.extract_feature_edges(feature_angle=35), color="#111111", line_width=1)
-        path = [(x1, ys1 + 1.5, zs), (x1, ys1 - 0.2, zs), (x2, n.yf - 0.8, zw), (x2, y_in, zw), (x2, y_in, z_ramp),
-                (x2, y_out, z_shallow + 0.3)]
-        radii = [0.8, 0.8, 1.1, 0.8, 0.8]
+        # out of its sleeve, through the opening while it turns toward the middle and upward, then up the groove
+        path = [(x1, ys1 + 1.5, zs), (x1, ys1 - 0.1, zs), (x2, y_in, zw + 0.4)]
+        radii = [0.6, 1.6]
         if wires == "all":
             over = n.z_top + 3.0
-            path += [(x2, y_out, over), (x2, y_down, over), (x2, y_down, table), (x2, y_down - 26.0, table)]
+            path += [(x2, y_in, over), (x2, y_down, over), (x2, y_down, table), (x2, y_down - 26.0, table)]
             radii += [2.6, 2.6, 3.5]
         else:
-            path += [(x2, y_out, n.z_top + 5.0), (x2, y_out - 2.5, n.z_top + 13.0)]
+            path += [(x2, y_in, n.z_top + 5.0), (x2, y_in - 2.5, n.z_top + 13.0)]
             radii += [6.0]
         _tube(p, _rounded(path, radii) + move, colour, r, smooth=False)
     z0, z1 = n.z_tie + 0.25, n.z_cap - 0.25
     if ties:
         t = 0.7
-        x, y = (n.x0, n.x1), (y_out - r, n.yf)                      # round the tower and over the three wires
+        x, y = (n.x0, n.x1), (y_in - r, n.yf)                       # round the tower and over the three wires
         for lo, hi in (((x[0] - t, y[0] - t, z0), (x[1] + t, y[0], z1)), ((x[0] - t, y[1], z0), (x[1] + t, y[1] + t, z1)),
                        ((x[0] - t, y[0], z0), (x[0], y[1], z1)), ((x[1], y[0], z0), (x[1] + t, y[1], z1)),
                        ((x[1] + t, n.yb + 0.2, z0 - 0.5), (x[1] + t + 3.2, n.yf - 0.2, z1 + 0.5))):      # and its head
             _block(p, np.array(lo) + move, np.array(hi) + move, TIE)
     if tape:
         zt0 = n.zt + 5.0
-        _band(p, (n.xc - n.hw + move[0], n.xc + n.hw + move[0]), (n.yb + move[1], n.yf + move[1]),
+        _band(p, (n.xl - n.hw + move[0], n.xl + n.hw + move[0]), (n.yb + move[1], n.yf + move[1]),
               (zt0 + move[2], zt0 + 6.0 + move[2]), 0.15, TAPE, edges=False)
 
 
@@ -508,8 +510,9 @@ def hall_sensor(meshes):
     font = 26
     p = pv.Plotter(off_screen=True, window_size=(2400, 1400), shape="1|2", splitting_position=0.6, border=False)
     arm = {"hall_arm": meshes["hall_arm"], "hall_sensor": meshes["hall_sensor"]}
-    start, length, rs = HALL_SLEEVE
-    zs = n.zfl + rs + 0.1
+    start, length, across = P.HALL_JOINT
+    rs = across / 2
+    zs = n.zfl + rs
 
     # 1. the tray, close up, seen from the front and from above. From the front, the side of the flange's
     #    screw hole is on the right
@@ -517,10 +520,10 @@ def hall_sensor(meshes):
     scene(arm, plotter=p)
     hall_drawn(p, wires="arm")
     v = View((n.xc, P.SENSOR_Y - 3.5, n.zt - 1.0), (-0.42, 1.0, 0.95), (0, 0, 1), 14.5)
-    side = HALL_LEGS[1]
+    side = across
     callouts(p, [
         ("the opening: the wires go\nthrough it to the back", v.at((n.xc + 1.5, n.yf, n.zfl + 2.9)), (-6.6, 11.0), "right"),
-        ("yellow: the output, leg 3", v.at((n.xc + 0.9 * side, n.y_open - start - length - 0.9, zs + 0.3)), (-6.6, 6.0), "right"),
+        ("yellow: the output, leg 3", v.at((n.xl + 0.85 * side, n.y_open - start - length - 0.5, zs + 0.2)), (-6.6, 6.0), "right"),
         ("the three legs, straight,\ntheir ends spread a little", v.at((n.xc + P.HALL_LEG_PITCH, n.y_open - 0.7, n.zl)),
          (-6.6, 1.0), "right"),
         ("the sensor in its pocket,\nprinted face up", v.at((P.SENSOR_X + 1.0, P.SENSOR_Y, P.SENSOR_FACE_Z)), (-6.6, -4.5), "right"),
@@ -529,11 +532,11 @@ def hall_sensor(meshes):
     ], v.place, font=font, gap=0.5)
     callouts(p, [
         ("web", v.at((n.xc - 2.5, n.yf, n.zt + 8.0)), (7.0, 12.0), "left"),
-        ("red: 5 V, leg 1. On the side\nof the flange's screw hole", v.at((n.xc - 0.9 * side, n.y_open - start - length - 0.9, zs + 0.3)),
+        ("red: 5 V, leg 1. On the side\nof the flange's screw hole", v.at((n.xl - 0.85 * side, n.y_open - start - length - 0.5, zs + 0.2)),
          (7.0, 6.5), "left"),
-        ("heat-shrink over each joint,\npressed down into the trough", v.at((n.xc - side, n.y_open - start - 1.5, zs + rs)),
+        ("heat-shrink over each joint,\npressed down into the trough", v.at((n.xl - side, n.y_open - start - 1.5, zs + rs)),
          (7.0, 0.5), "left"),
-        ("tray: nothing may stand\nhigher than its top", v.at((n.xc - n.hw + 0.7, P.SENSOR_Y - 0.5, n.zt)), (7.0, -5.5), "left"),
+        ("tray: nothing may stand\nhigher than its top", v.at((n.xl - n.hw + 0.7, P.SENSOR_Y - 0.5, n.zt)), (7.0, -5.5), "left"),
     ], v.place, font=font, gap=0.5)
     v.apply(p)
 
@@ -552,7 +555,7 @@ def hall_sensor(meshes):
         ("cap", v.at((n.x0 + 1.0, n.yf, n.z_top)), (14.0, 26.0), "left"),
         ("flange, with\nthe screw hole", v.at((n.screw[0], n.screw[1], n.zp + P.HALL_ARM_FLANGE[0])), (14.0, 16.0), "left"),
         ("web", v.at((n.xc - 2.5, n.yf, -2.0)), (14.0, 2.0), "left"),
-        ("tray, with the pocket at\nits tip and the trough\nbehind the pocket", v.at((n.xc - n.hw + 0.7, P.SENSOR_Y - 0.5, n.zt)),
+        ("tray, with the pocket at\nits tip and the trough\nbehind the pocket", v.at((n.xl - n.hw + 0.7, P.SENSOR_Y - 0.5, n.zt)),
          (14.0, -14.0), "left"),
     ], v.place, font=font, gap=1.0)
     v.apply(p)
@@ -568,7 +571,7 @@ def hall_sensor(meshes):
         ("cable tie under the cap,\nover the three wires", v.at((n.x0 + 1.0, n.yb - 2.0, tie_z)), (-14.0, 18.0), "right"),
         ("flange", v.at((n.xc + P.HALL_ARM_FLANGE[2] + 2.0, n.yb, n.zp + 1.5)), (-14.0, 8.0), "right"),
         ("the back: the face with\nthe groove. It lay on\nthe print bed", v.at((n.x0 + 0.5, n.yb, 2.0)), (-14.0, -3.0), "right"),
-        ("one turn of tape", v.at((n.xc - n.hw, n.yb, n.zt + 8.0)), (-14.0, -15.0), "right"),
+        ("one turn of tape", v.at((n.xl - n.hw, n.yb, n.zt + 8.0)), (-14.0, -15.0), "right"),
     ], v.place, font=font, gap=1.0)
     callouts(p, [
         ("the tie's head: on the\nside away from the\nscrew hole", v.at((n.x1 + 2.5, n.yb, tie_z)), (13.0, 20.0), "left"),
