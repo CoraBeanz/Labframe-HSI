@@ -73,6 +73,7 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 - A multimeter: to test the hall sensor's three wires for a short before they touch the controller ([assembly.md](assembly.md), section 3), to find the motor's two coils (section 9), and for the scan controller's first power-up ([first_light.md](first_light.md), section D1). With it, a small screwdriver for the driver's potentiometer. On the previous build's controller board, also a female jumper wire to hold the meter's ground probe.
 - Two strips of card 0.5 mm thick, to set the mirror clamp's height on the shaft ([assembly.md](assembly.md), section 10).
 - A fine file, only if the motor's screws have to be shortened.
+- A glass scorer and eye protection, only if the mirror is still part of its sheet ([assembly.md](assembly.md), section 10).
 - A torch, to look into the port.
 - A marker pen, and for focus and alignment white paper, dark tape and a sheet printed with black bars 5 mm thick ([first_light.md](first_light.md), section C).
 - A 4 mm drill, only if a hold-down screw of the core block will not start.

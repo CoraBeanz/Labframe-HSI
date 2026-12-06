@@ -203,6 +203,8 @@ ul, ol { margin: 0 0 7pt; padding-left: 17pt; }
 li { margin-bottom: 4pt; }
 li > p { margin-bottom: 4pt; }
 .cols > ol > li, .cols > ul > li { break-inside: avoid; }
+/* a step of two or more paragraphs may run on into the next column or page: kept whole, it can leave half a page empty */
+.cols > ol > li:has(> p + p) { break-inside: auto; }
 li:has(table) { break-inside: auto !important; }
 .cols { columns: 2; column-gap: 9mm; }
 .cols3 { columns: 3; column-gap: 9mm; font-size: 9.4pt; line-height: 1.38; }

@@ -5,8 +5,8 @@ The documents of this project that are meant to be read or printed as a PDF. Eac
 | PDF | What it is | Pages | Made from | Last made |
 |---|---|---|---|---|
 | [Labframe-HSI_optics_math.pdf](Labframe-HSI_optics_math.pdf) | The math of the optical design as a paper: every number derived step by step and compared with the ray trace | 32 | [docs/optics_math/](../optics_math/README.md) | 5 December 2026 |
-| [Labframe-HSI_assembly_guide.pdf](Labframe-HSI_assembly_guide.pdf) | The assembly in twelve steps for the bench: a one-page overview, a checklist of parts and tools, and a picture for each step. Landscape pages | 28 | [docs/assembly.md](../assembly.md) | 5 December 2026 |
-| [Labframe-HSI_design_report.pdf](Labframe-HSI_design_report.pdf) | The whole design in one document: what was decided and why, how it was checked, what is still open | 77 | [docs/design_report.md](../design_report.md) | 5 December 2026 |
+| [Labframe-HSI_assembly_guide.pdf](Labframe-HSI_assembly_guide.pdf) | The assembly in twelve steps for the bench: a one-page overview, a checklist of parts and tools, and a picture for each step. Landscape pages | 28 | [docs/assembly.md](../assembly.md) | 6 December 2026 |
+| [Labframe-HSI_design_report.pdf](Labframe-HSI_design_report.pdf) | The whole design in one document: what was decided and why, how it was checked, what is still open | 80 | [docs/design_report.md](../design_report.md) | 6 December 2026 |
 
 ## Making them again
 
