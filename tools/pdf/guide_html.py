@@ -45,7 +45,7 @@ def fix_link(m):
 
 # height each picture may take, in mm. The two drawings and the pictures with names in them get the most
 MAX_H = {"exploded.png": 140, "section_top.png": 108, "fit_coupon.png": 84, "step_inserts.png": 122,
-         "hall_make.png": 152, "hall_sensor.png": 116, "step_core_block.png": 104, "core_block_section.png": 78,
+         "hall_make.png": 152, "hall_sensor.png": 100, "step_core_block.png": 104, "core_block_section.png": 78,
          "step_block_in.png": 90, "step_filter_grating.png": 112, "step_camera.png": 102, "wiring.png": 152,
          "step_scan_head.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
          "assembly.png": 96}
@@ -118,6 +118,9 @@ NEWPAGE = ("the-build-at-a-glance", "what-to-have-on-the-bench", "names-used-on-
            "2-heat-set-inserts", "4-core-block", "5-core-block-into-the-base", "6-filter-and-grating",
            "7-camera", "8-first-light-and-alignment", "10-scan-head", "11-lid")
 WIDE_TABLES = ("the-build-at-a-glance", "2-heat-set-inserts")     # sections whose own table runs across the page
+# subsections that start a page: the one after the wiring drawing, and the two about the motor, so that
+# the controller step does not end with a few lines on a page of their own
+NEWPAGE_SUB = ("build-it", "find-the-motors-two-coils")
 def keep_short(m):
     return m.group(0).replace("<table", '<table class="keep"', 1) if m.group(0).count("<tr") <= 6 else m.group(0)
 
@@ -168,6 +171,8 @@ parts.append("</section>")
 body = "\n".join(parts)
 for s in NEWPAGE:
     assert 'data-sec="%s"' % s in body, s
+for s in NEWPAGE_SUB:
+    assert '<h3 id="%s"' % s in body, s
 
 css = """
 @page { size: Letter landscape; margin: 13mm 15mm 15mm 15mm; }
@@ -181,7 +186,7 @@ section.newpage { break-before: page; }
 section.flow h2 { margin-top: 15pt; }
 .narrow:has(+ figure) { break-after: avoid; }
 .narrow p { break-inside: avoid; }
-#build-it { break-before: page; margin-top: 0; }
+NEWPAGE_SUB { break-before: page; margin-top: 0; }
 p:has(+ ol), p:has(+ ul) { break-after: avoid; }
 h3 { font-size: 12.5pt; margin: 11pt 0 5pt; break-after: avoid; }
 p { margin: 0 0 6.5pt; orphans: 2; widows: 2; }
@@ -216,7 +221,7 @@ figure.side figcaption { flex: 1 1 0; margin-top: 4pt; font-size: 9.8pt; line-he
 ul.task-list { list-style: none; padding-left: 0; }
 ul.task-list li { margin-bottom: 3.2pt; padding-left: 16pt; text-indent: -16pt; break-inside: avoid; }
 ul.task-list input { appearance: none; -webkit-appearance: none; width: 8.6pt; height: 8.6pt; border: 0.9pt solid #30343b; border-radius: 1.5pt; margin: 0 7.4pt 0 0; vertical-align: -1pt; }
-"""
+""".replace("NEWPAGE_SUB", ", ".join("#" + s for s in NEWPAGE_SUB))
 
 html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

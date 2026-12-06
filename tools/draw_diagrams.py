@@ -175,7 +175,7 @@ def hall_make():
     note(ax, xa + 0.8, zr - 4.0, "then push the\nsleeve up to\nthe bend and\nshrink it", colour=NOTE)
     note(ax, 4.0, -16.3, "The same for all three legs.", ha="center")
 
-    # 4. in the base, seen from the front of the instrument
+    # 4. in the base, seen from behind the back wall, which is cut away
     ax = axes[1][1]
     back, _ = P.HALL_POST
     top = 0.0                                                   # the top of the post
@@ -191,7 +191,7 @@ def hall_make():
                          zorder=2))
     ax.plot([left, x_post0], [floor, floor], color=INK, lw=1.0, zorder=2)
     ax.plot([x_post1, right], [floor, floor], color=INK, lw=1.0, zorder=2)
-    # the hole in the back wall lies behind this view: 8 mm along from the middle of the sensor
+    # the hole in the back wall lies in front of this view: 8 mm along from the middle of the sensor
     hx, hz, hr = P.HALL_CABLE_HOLE[0] - long / 2, floor + P.HALL_CABLE_HOLE[1], P.HALL_CABLE_HOLE[2] / 2
     ax.add_patch(Circle((hx, hz), hr, fc="white", ec=INK, lw=1.0, ls=(0, (4, 3)), zorder=1))
     xl, zl = side_view(ax, z_face=face, sleeve_at=0.5)
@@ -283,6 +283,12 @@ def wiring():
         t = ax.text(x0 - 1.2, y, rest, ha="right", va="center", fontsize=FONT, color=NOTE if grey else INK)
         if bold:
             ax.text(x0 - 1.2 - width(t), y, bold, ha="right", va="center", fontsize=FONT, fontweight="bold", color=INK)
+    # The previous build's board notes name one more pin between the two rows: DIAG, in the top row, 5.08 mm
+    # (two holes) from EN, where the rows are 12.7 mm apart. On a breadboard it may go into no hole.
+    xd, yd, faint = x0 + 0.5 + (x1 - x0 - 1.0) * 5.08 / 12.7, top - 2.2, "#aab1bd"
+    ax.add_patch(Circle((xd, yd), 0.17, fc="none", ec=faint, lw=1.1, ls=(0, (2, 1.5))))
+    note(ax, xd + 0.35, yd, "DIAG", colour=faint, size=FONT - 2)
+    note(ax, (x0 + x1) / 2, yd - 0.5, "an extra pin, if fitted: it goes in no hole", ha="center", colour=faint, size=FONT - 3)
     for k, (pin, bold, rest) in enumerate(RIGHT):
         y = top - 2.2 - k * pitch
         ax.add_patch(Circle((x1 - 0.5, y), 0.17, fc="#f5b942", ec="#7a5a12", lw=0.8))

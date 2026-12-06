@@ -250,9 +250,12 @@ def section_top(meshes):
         ("light from the scene", (P.X_MIRROR + 1.0, 46.0), (P.X_MIRROR + 12.0, 52.0), "left"),
         ("scan window", (P.X_MIRROR + 10.0, P.Y_FENCE + 1.5), (P.X_MIRROR + 12.0, 42.0), "left"),
         ("scan mirror", (P.X_MIRROR - 3.5, 3.0), (P.X_MIRROR - 22.0, 34.0), "right"),
+        ("scan chamber", (P.X_CHAMBER + 13.0, 15.4), (P.X_CHAMBER - 6.5, 44.0), "right"),
+        ("end wall", (P.X_CHAMBER - 1.5, 13.5), (P.X_CHAMBER - 6.5, 20.0), "right"),
         ("port, closed\nby its plug", (P.X_CHAMBER - 2.5, -8.5), (P.X_CHAMBER - 6.5, -34.0), "right"),
         ("hall sensor\non its post", (P.HALL_X - 1.0, P.HALL_Y - 1.0), (P.X_CHAMBER - 6.5, -15.0), "right"),
-        ("its three wires", (P.HALL_X + P.HALL_CABLE_HOLE[0], P.Y_BACK - P.WALL_T - 5.0), (P.X_CHAMBER - 6.5, -44.0), "right"),
+        ("the wire hole and\nthe three wires", (P.HALL_X + P.HALL_CABLE_HOLE[0], P.Y_BACK - P.WALL_T - 1.2),
+         (P.X_CHAMBER - 6.5, -44.0), "right"),
         ("partition", (P.X_PARTITION + 1.5, 12.0), (P.X_PARTITION - 2.4, top), "left"),
         ("front wall", (-6.0, P.Y_FENCE + 1.5), (-10.0, top), "left"),
         ("slit", (P.X_DATUM, 8.0), (4.0, top + 9.0), "left"),
@@ -722,7 +725,7 @@ def step_block_in(meshes):
     v = View((2.0, -6.0, 22.0), (0.3, -1.0, 0.95), (0, 0, 1), 74.0)
     obj = meshes["objective_lens"].bounds
     callouts(p, [
-        ("1  Lower the block onto the pad, with both\nlenses in it. Keep it against the front wall\non the way down",
+        ("2  Lower the block onto the pad, with both\nlenses in it. Keep it against the front wall\non the way down",
          None, (-71.0, 62.0), "left"),
         ("the objective comes\ndown this slot", v.at((P.X_PARTITION + 1.5, 0.0, P.WALL_TOP - 6.0)), (-71.0, 35.0), "left"),
         ("objective", v.at((obj[0] + 2.0, 0.0, high + 7.0)), (-38.0, 45.0), "right"),
@@ -744,8 +747,8 @@ def step_block_in(meshes):
         ring(p, (x, y, over), (0, 0, 1), P.M3_HEAD_D / 2, RED, lift=0.0)
     v = View((-6.0, -4.0, 0.0), (0, 0, 1), (0, 1, 0), 50.0)
     callouts(p, [
-        ("2  Push it against the partition\nand against the front wall (arrows).\nHold it there", None, (-46.0, 40.0), "left"),
-        ("3  One M3 x 8 down each of\nthe two deep holes (rings)", v.at((P.BLOCK_SCREWS[0][0], P.BLOCK_SCREWS[0][1] - 4.2, over)),
+        ("3  Push it against the partition\nand against the front wall (arrows).\nHold it there", None, (-46.0, 40.0), "left"),
+        ("4  One M3 x 8 down each of\nthe two deep holes (rings)", v.at((P.BLOCK_SCREWS[0][0], P.BLOCK_SCREWS[0][1] - 4.2, over)),
          (-26.0, -45.5), "left"),
     ], v.place, font=font, gap=1.5, colour=RED)
     callouts(p, [
@@ -772,7 +775,7 @@ def step_filter_grating(meshes):
     callouts(p, [
         ("1  The yellow filter: into the narrow slot,\nthe one nearer the collimator.\nEither face forward",
          v.at((xf, -5.0, 32.0)), (-64.0, 16.0), "left"),
-        ("2  The grating cartridge: into the wide slot,\nchamfered end down, the film facing\nthe camera wall",
+        ("4  The grating cartridge: into the wide slot,\nchamfered end down, the film facing\nthe camera wall",
          v.at((g[1], 10.0, 50.0 + 8.0)), (16.0, 38.0), "left"),
         ("collimator", v.at((27.0, -3.0, 8.0)), (-64.0, -10.0), "left"),
         ("grating wall", v.at((P.X_GWALL_FRONT + 3.0, -19.0, P.GWALL_TOP)), (-30.0, -40.0), "left"),
@@ -810,9 +813,9 @@ def step_camera(meshes):
     board = np.array([*P.arm_point(P.ARM_TO_PCB + board_out + 1.0, -10.0), 12.0])
     callouts(p, [
         ("the plate's notch: up", v.at(notch), (-18.0, 46.0), "left"),
-        ("1  USB camera with the 16 mm lens:\nonto the plate's four standoffs,\nfour M2 x 5", v.at(board),
+        ("2  USB camera with the 16 mm lens:\nonto the plate's four standoffs,\nfour M2 x 5", v.at(board),
          (22.0, 40.0), "left"),
-        ("2  The plate onto the camera wall: the lens\ngoes through the teardrop opening into\nthe ring inside. Two M3 x 8, each with\na washer, through the curved slots",
+        ("3  The plate onto the camera wall: the lens\ngoes through the teardrop opening into\nthe ring inside. Two M3 x 8, each with\na washer, through the curved slots",
          v.at(centre + (plate_out + 1.5) * out + np.array([0.0, 0.0, -18.0])), (-18.0, -44.0), "left"),
         ("camera wall, with the\nteardrop opening", v.at(centre + (0, 0, -15.0)), (-70.0, -46.0), "left"),
     ], v.place, font=26, gap=1.5)
@@ -843,12 +846,12 @@ def step_scan_head(meshes):
     v = View((sx + 18.0, sy, plate[5] - 5.0), (0.35, -1.0, 0.4), (0, 0, 1), 70.0)
     notch = (P.HALL_X + 7.0, plate[2] + 2.0, plate[5])
     callouts(p, [
-        ("1  The motor: on the plate's smooth top\nside, its shaft down through the big hole,\nits cable toward the notched edge",
+        ("2  The motor: on the plate's smooth top\nside, its shaft down through the big hole,\nits cable toward the notched edge",
          v.at((sx + 10.0, sy - 10.0, plate[5] + 26.0 + 22.0)), (6.0, 52.0), "left"),
         ("motor plate", v.at((plate[1] - 3.0, plate[2], plate[5] - 2.0)), (12.0, 22.0), "left"),
         ("the notch: it marks the edge\nthat goes to the back wall", v.at(notch), (12.0, 5.0), "left"),
         ("four M2 x 5 from below, their\nheads in the pockets", v.at((sx + hp, sy - hp, plate[4] - 8.0)), (8.0, -14.0), "left"),
-        ("2  The mirror clamp, with the mirror and\nthe magnet: onto the shaft. Its top ends\nup 0.5 mm below the plate",
+        ("3  The mirror clamp, with the mirror and\nthe magnet: onto the shaft. Its top ends\nup 0.5 mm below the plate",
          v.at((sx + 7.0, sy - 6.0, -34.0 + 4.0)), (4.0, -46.0), "left"),
     ], v.place, font=font, gap=1.5)
     v.apply(p)
@@ -866,12 +869,12 @@ def step_scan_head(meshes):
     arrow(p, (P.X_CHAMBER - 17.0, 0.0, -18.0), (P.X_CHAMBER - 6.0, 0.0, -18.0), width=1.3)
     v = View((-14.0, -4.0, 34.0), (-0.3, -1.0, 0.7), (0, 0, 1), 80.0)
     callouts(p, [
-        ("3  Lower the head into the\nscan chamber, the notched\nedge toward the back wall.\nIt rests on the three short posts",
+        ("5  Lower the head into the\nscan chamber, the notched\nedge toward the back wall.\nIt rests on the three short posts",
          v.at((plate[1] - 4.0, plate[2], plate[5] + 62.0)), (10.0, 47.0), "left"),
         ("the hall sensor's wires\nleave low through\nthe back wall", v.at(hole), (30.0, -73.5), "left"),
-        ("4  Three M3 x 8", v.at((P.X_PARTITION - P.PILASTER / 2, P.Y_BACK + P.PILASTER / 2, plate[5] + 62.0 + 12.0)),
+        ("6  Three M3 x 8", v.at((P.X_PARTITION - P.PILASTER / 2, P.Y_BACK + P.PILASTER / 2, plate[5] + 62.0 + 12.0)),
          (-4.0, 70.0), "left"),
-        ("5  The port\nplug, last", v.at((P.X_CHAMBER - 20.0, 0.0, 8.0)), (-68.0, -17.5), "left"),
+        ("8  The port\nplug, last", v.at((P.X_CHAMBER - 20.0, 0.0, 8.0)), (-68.0, -17.5), "left"),
         ("back wall", v.at((0.0, P.Y_BACK - P.WALL_T, -8.0)), (42.5, -63.0), "left"),
     ], v.place, font=font, gap=1.5)
     v.apply(p)
@@ -922,6 +925,8 @@ def step_lid(meshes):
         ("tongue: goes into the filter slot", v.at(turned((f[0] + f[1]) / 2, 0.0, P.WALL_TOP - 3.0)), (-10.0, 50.0), "left"),
         ("pad: sits over the\ngrating cartridge", v.at(turned((g[0] + g[1]) / 2, 4.0, P.WALL_TOP - 0.5)), (22.0, 34.0), "left"),
         ("lip, all round: it sits\ninside the walls", v.at(turned(20.0, P.Y_BACK + 1.0, P.WALL_TOP - 1.5)), (-30.0, -46.0), "left"),
+        ("curtain: comes down in front\nof the grating wall",
+         v.at(turned(P.X_GWALL_FRONT - 1.4, 9.0, (P.GWALL_TOP - 2.0 + P.WALL_TOP) / 2)), (12.0, -46.0), "left"),
     ], v.place, font=font, gap=1.5)
     v.apply(p)
     p.screenshot(os.path.join(OUT, "step_lid.png"))

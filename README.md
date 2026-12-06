@@ -17,6 +17,7 @@ It is built to be easy to put together. Two lenses and the slit sit in one print
 | Order list, print list, assembly and alignment notes | done |
 | Independent review in two rounds, with the findings fixed: the geometry, the printability and the optics, then the fixes, the numbers, the mirror's firmware and a builder's read-through. Then five checks of the newest fixes, each of the fixes the one before it led to | done: 204 findings, none a blocker. The last two checks found five and eight, all minor |
 | Changes asked for with the first prints in hand: the core block goes in with both lenses in it, the hall sensor needs no circuit board, the controller is built on a breadboard. The new base and lid were checked by three independent readers | done: 13 points, none asks for a reprint |
+| The new assembly instructions, checked by two independent readers: the hall sensor and the controller, and the mechanical steps | done: 25 points, none a blocker, none changes a part, all corrected. A read-through as a first-time builder has yet to run |
 | Printed and assembled | printing has started |
 | First light, calibration and scanning code | not yet (yours to write, step by step) |
 
