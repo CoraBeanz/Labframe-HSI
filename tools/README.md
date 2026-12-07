@@ -136,7 +136,7 @@ The script finds the places worth looking at. It does not replace a slicer's pre
 
 | File | What it shows |
 |---|---|
-| `hall_make.png` | How the hall sensor is made from the bare part and three wires, and where it sits |
+| `hall_make.png` | How the hall sensor is made from the bare part and three wires, and how it lies in the tray of the hall arm |
 | `wiring.png` | The controller on a breadboard, pin by pin |
 
 ```

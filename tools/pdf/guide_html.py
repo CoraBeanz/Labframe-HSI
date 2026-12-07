@@ -47,7 +47,7 @@ def fix_link(m):
 MAX_H = {"exploded.png": 140, "section_top.png": 108, "fit_coupon.png": 84, "step_inserts.png": 122,
          "hall_make.png": 152, "hall_sensor.png": 110, "step_core_block.png": 104, "core_block_section.png": 78,
          "step_block_in.png": 90, "step_filter_grating.png": 112, "step_camera.png": 102, "wiring.png": 152,
-         "step_scan_head.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
+         "step_scan_head.png": 118, "step_head_in.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
          "assembly.png": 96}
 TRIM_DIR = out.parent / "img"
 TRIM_DIR.mkdir(exist_ok=True)

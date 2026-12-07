@@ -300,9 +300,10 @@ HALL_ARM_GAP = 1.5                 # [design] foot of the mirror clamp to the to
 HALL_ARM_TRAY = (4.5, 7.5, 1.5)    # [design] tray: thickness at its tip, thickness where it leaves the web, and the wall beyond
                                    # the closed end of the sensor's pocket
 HALL_ARM_TROUGH = (8.1, 2.8)       # [design] trough behind the pocket, for the three sleeved joints side by side: width, depth.
-                                   # Three joints of 2.5 mm lie flat in it with room to spare, and 2.7 mm each is the most it
-                                   # takes. Joints that do not fit side by side ride up on one another into the path of the
-                                   # clamp's foot: the first arm's trough, 6.4 mm wide, took them only up to 2.1 mm each
+                                   # Three joints of 2.6 mm lie flat in it, which is what the builder is told a joint may
+                                   # measure, and 2.7 mm each is the most it takes. Joints that do not fit side by side ride
+                                   # up on one another into the path of the clamp's foot: the first arm's trough, 6.4 mm
+                                   # wide, took them only up to 2.1 mm each
 HALL_ARM_GROOVE = (5.0, 2.2)       # [design] groove up the back of the web for the three wires: width, depth
 HALL_ARM_WINDOW = 3.5              # [design] height of the opening at the foot of the web. The sensor goes through it from the back
 # Above the flange the web goes on as a short tower that ends above the rim of the base. A cable tie
@@ -318,8 +319,10 @@ HALL_ARM_CAP = (1.6, 0.8)          # [design] the cap above the tie: thickness, 
 HALL_LEG_CUT = 6.0                 # [design] the legs stay straight and are cut to this length
 HALL_LEG_SPREAD = 2.5              # [design] the ends of the two outer legs are bent this far from the middle one: room for
                                    # three sleeved joints side by side
-HALL_JOINT = (2.3, 6.0, 2.5)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
-                                   # length, and how thick the joint is with it. As thick as the builder is told a joint may be
+HALL_JOINT = (2.5, 6.0, 2.6)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
+                                   # length, and how thick the joint is with it. The assembly page tells the builder to leave
+                                   # 2.5 to 3 mm of each leg bare and to keep each joint to 2.6 mm: the stand-in is drawn at
+                                   # the least of the one and the most of the other
 HALL_ARM_X = HALL_X + (NOTCH[0] + HALL_ARM_FIT + NOTCH[1]) / 2   # the arm's middle line: web, groove, trough and sensor are centred on it
 SENSOR_X = HALL_ARM_X                                    # middle of the sensor's body: on the circle the magnet travels
 SENSOR_Y = SHAFT_Y - math.sqrt(MAGNET_R ** 2 - (SENSOR_X - SHAFT_X) ** 2)

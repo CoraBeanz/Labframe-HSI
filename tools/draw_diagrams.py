@@ -266,7 +266,7 @@ def hall_make():
     xa = xr + spread + across / 2 + 1.5
     ax.add_patch(FancyArrowPatch((xa, -wait - 1.0), (xa, -start - 1.5), arrowstyle="-|>", mutation_scale=16, lw=1.6, color=INK))
     note(ax, xa + 0.9, -(start + wait) / 2 - 1.2, "then push each\nsleeve up over its\njoint and shrink it", colour=NOTE)
-    note(ax, xa + 0.9, 1.3, "about %.0f mm of\neach leg stays bare" % start, colour=NOTE)
+    note(ax, xa + 0.9, 1.3, "about %g mm of\neach leg stays bare" % start, colour=NOTE)
     pointer(ax, (xa + 0.7, 1.3), (xr + pitch + 0.25, -start / 2), colour=NOTE)
     note(ax, (xl + xr) / 2, -25.6, "Red on leg 1, black on leg 2, yellow on leg 3.\nEach sleeve covers its joint, the bare end "
                                    "of the wire\nand the end of the leg.", ha="center")

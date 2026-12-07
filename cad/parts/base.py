@@ -133,11 +133,13 @@ def arm_pilaster_pos():
 
 
 def hall_post():
-    """x0, x1, y0, y1 of the post the hall sensor sits on. The sensor is a bare
-    A3144 with three wires soldered to its legs. Its body lies in a pocket in the
-    top of the post, against the pocket's closed end, and its leg end stands
+    """x0, x1, y0, y1 of the post the hall sensor sat on up to the ninth revision.
+    Since the tenth the sensor sits on the hall arm (parts/scan_head.py), and the
+    post is kept, unused, so that a base printed before stays good. It was made
+    for a bare A3144 with three wires soldered to its legs: the body in a pocket
+    in the top of the post, against the pocket's closed end, and its leg end
     HALL_OVERHANG out over the post's edge toward the partition, so that the legs
-    can be bent down in front of the post."""
+    could be bent down in front of the post."""
     back, side = P.HALL_POST
     half = P.HALL[0] / 2 + P.HALL_POCKET_SIDE + side
     return (P.HALL_X - P.HALL[1] / 2 - back, P.HALL_X + P.HALL[1] / 2 - P.HALL_OVERHANG,
@@ -145,7 +147,8 @@ def hall_post():
 
 
 def hall_cable_hole():
-    """x, z of the middle of the hole in the back wall for the hall sensor's wires, and its diameter."""
+    """x, z of the middle of the old hole in the back wall for the hall sensor's wires, and its diameter.
+    Unused since the tenth revision, like the post: the wires now leave over the back wall."""
     dx, dz, d = P.HALL_CABLE_HOLE
     return P.HALL_X + dx, P.Z_FLOOR + dz, d
 
@@ -187,7 +190,7 @@ def base():
         g = prism_xz([(ru1 - 0.5, zf - 1), (ru1 - 0.5, -9.0), (ru1 + 6.5, zf - 1)], -1.0, 1.0)
         g.translate(V(0, s * (rr - 1.1), 0))
         add.append(to_arm(g))
-    # post for the hall sensor
+    # the old post for the hall sensor: unused since the tenth revision, kept so that a base printed before stays good
     hx0, hx1, hy0, hy1 = hall_post()
     add.append(box(hx0, hx1, hy0, hy1, zf - 1, P.HALL_Z))
     # ears for table screws (6.6 mm slots, 50 mm apart: fits 25 mm and 1 inch grids).
@@ -243,12 +246,11 @@ def base():
     # tripod nut under the core block: 1/4"-20 hex nut dropped in from the top
     cuts.append(hexagon_z(zb + 1.5, P.BLOCK_BOTTOM + EPS, 11.5))
     cuts.append(cyl_z(zb - 1, zb + 2, 3.4))
-    # hall sensor pocket in the top of its post, open toward +X, where the sensor's three legs leave.
-    # The closed end is the stop that sets where the sensor sits along the magnet's path, so it has
-    # no allowance. The sensor is put in from above and glued
+    # the old hall sensor pocket in the top of that post, open toward +X, where the sensor's three
+    # legs left. Its closed end was the stop that set where the sensor sat along the magnet's path
     px0, pw = P.HALL_X - P.HALL[1] / 2, P.HALL[0] / 2 + P.HALL_POCKET_SIDE
     cuts.append(box(px0, hx1 + EPS, P.HALL_Y - pw, P.HALL_Y + pw, P.HALL_Z - P.HALL_POCKET_DEPTH, P.HALL_Z + EPS))
-    # hole in the back wall for the sensor's three wires
+    # the old hole in the back wall for the sensor's three wires
     cx, cz, cd = hall_cable_hole()
     cuts.append(cyl_y(P.Y_BACK - P.WALL_T - 1, P.Y_BACK + EPS, cd / 2, cx, cz))
     # table screw slots

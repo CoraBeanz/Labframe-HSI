@@ -351,8 +351,8 @@ def main():
     # the three joints of the stand-in are as thick as the builder is told they may be. They have to lie
     # side by side on the floor of the trough, behind its ramp, with their tops below the top of the tray
     joint_start, _, joint_thick = P.HALL_JOINT
-    joints_room = P.HALL_ARM_TROUGH[0] - 3 * joint_thick
-    joints_below_top = P.HALL_ARM_TROUGH[1] - joint_thick
+    joints_room = round(P.HALL_ARM_TROUGH[0] - 3 * joint_thick, 3)      # rounded: both come out exactly on their limits
+    joints_below_top = round(P.HALL_ARM_TROUGH[1] - joint_thick, 3)
     report["checks"]["hall_arm"].update({
         "trough_wider_than_three_joints_by_mm": round(joints_room, 2),
         "joints_below_top_of_tray_mm": round(joints_below_top, 2),

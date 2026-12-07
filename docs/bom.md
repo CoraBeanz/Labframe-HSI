@@ -18,7 +18,7 @@ Every build also needs **PTFE thread tape** (plumber's tape, about $2): one turn
 
 | Part | About | When you would want it |
 |---|---|---|
-| M3 × 8 socket-head screws | $8 for an assortment | The build needs 11. The previous build only used a couple, so check your stock. |
+| M3 × 8 socket-head screws | $8 for an assortment | The build needs 12. The previous build only used a couple, so check your stock. |
 | 1/4"-20 hex nut | under $1 | To stand the instrument on a camera tripod. It drops into a pocket under the core block. |
 | M12 × 0.5 tap | $10 to $15 | Only if your printer cannot make a clean lens thread: print the tight block and run the tap through. |
 | Black flocking paper or matte black paint | $5 to $10 | If stray light shows up in the dark parts of the spectrum. |
@@ -35,7 +35,7 @@ Every build also needs **PTFE thread tape** (plumber's tape, about $2): one turn
 | Edmund 54-652 long-pass filter, GG-495, 12.5 mm | Order-sorting filter | |
 | 500 lines/mm grating film | Grating | A piece about 15 × 15 mm. |
 | NEMA 8 stepper (StepperOnline 8HS11-0204S) with the printed mirror clamp, the 20 × 20 × 3 mm mirror and the 5 mm magnet | Scan mirror | Used exactly as it is. The clamp's STL is in [`cad/stl/reused/`](../cad/stl/reused/) in case it needs reprinting. |
-| A3144 hall sensor: one bare part from the pack the previous build bought | Mirror homing | No circuit board. Three wires are soldered to its legs by hand, and it is glued into a pocket in the base. A sensor already built into the old housing stays there. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
+| A3144 hall sensor: one bare part from the pack the previous build bought | Mirror homing | No circuit board. Three wires are soldered to its legs by hand, and it is glued into a pocket on the printed hall arm, which is screwed to the motor plate. A sensor already built into the old housing stays there. See [assembly.md, section 3](assembly.md#3-hall-sensor). |
 | ESP32 board (ESP32-DevKitC), TMC2209 driver module (BIGTREETECH V1.3) and the 12 V supply with its screw-terminal adapter | Mirror controller | Wired on a breadboard, so no board has to be ordered ([assembly.md, section 9](assembly.md#9-controller-on-a-breadboard)). The previous build's own controller board works as well, if you have it. Firmware unchanged. Plugs into the PC by USB. |
 | A breadboard (and a second one if the ESP32 board is the wide kind, with its two rows of pins 25.4 mm apart: it then sits across the two), jumper wires, two 10 kΩ resistors, one 1 kΩ resistor, one 100 µF 25 V electrolytic capacitor | The controller's small parts | The previous build's parts list has them as owned but not checked. Look before you start. |
 | Halogen work light, CFL bulb, white PTFE sheet | Light and calibration | |
@@ -49,16 +49,17 @@ Not used in this build: the galvo kit, the two uxcell M12 holders, the Jetson an
 |---|---|---|
 | M3 heat-set insert, 6 mm long (5.0 mm knurl) | 11 | Core block top (1), pad under the block (2), motor plate posts (3), lid posts (3), camera wall (2) |
 | M2 heat-set insert, 4 mm long (3.0 mm knurl) | 4 | Camera plate standoffs |
-| M3 × 8 socket-head screw | 11 | Core block hold-downs (2), slit clamp (1), motor plate (3), lid (3), camera plate (2) |
+| M3 × 8 socket-head screw | 12 | Core block hold-downs (2), slit clamp (1), motor plate (3), hall arm (1), lid (3), camera plate (2) |
+| M3 nut | 1 | In its pocket in the underside of the motor plate, for the hall arm's screw |
 | M3 washer | 2 | Under the two camera plate screws |
 | M2 × 5 screw | 8 | Camera board (4), motor to its plate (4, the ones already on the motor) |
 | M6 or 1/4"-20 screw | 2 | Through the base's two ears into the table. The slots are 6.6 mm wide and 50 mm apart, so they fit both 25 mm and 1 inch hole grids. There is room for a washer up to 16 mm across. |
 
 The fit coupon has one practice hole for each size of insert. To use them, have one more M3 and one more M2 insert than the table says.
 
-The mirror clamp's pinch screw, an M3 × 8 in an M3 nut, comes with the clamp from the previous build. If the clamp was never put on the shaft, count one more M3 × 8 and one M3 nut.
+The mirror clamp's pinch screw, an M3 × 8 in an M3 nut, comes with the clamp from the previous build. If the clamp was never put on the shaft, count one more M3 × 8 and one more M3 nut.
 
-Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep.
+Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep. The hall arm takes an M3 × 8 and nothing longer: a longer screw comes out under the motor plate, close to where the corner of the mirror passes.
 
 ## Consumables and tools
 
@@ -67,8 +68,8 @@ Longer screws also work in three places: M3 × 10 or × 12 for the core block ho
 - 2.5 mm hex key with a long arm (the core block's hold-down screws sit 28 mm down their holes), and a 1.5 mm key for M2.
 - Calipers.
 - A sharp knife, for paring raised spots and scraping a tight fit, and a piece of fine sandpaper.
-- Kapton tape for the grating film.
-- For the hall sensor: thin stranded wire in three colours (about half a metre of each), heat-shrink tube about 1.5 mm across, two small cable ties, CA glue of the gel kind, nail varnish to cover the bare legs (the CA gel does it too), solder and an iron with a fine tip, flat-nosed pliers, side cutters, a wire stripper, tweezers and a magnifier.
+- Kapton tape, for the grating film and for the hall sensor on its arm.
+- For the hall sensor: thin stranded wire in three colours (about half a metre of each), heat-shrink tube about 1.5 mm across, one small cable tie 2.5 mm wide, CA glue of the gel kind or a hot-glue gun, solder and an iron with a fine tip, flat-nosed pliers, side cutters, a wire stripper, tweezers and a magnifier.
 - For the controller: a few header pins or short pieces of solid wire, to solder to the ends of stranded wires so that they stay in the breadboard. With the previous build's controller board in place of the breadboard: a 3-pin JST XH plug with its wires, for J4. The old head's own plug stays on its hall cable.
 - A multimeter: to test the hall sensor's three wires for a short before they touch the controller ([assembly.md](assembly.md), section 3), to find the motor's two coils (section 9), and for the scan controller's first power-up ([first_light.md](first_light.md), section D1). With it, a small screwdriver for the driver's potentiometer. On the previous build's controller board, also a female jumper wire to hold the meter's ground probe.
 - Two strips of card 0.5 mm thick, to set the mirror clamp's height on the shaft ([assembly.md](assembly.md), section 10).

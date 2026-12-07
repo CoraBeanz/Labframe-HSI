@@ -38,7 +38,7 @@
         "base_300": 1.0,
         "hall_arm": 1.5,
         "hall_sensor": 1.7,
-        "hall_wires": 1.8,
+        "hall_wires": 1.7,
         "motor_plate": 0.5,
         "objective_lens": 2.76,
         "port_plug": 1.8
@@ -56,9 +56,9 @@
         "stepper_motor": 0.73,
         "objective_lens": 8.56
       },
-      "trough_wider_than_three_joints_by_mm": 0.6,
-      "joints_below_top_of_tray_mm": 0.3,
-      "sleeves_begin_behind_the_ramp_by_mm": 0.05
+      "trough_wider_than_three_joints_by_mm": 0.3,
+      "joints_below_top_of_tray_mm": 0.2,
+      "sleeves_begin_behind_the_ramp_by_mm": 0.25
     },
     "scan_head_goes_in_as_one_piece": {
       "max_overlap_lowering_mm3": 0.0
@@ -70,5 +70,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 63.6
+  "seconds": 52.4
 }

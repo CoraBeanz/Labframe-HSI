@@ -58,10 +58,11 @@ These are the rules the printed parts follow. They are the answer to "shaky tole
 7. **The camera plate floats, the lens rest locates.** The camera lens slides into a ring inside the base. The plate that carries the camera board has slots, so it settles wherever the lens puts it and is then clamped.
 8. **Nothing needs supports**, and each part prints in the orientation that makes its important surfaces accurate. Both lens threads print standing upright.
 9. **A fit coupon comes first.** Printers differ in how tight they make a fine thread. The coupon has three thread clearances to try, and the core block is provided in all three.
-10. **Screws that get undone go into brass inserts**, not into plastic.
-11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, if the hall sensor or the core block with its two lenses cannot be lowered into place, or if an STL is not one closed surface. It writes no part file unless every check passes. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
+10. **Screws that get undone go into brass inserts**, not into plastic. One goes into a nut: the screw of the hall arm, whose nut sits in a pocket under the motor plate.
+11. **The checks are automatic.** `cad/build.py` fails if any two parts overlap, if the mirror cannot make a full turn, if the hall arm cannot be slid onto the motor plate, if the scan head or the core block with its two lenses cannot be lowered into place, or if an STL is not one closed surface. It writes no part file unless every check passes. `optics/scan_geometry.py` fails if the beam is clipped at any scan angle.
 12. **The core block goes in whole.** Both lenses, the slit and its clamp are put into the block on the bench, where they are easy to reach, and the block is then lowered onto its pad. The head of the objective comes down a slot in the partition, and a key on the lid closes the slot above it. With the lid and the scan head off, the block comes out again the same way, and its lenses keep their focus.
-13. **Nothing is sent out to be made.** The hall sensor is a bare part with three hand-soldered wires, glued into a pocket in the base, and the controller is built on a breadboard.
+13. **Nothing is sent out to be made.** The hall sensor is a bare part with three hand-soldered wires, glued into a pocket in a printed arm, and the controller is built on a breadboard.
+14. **Nothing is glued or soldered inside the base.** The hall sensor is glued to its arm and tried on the bench, the arm is screwed to the motor plate, and the scan head goes into the base as one piece. An earlier version had the sensor glued onto a post at the bottom of the scan chamber, where no hand can work.
 
 ## Adjustments
 
