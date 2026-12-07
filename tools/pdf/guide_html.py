@@ -45,9 +45,9 @@ def fix_link(m):
 
 # height each picture may take, in mm. The two drawings and the pictures with names in them get the most
 MAX_H = {"exploded.png": 140, "section_top.png": 108, "fit_coupon.png": 84, "step_inserts.png": 122,
-         "hall_make.png": 152, "hall_sensor.png": 110, "step_core_block.png": 104, "core_block_section.png": 78,
+         "hall_make.png": 152, "hall_sensor.png": 110, "step_core_block.png": 118, "core_block_section.png": 54,
          "step_block_in.png": 90, "step_filter_grating.png": 112, "step_camera.png": 102, "wiring.png": 152,
-         "step_scan_head.png": 118, "step_head_in.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
+         "step_scan_head.png": 134, "step_head_in.png": 118, "scan_chamber_top.png": 88, "step_lid.png": 108, "section_side.png": 96,
          "assembly.png": 96}
 TRIM_DIR = out.parent / "img"
 TRIM_DIR.mkdir(exist_ok=True)
@@ -115,7 +115,7 @@ def text_len(html):
 
 # a section starts a new page where it opens with a large picture. The others follow on
 NEWPAGE = ("the-build-at-a-glance", "what-to-have-on-the-bench", "names-used-on-this-page", "1-print",
-           "2-heat-set-inserts", "4-core-block", "5-core-block-into-the-base", "6-filter-and-grating",
+           "2-heat-set-inserts", "5-core-block-into-the-base", "6-filter-and-grating",
            "7-camera", "8-first-light-and-alignment", "10-scan-head", "11-lid")
 WIDE_TABLES = ("the-build-at-a-glance", "2-heat-set-inserts")     # sections whose own table runs across the page
 # subsections that start a page: the one after the wiring drawing
