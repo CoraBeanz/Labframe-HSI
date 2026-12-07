@@ -186,7 +186,7 @@ def write_print_list(report):
               "4 mm on this one. The trough for the three soldered joints is 8.1 mm wide where the first arm "
               "had 6.4 mm, and the tower's back is set forward under the cable tie, so that no wire stands out "
               "behind the arm. A first arm is still good if the three sleeved joints of your sensor measure "
-              "6.4 mm or less side by side. If they measure more, print the arm again. The motor plate is the "
+              "6.1 mm or less side by side. If they measure more, print the arm again. The motor plate is the "
               "same for both.", "",
               "The table below has them in the same order, with the settings for each. Every other file in "
               "`stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and "

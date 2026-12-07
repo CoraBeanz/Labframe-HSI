@@ -317,8 +317,8 @@ HALL_ARM_CAP = (1.6, 0.8)          # [design] the cap above the tie: thickness, 
 # How the sensor is made for the arm. No printed part depends on these three: the drawings of the
 # assembly page and the stand-in that the clearance checks use are made from them.
 HALL_LEG_CUT = 6.0                 # [design] the legs stay straight and are cut to this length
-HALL_LEG_SPREAD = 2.5              # [design] the ends of the two outer legs are bent this far from the middle one: room for
-                                   # three sleeved joints side by side
+HALL_LEG_SPREAD = 2.6              # [design] the two outer legs are bent outward at the body and back parallel where the sleeves
+                                   # begin, and run on this far from the middle one: room for three sleeved joints side by side
 HALL_JOINT = (2.5, 6.0, 2.6)       # [design] heat-shrink over each soldered joint: it starts this far from the body, its
                                    # length, and how thick the joint is with it. The assembly page tells the builder to leave
                                    # 2.5 to 3 mm of each leg bare and to keep each joint to 2.6 mm: the stand-in is drawn at

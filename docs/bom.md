@@ -59,7 +59,7 @@ The fit coupon has one practice hole for each size of insert. To use them, have 
 
 The mirror clamp's pinch screw, an M3 × 8 in an M3 nut, comes with the clamp from the previous build. If the clamp was never put on the shaft, count one more M3 × 8 and one more M3 nut.
 
-Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep. The hall arm takes an M3 × 8 and nothing longer: a longer screw comes out under the motor plate, close to where the corner of the mirror passes.
+Longer screws also work in three places: M3 × 10 or × 12 for the core block hold-downs, M3 × 10 for the slit clamp and the motor plate. Do not use anything longer than M3 × 10 in the slit clamp: its hole is only 6.5 mm deep. The hall arm takes an M3 × 8 and nothing longer: a longer screw comes out further under the motor plate, close to where the corner of the mirror passes.
 
 ## Consumables and tools
 

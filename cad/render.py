@@ -914,6 +914,16 @@ def _nut(p, centre, across=5.5, t=2.4):
         p.add_mesh(m.extract_feature_edges(feature_angle=35), color="#222222", line_width=1)
 
 
+def foot_away_deg():
+    """How far, in degrees counter-clockwise seen from above, the rotor is turned from its working angle
+    for the foot of the clamp to point away from the middle of the notch, as step 5 of section 10 asks.
+    At the working angle the magnet lies 135 degrees clockwise of the +X axis, seen from the shaft."""
+    nx = P.HALL_X + (P.NOTCH[0] + P.NOTCH[1]) / 2
+    ny = P.Y_BACK + P.MOTOR_PLATE_FIT + P.NOTCH[2] / 2
+    notch = np.degrees(np.arctan2(ny - P.SHAFT_Y, nx - P.SHAFT_X))
+    return float((notch + 180.0 + 135.0) % 360.0)
+
+
 # the numbers the steps of section 10 have in docs/assembly.md
 HEAD_STEPS = {"nut": 2, "motor": 3, "clamp": 4, "arm": 5, "screw": 6, "lower": 9, "fix": 10, "plug": 13}
 
@@ -959,14 +969,15 @@ def step_scan_head(meshes):
     # the hall arm slides on
     p.subplot(0, 1)
     back = np.array([0.0, -26.0, 0.0])
-    scene(_keep(meshes, HEAD_PARTS), plotter=p)
+    turned = {key: meshes[key].rotate_z(foot_away_deg(), point=(sx, sy, 0.0), inplace=False) for key in rotor}
+    scene(_keep({**meshes, **turned}, HEAD_PARTS), plotter=p)
     scene(_moved(meshes, {key: back for key in HALL_PARTS}), plotter=p)
     hall_drawn(p, wires="arm", move=back)
     top = n.zp + P.HALL_ARM_FLANGE[0]
     screw(p, (n.screw[0], n.screw[1], top + 10.0))
     arrow(p, (n.xc - 11.0, n.yb - 27.0, n.zp - 14.0), (n.xc - 11.0, n.yb - 7.0, n.zp - 14.0), width=1.6)
     v = View((sx + 3.0, sy - 16.0, 8.0), (-0.9, -1.0, 0.5), (0, 0, 1), 54.0)
-    foot = meshes["magnet"].center
+    foot = turned["magnet"].center
     callouts(p, [
         ("the notch", v.at((n.x0 - 0.2, n.yf - 2.0, n.zp)), (-30.0, -8.0), "right"),
     ], v.place, font=font, gap=1.5)
@@ -975,9 +986,9 @@ def step_scan_head(meshes):
          v.at((n.screw[0], n.screw[1], top + 10.0 + 9.5)), (18.0, 46.0), "left"),
         ("the three wires", v.at((n.xc, n.yb + back[1], n.z_top + 9.0)), (28.0, 33.0), "left"),
         ("tray, with\nthe sensor", v.at((n.xc + 2.0, P.SENSOR_Y + back[1] - 3.0, n.zt)), (30.0, -28.0), "left"),
-        ("the foot of the clamp, with\nthe magnet: it passes\n1.5 mm over the tray", v.at((foot[0], foot[1], P.ROTOR_BOTTOM + 1.0)),
+        ("the foot of the clamp, with the\nmagnet, turned away from the\nnotch while the arm goes on", v.at((foot[0], foot[1], P.ROTOR_BOTTOM + 1.0)),
          (-46.0, -30.0), "left"),
-        ("%d  The hall arm: slide it on from the back,\nstraight forward. Its flange goes over the top\nof the plate, its web into the notch, its tray\nunder the foot of the clamp" % k["arm"],
+        ("%d  The hall arm: slide it on from the back,\nstraight forward. Its flange goes over the top\nof the plate, its web into the notch, its tray\nunder the clamp" % k["arm"],
          v.at((n.xc, n.yb + back[1], n.zt - P.HALL_ARM_TRAY[1])), (-4.0, -46.0), "left"),
     ], v.place, font=font, gap=1.5)
     v.apply(p)
@@ -999,6 +1010,7 @@ def step_head_in(meshes):
     p = scene(placed, size=(1800, 1300))
     scene(_moved(meshes, {**{key: lift for key in HEAD_PARTS + HALL_PARTS}, "port_plug": (-18.0, 0.0, 0.0)}), plotter=p)
     hall_drawn(p, wires="arm", move=lift)
+    screw(p, (n.screw[0], n.screw[1], n.zp + P.HALL_ARM_FLANGE[0] - 8.0 + high))     # the arm's M3 x 8, in since step 6
     hole = (P.HALL_X + P.HALL_CABLE_HOLE[0], P.Y_BACK - P.WALL_T, P.Z_FLOOR + P.HALL_CABLE_HOLE[1])
     for (x, y, z), _, _ in insert_holes()["plate"][1]:
         screw(p, (x, y, plate[5] + high + 4.0))

@@ -74,7 +74,8 @@ def mm_to_points(ax):
 # The hall sensor
 # --------------------------------------------------------------------------
 LEG_W = 0.4          # a leg, as drawn
-LEG_STRAIGHT = 0.8   # an outer leg leaves the body straight for this far before it bends outward
+LEG_STRAIGHT = 0.4   # an outer leg leaves the body straight for this far, under the tip of the pliers, before it bends outward
+LEG_JOG = P.HALL_JOINT[0]   # ... and from here, where the sleeves begin, it runs on parallel to the middle leg again
 WIRE_W = 1.3         # a wire with its insulation
 STRIP = 3.0          # bare end of a wire
 SLEEVE_INK = "#4a4a4a"
@@ -85,16 +86,17 @@ BEYOND = "#e4e7ea"   # plastic that lies beyond a cut
 
 
 def leg_x(xa, xb, d):
-    """Where the middle of a leg is, d below the body: xa at the body, xb at its end."""
+    """Where the middle of a leg is, d below the body: xa at the body, xb from LEG_JOG to its end."""
     if d <= LEG_STRAIGHT:
         return xa
-    return xa + (xb - xa) * min(1.0, (d - LEG_STRAIGHT) / (P.HALL_LEG_CUT - LEG_STRAIGHT))
+    return xa + (xb - xa) * min(1.0, (d - LEG_STRAIGHT) / (LEG_JOG - LEG_STRAIGHT))
 
 
 def front_view(ax, x0=0.0, spread=True, name=True):
     """The sensor seen with its printed face toward you and its legs down, to scale: the lower edge of its
-    body at height 0, its middle at x0, the legs cut to P.HALL_LEG_CUT. spread: the ends of the two outer legs
-    stand P.HALL_LEG_SPREAD from the middle one. Gives back, for each leg, x at the body and x at its end."""
+    body at height 0, its middle at x0, the legs cut to P.HALL_LEG_CUT. spread: the two outer legs are bent out
+    at the body and back parallel at LEG_JOG, and run on P.HALL_LEG_SPREAD from the middle one. Gives back, for
+    each leg, x at the body and x at its end."""
     wide, long, _ = P.HALL
     ax.add_patch(Polygon([(x0 - wide / 2, 0), (x0 + wide / 2, 0), (x0 + wide / 2, long - 0.5), (x0 + wide / 2 - 0.45, long),
                           (x0 - wide / 2 + 0.45, long), (x0 - wide / 2, long - 0.5)], closed=True, fc=BODY, ec=INK, lw=1.0,
@@ -106,8 +108,9 @@ def front_view(ax, x0=0.0, spread=True, name=True):
     for k in (-1, 0, 1):
         xa = x0 + k * P.HALL_LEG_PITCH
         xb = x0 + k * (P.HALL_LEG_SPREAD if spread else P.HALL_LEG_PITCH)
-        ax.add_patch(Polygon([(xa - h, 0), (xa + h, 0), (xa + h, -LEG_STRAIGHT), (xb + h, -P.HALL_LEG_CUT),
-                              (xb - h, -P.HALL_LEG_CUT), (xa - h, -LEG_STRAIGHT)], closed=True, fc=LEG, ec="none", zorder=3))
+        ax.add_patch(Polygon([(xa - h, 0), (xa + h, 0), (xa + h, -LEG_STRAIGHT), (xb + h, -LEG_JOG), (xb + h, -P.HALL_LEG_CUT),
+                              (xb - h, -P.HALL_LEG_CUT), (xb - h, -LEG_JOG), (xa - h, -LEG_STRAIGHT)], closed=True, fc=LEG,
+                             ec="none", zorder=3))
         legs.append((xa, xb))
     return legs
 
@@ -242,10 +245,11 @@ def hall_make():
     ax.plot([spread, spread], [zd + 0.6, zd - 0.4], color=INK, lw=0.7)
     note(ax, -3.0, -cut - 1.6, "cut the\nrest off", ha="right", colour=NOTE)
     pointer(ax, (-2.8, -cut - 1.6), (-spread - 0.15, -cut - 1.6), colour=NOTE)
-    note(ax, 5.2, -3.0, "Leave the legs straight, and\ncut all three to about %.0f mm.\n\n"
-                        "Then bend the two outer legs\na little outward, until the\nthree ends are about %g mm\n"
-                        "apart. That makes room for\nthree sleeves side by side.\n\n"
-                        "Hold a leg with flat pliers\nclose to the body while\nyou bend it." % (cut, spread), va="center")
+    note(ax, 5.2, -3.6, "Leave the legs straight, and\ncut all three to about %.0f mm.\n\n"
+                        "Grip an outer leg with the tip\nof flat pliers right at the body,\nand bend it out about 30°. Grip\n"
+                        "it again %g mm from the body\nand bend the rest back parallel.\nDo the same with the other one.\n\n"
+                        "The legs then run on about\n%g mm apart: room for three\nsleeves side by side."
+                        % (cut, LEG_JOG, spread), va="center")
 
     # 3. solder and sleeve, still the same view
     ax = axes[1][0]
@@ -294,7 +298,7 @@ def hall_make():
     xm = n["tip"] - 1.1
     note(ax, xm, -1.6, "closed end of\nthe pocket: the\nsensor is pushed\nagainst it", ha="right", colour=NOTE)
     pointer(ax, (xm + 0.2, -0.9), (0.0, n["pocket"] + 0.8), colour=NOTE)
-    note(ax, xm, -7.4, "a small drop of\nglue under\nthe body", ha="right", colour=NOTE)
+    note(ax, xm, -7.4, "CA glue: a small drop\nunder the body.\nHot glue: none under it", ha="right", colour=NOTE)
     pointer(ax, (xm + 0.2, -6.6), (mid - 0.6, n["pocket"]), colour=NOTE)
     # below
     note(ax, -10.2, -11.6, "bare legs: cover them\nonce the sensor is in", colour=NOTE)
