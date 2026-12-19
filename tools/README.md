@@ -9,7 +9,7 @@ Two programs are involved:
 | The optics scripts and the pictures | Python with Optiland, NumPy, Matplotlib and PyVista | Python 3.12 and 3.13, Optiland 0.6.3, PyVista 0.49 |
 | The CAD build | FreeCAD's own command-line Python | FreeCAD 1.1 |
 | The overhang survey of the STL files, optional | Python with NumPy, SciPy and trimesh | trimesh 5.2, SciPy 1.18 |
-| The two drawings of the assembly page, optional | Python with Matplotlib | Matplotlib 3.11 |
+| The drawings that are not views of the CAD model, optional | Python with Matplotlib | Matplotlib 3.11 |
 | The PDFs of the assembly guide and the design report, optional | pandoc, Node.js with Playwright, Python with Pillow | pandoc 3.1, Node.js 22, Playwright 1.63, Pillow 13 |
 
 Running the instrument itself needs neither of them. For the camera and the mirror, `pip install opencv-python pyserial numpy` is enough: see [docs/first_light.md](../docs/first_light.md).
@@ -130,20 +130,22 @@ Two limits to know:
 
 The script finds the places worth looking at. It does not replace a slicer's preview.
 
-## The two drawings of the assembly page
+## The drawings that are not views of the CAD model
 
-[`draw_diagrams.py`](draw_diagrams.py) draws the two pictures of [docs/assembly.md](../docs/assembly.md) that are not views of the CAD model, and writes them to [`docs/img/`](../docs/img/):
+[`draw_diagrams.py`](draw_diagrams.py) draws the two pictures of [docs/assembly.md](../docs/assembly.md) and the one of [docs/glass_grating.md](../docs/glass_grating.md) that are not views of the CAD model, and writes them to [`docs/img/`](../docs/img/):
 
 | File | What it shows |
 |---|---|
 | `hall_make.png` | How the hall sensor is made from the bare part and three wires, and how it lies in the tray of the hall arm |
 | `wiring.png` | The controller on a breadboard, pin by pin |
+| `glass_grating.png` | A glass grating in its cartridge, and a cut that shows what touches it |
 
 ```
-python tools/draw_diagrams.py
+python tools/draw_diagrams.py                  # all three
+python tools/draw_diagrams.py glass_grating    # only the ones named
 ```
 
-It needs Matplotlib only. The sizes in the first drawing come from the `HALL_` values in `parameters.py`, so run it again after a change to one of them. The pins and the wire colours of the second are written into the script. They are those of the wiring table in section 9 of the assembly page, which is the previous build's: change one and the other with it.
+It needs Matplotlib only. The sizes in the first drawing come from the `HALL_` values in `parameters.py` and those in the third from its `CART_` and `GLASS_` values, so run it again after a change to one of them. The pins and the wire colours of the second are written into the script. They are those of the wiring table in section 9 of the assembly page, which is the previous build's: change one and the other with it.
 
 ## Making the PDFs
 

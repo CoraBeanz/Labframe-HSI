@@ -117,13 +117,37 @@ CART_W = 30.0                      # [design] grating cartridge, across
 CART_H = 38.0                      # [design] tall: 33 in the slot plus a 5 mm grip tab
 CART_T = 4.0                       # [design] thick
 CART_APERTURE_D = 11.6             # [design]
-GLASS_GRATING_T = 3.0              # [drawing] Thorlabs GT13-03 (12.7 mm square) / GTI25-03 (25 mm square)
+GLASS_GRATING_T = 3.0              # [datasheet] Thorlabs GT13-03 (12.7 mm square), GT25-03 and GTI25-03 (25 mm square)
+GLASS_GRATING_TOL = 0.5            # [datasheet] Thorlabs allows this much either way on the sides and on the thickness
+# The cartridge for the 25 mm glass grating holds the glass by its ground edges only. The flat face
+# lies on a thin floor, the grooved face stays below the rim, and a printed spring presses on one edge.
+GLASS25_SIDE = 25.0                # [datasheet] nominal side of the glass
+CART_GLASS_FLOOR = 0.4             # [design] floor under the flat face: two printed layers
+CART_GLASS_ROOM = 0.2              # [design] room each side of the largest glass
+CART_SPRING_T = 1.0                # [design] spring beam, thickness in its bending direction
+CART_SPRING_ROOT_Y = -12.5         # [design] where the beam leaves the frame
+CART_SPRING_TOOTH_Y = 8.0          # [design] middle of the tooth that touches the glass
+CART_SPRING_TOOTH_W = 4.0          # [design] width of the tooth
+CART_SPRING_PRELOAD = 0.4          # [design] how far the smallest glass still pushes the tooth back
+CART_SPRING_GAP = 0.6              # [design] gap between the beam and the pocket
+CART_SPRING_FREE = 0.6             # [design] room left above the beam with the largest glass in
+CART_SPRING_LOW = 0.2              # [design] beam and tooth end this far below the rim
+CART_GRIP_Z = 7.0                  # [design] finger cut-outs in the side walls reach this far either side of the axis
+CART_GRIP_H = 1.6                  # [design] height of the side wall left in a cut-out
+CART_DOT = (10.5, 18.8, 2.4, 0.4)  # [design] dimple on the tab: across, up, diameter, depth. The bright spectrum goes to its side
 
 # --------------------------------------------------------------------------
 # Optical layout (first order)
 # --------------------------------------------------------------------------
 SCENE_DIST = 1000.0                # [design] distance the objective is focused at
-CENTER_WAVELENGTH_NM = 740.0 if GRATING_LPMM >= 400 else 750.0   # [design] lands on the sensor centre
+
+
+def center_wavelength_nm(lpmm):
+    """[design] The wavelength that lands on the sensor centre, for a grating of this pitch."""
+    return 740.0 if lpmm >= 400 else 750.0
+
+
+CENTER_WAVELENGTH_NM = center_wavelength_nm(GRATING_LPMM)
 
 
 def diffraction_angle_deg(wavelength_nm, lpmm=None, order=GRATING_ORDER):

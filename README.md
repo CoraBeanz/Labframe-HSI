@@ -72,12 +72,12 @@ cad/                 the printable parts (FreeCAD, scripted in Python)
   PRINT_LIST.md        what to print and how (written by build.py)
   renders/             pictures (written by render.py)
 docs/                plan, explanation, order list, assembly, first light, design report (index in docs/README.md)
-  img/                 the two drawings of the assembly page: the hall sensor and the controller's wiring
+  img/                 the drawings that are not views of the CAD model: the hall sensor, the controller's wiring, the glass grating in its cartridge
   optics_math/         the math of the optics as a paper: its source, and the scripts that make its numbers and figures
   pdf/                 the documents that are kept as a PDF: the optics math paper, the assembly guide and the design report
 tools/               how to set up Python and FreeCAD to rebuild everything
   overhang_survey.py   looks through STL files for plastic with nothing under it
-  draw_diagrams.py     draws the two drawings in docs/img/
+  draw_diagrams.py     draws the drawings in docs/img/
   pdf/                 turns the assembly page and the design report into the PDFs in docs/pdf/
 ```
 

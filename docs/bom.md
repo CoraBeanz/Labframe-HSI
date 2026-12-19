@@ -22,7 +22,7 @@ Every build also needs **PTFE thread tape** (plumber's tape, about $2): one turn
 | 1/4"-20 hex nut | under $1 | To stand the instrument on a camera tripod. It drops into a pocket under the core block. |
 | M12 × 0.5 tap | $10 to $15 | Only if your printer cannot make a clean lens thread: print the tight block and run the tap through. |
 | Black flocking paper or matte black paint | $5 to $10 | If stray light shows up in the dark parts of the spectrum. |
-| [Thorlabs GT13-03](https://www.thorlabs.com/thorproduct.cfm?partnumber=GT13-03) (12.7 mm square) or [GTI25-03](https://www.thorlabs.com/thorproduct.cfm?partnumber=GTI25-03) (25 mm square) 300 lines/mm glass grating | $97.23 or $125.84 | A later upgrade for more light. It needs the `_300` base and lid and a glass cartridge. Compare their efficiency curves on Thorlabs' pages before choosing. Not needed for the first build. |
+| [Thorlabs GT25-03](https://www.thorlabs.com/item/GT25-03) glass grating, 300 lines/mm, 25 × 25 mm | $135.99 (read on 2026-12-19) | For three to six times more light. It needs `base_300`, `lid_300` and `grating_cartridge_glass25` in place of the base, the lid and the film cartridge, and ten more M3 inserts. [glass_grating.md](glass_grating.md) has the whole change, and why this grating and not the GTI25-03 ($125.84). Not needed for the first build. |
 
 ## Already owned, from the previous build
 

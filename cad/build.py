@@ -55,6 +55,9 @@ except Exception:
 
 X_AXIS, Y_AXIS, Z_AXIS = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 SUFFIX = "" if P.GRATING_LPMM == 500 else "_%d" % P.GRATING_LPMM
+# camera arm angles for the print list, whichever build this is
+ARM_500 = P.diffraction_angle_deg(P.center_wavelength_nm(500), 500)
+ARM_300 = P.diffraction_angle_deg(P.center_wavelength_nm(300), 300)
 
 def block_with_clearance(c):
     """Core block with a different thread clearance (see the fit coupon)."""
@@ -105,10 +108,14 @@ PRINTED = [
      "In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best."),
     ("blade_slit_disc", extras_mod.blade_slit_disc, [(Y_AXIS, 90)], False, "optional",
      "Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill."),
-    ("grating_cartridge_glass13", lambda: cart_mod.cartridge("glass13"), [(Y_AXIS, -90)], False, "optional",
-     "Only for a 12.7 mm square glass grating. Pocket up."),
     ("grating_cartridge_glass25", lambda: cart_mod.cartridge("glass25"), [(Y_AXIS, -90)], False, "optional",
-     "Only for a 25 mm square glass grating. Pocket up."),
+     "In place of grating_cartridge_film.stl for a 25 mm square glass grating (Thorlabs GT25-03 or GTI25-03), "
+     "together with base_300.stl and lid_300.stl. Pocket up. 0.2 mm layers, 3 walls, no supports. The thin bar "
+     "with the round tooth is a spring: it has to come off the bed free, so no brim on this part."),
+    ("grating_cartridge_glass13", lambda: cart_mod.cartridge("glass13"), [(Y_AXIS, -90)], False, "optional",
+     "Not recommended. It is the first drawing, for a 12.7 mm square glass grating of exactly 12.7 x 12.7 x 3.0 mm. "
+     "Thorlabs allows 0.5 mm either way, which this pocket does not, and nothing holds the glass in it. "
+     "Use the 25 mm grating and its cartridge. Pocket up."),
 ]
 ONLY_VARIANT = ("base" + SUFFIX, "lid" + SUFFIX)        # what a non-default grating build exports
 
@@ -190,7 +197,8 @@ def write_print_list(report):
               "same for both.", "",
               "The table below has them in the same order, with the settings for each. Every other file in "
               "`stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and "
-              "`lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror "
+              "`lid_300.stl` for a 300 lines/mm grating (see [With a glass grating](#with-a-glass-grating) "
+              "below), and `reused/mirror_clamp.stl`. That one is the mirror "
               "clamp of the previous build, and it is needed only if the old clamp is missing or broken. It "
               "prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.", "",
               "Do the two caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long "
@@ -211,8 +219,16 @@ def write_print_list(report):
               "are short bridges (the longest is 27 mm, the roof of the slit slot in the core block), "
               "45 degree faces (the two seat ramps in the slit slot, the lead-ins of the threads and the "
               "teardrop-shaped holes) and the tops of round holes.", "",
-              "For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of "
-              "`base.stl` and `lid.stl`. Every other part is the same.", ""]
+              "## With a glass grating", "",
+              "For the Thorlabs GT25-03 (or GTI25-03), a 25 mm square glass grating of 300 lines/mm, three "
+              "prints change and every other part is the same:", "",
+              "| In place of | Print |", "|---|---|",
+              "| `base.stl` | `base_300.stl` |", "| `lid.stl` | `lid_300.stl` |",
+              "| `grating_cartridge_film.stl` | `grating_cartridge_glass25.stl` |", "",
+              "The camera arm stands at %.1f degrees for 300 lines/mm, where the film needs %.1f, and the arm is "
+              "printed into the base. A base and its lid belong together. The new base takes ten M3 inserts "
+              "again. [docs/glass_grating.md](../docs/glass_grating.md) has the whole change: what to buy, how "
+              "the glass goes into its cartridge and which way round." % (ARM_300, ARM_500), ""]
     with open(os.path.join(HERE, "PRINT_LIST.md"), "w") as f:
         f.write("\n".join(lines))
 
@@ -268,6 +284,34 @@ def main():
                 if v > 0.02:
                     clashes.append([key, other, round(v, 2)])
     report["checks"]["clashes_mm3"] = clashes
+
+    # the cartridge for the 25 mm glass grating has to take every grating Thorlabs may send. The largest
+    # lies in the frame without meeting it, with its grooved face below the rim, so that the wall of the
+    # slot cannot reach that face. The smallest still pushes the spring back. And the spring has room to
+    # give way to the largest without being bent too far
+    glass_ok = True
+    if "grating_cartridge_glass25" in shapes:
+        n = cart_mod.glass25_numbers()
+        frame = cart_mod.cartridge("glass25", with_spring=False)
+        (s_min, s_max), (t_min, t_max) = n["glass_side_mm"], n["glass_thickness_mm"]
+        largest_in_frame = overlap(frame, cart_mod.glass25_grating(s_max, t_max))
+        spring_on_largest = overlap(shapes["grating_cartridge_glass25"], cart_mod.glass25_grating(s_max, t_max))
+        spring_on_smallest = overlap(shapes["grating_cartridge_glass25"], cart_mod.glass25_grating(s_min, t_min))
+        report["checks"]["glass25_cartridge"] = {
+            "glass_side_mm": [s_min, s_max], "glass_thickness_mm": [t_min, t_max],
+            "largest_glass_overlaps_the_frame_mm3": round(largest_in_frame, 3),
+            "grooved_face_below_the_rim_mm": [round(n["pocket_depth"] - t_max, 2), round(n["pocket_depth"] - t_min, 2)],
+            "room_each_side_of_the_glass_mm": [round(n["pocket_half"] - s_max / 2, 2), round(n["pocket_half"] - s_min / 2, 2)],
+            "glass_lifts_the_spring_mm": [round(n["top_min"] - n["tip"], 2), round(n["push_max"], 2)],
+            "free_spring_stands_in_the_smallest_and_largest_glass_mm3": [round(spring_on_smallest, 2), round(spring_on_largest, 2)],
+            "spring_strain_with_the_largest_glass_percent": round(100 * n["strain_max"], 2),
+            "solid_above_the_spring_window_mm": round(P.CART_BOTTOM + P.CART_H - n["window_top"], 2),
+            "glass_beyond_the_opening_all_round_mm": round(s_min - n["pocket_half"] - P.CART_APERTURE_D / 2, 2)}
+        glass_ok = (largest_in_frame < 0.02 and n["pocket_depth"] - t_max >= 0.1 - 1e-9
+                    and n["pocket_half"] - s_max / 2 >= 0.15 and n["top_min"] - n["tip"] >= 0.3
+                    and spring_on_smallest > 0.5 and n["strain_max"] <= 0.008
+                    and P.CART_BOTTOM + P.CART_H - n["window_top"] >= 3.0
+                    and s_min - n["pocket_half"] - P.CART_APERTURE_D / 2 >= 1.0)
 
     # full turn of the scan mirror: nothing may touch it
     fixed = {k: solids[k] for k in ("base" + SUFFIX, "motor_plate", "hall_arm", "objective_lens", "hall_sensor",
@@ -387,13 +431,15 @@ def main():
     doc.recompute()
 
     report["checks"]["stl_not_closed"] = open_meshes
-    ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok and block_ok
+    ok = not clashes and sweep_clash < 0.02 and not open_meshes and hall_ok and block_ok and glass_ok
     report["checks"]["passed"] = ok
     say("clashes:", clashes or "none")
     say("mirror full turn:", report["checks"]["mirror_full_turn"])
     say("hall arm:", report["checks"]["hall_arm"])
     say("scan head goes in as one piece:", report["checks"]["scan_head_goes_in_as_one_piece"])
     say("core block goes in with both lenses:", report["checks"]["core_block_goes_in_with_both_lenses"])
+    if "glass25_cartridge" in report["checks"]:
+        say("glass25 cartridge:", report["checks"]["glass25_cartridge"])
     say("stl meshes:", ("NOT CLOSED: " + ", ".join(open_meshes)) if open_meshes else "all closed")
 
     # ---- write the files, but only of a design that passed -------------------------
