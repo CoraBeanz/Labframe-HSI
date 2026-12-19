@@ -61,7 +61,10 @@ def _glass25_cuts_and_spring(x0, x1):
     spring = [
         box(x0, xs, P.CART_SPRING_ROOT_Y - 1.0, ty + tw / 2, n["beam0"], n["beam1"]),
         box(x0, xs, ty - tw / 2, ty + tw / 2, n["tip"] + tw / 2, n["beam0"] + EPS),
-        cyl_x(x0, xs, tw / 2, y=ty, z=n["tip"] + tw / 2),            # round end: a line across the edge of the glass
+        # round end: a line across the edge of the glass. Trimmed at the top of the beam, so that
+        # nothing stands above the beam where it has to rise
+        cyl_x(x0, xs, tw / 2, y=ty, z=n["tip"] + tw / 2).common(
+            box(x0, xs, ty - tw / 2, ty + tw / 2, n["tip"], n["beam1"])),
     ]
     return cuts, spring
 

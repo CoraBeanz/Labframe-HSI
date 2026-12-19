@@ -1,17 +1,20 @@
-"""The two drawings of docs/assembly.md that are not pictures of the CAD model:
+"""The drawings of the docs that are not pictures of the CAD model:
 
-    docs/img/hall_make.png   how the hall sensor is made from a bare A3144 and three wires
-    docs/img/wiring.png      the scan controller on a breadboard, pin by pin
+    docs/img/hall_make.png       how the hall sensor is made from a bare A3144 and three wires
+    docs/img/wiring.png          the scan controller on a breadboard, pin by pin
+    docs/img/glass_grating.png   a glass grating in its cartridge, and what touches it
 
 Run from the repo root:
 
-    python tools/draw_diagrams.py
+    python tools/draw_diagrams.py                  # all three
+    python tools/draw_diagrams.py glass_grating    # only the ones named
 
-Needs matplotlib. The sizes in the first drawing come from parameters.py. The pin
-list of the second is the wiring table of the previous build's firmware
+Needs matplotlib. The sizes in the first and the third drawing come from parameters.py.
+The pin list of the second is the wiring table of the previous build's firmware
 (firmware/README.md, "Wiring"), which this instrument uses unchanged: check it
 against that table if you change it.
 """
+import math
 import os
 import sys
 
@@ -430,8 +433,176 @@ def wiring():
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------
+# A glass grating in its cartridge
+# --------------------------------------------------------------------------
+GLASS = "#8ecae6"
+GLASS_EDGE = "#1d6fa5"
+FLOOR = "#e6e9ec"
+RAIL = "#d7dbdf"
+WALL = "#8d949b"
+GROOVES = "#d62828"
+
+
+def glass_numbers():
+    """The sizes of the glass25 cartridge, as cad/parts/cartridge.py works them out (that file needs
+    FreeCAD, so the few lines are repeated here), for a glass of the nominal size."""
+    tol = P.GLASS_GRATING_TOL
+    half = (P.GLASS25_SIDE + tol) / 2 + P.CART_GLASS_ROOM
+    tip = -half + P.GLASS25_SIDE - tol - P.CART_SPRING_PRELOAD
+    beam0 = half + P.CART_SPRING_GAP
+    length = P.CART_SPRING_TOOTH_Y - P.CART_SPRING_ROOT_Y
+    push_max = 2 * tol + P.CART_SPRING_PRELOAD
+    window_top = beam0 + P.CART_SPRING_T + push_max * (1 + 1.5 * (P.CART_SPRING_TOOTH_W / 2) / length) + P.CART_SPRING_FREE
+    top = -half + P.GLASS25_SIDE                    # top edge of a 25.0 mm glass standing on the bottom wall
+    return dict(half=half, tip=tip, beam0=beam0, beam1=beam0 + P.CART_SPRING_T, length=length, window_top=window_top,
+                top=top, push=top - tip, depth=P.CART_T - P.CART_GLASS_FLOOR)
+
+
+def glass_grating():
+    n = glass_numbers()
+    half, hw = n["half"], P.CART_W / 2
+    z0, z1 = P.CART_BOTTOM, P.CART_BOTTOM + P.CART_H
+    ty, tw, root = P.CART_SPRING_TOOTH_Y, P.CART_SPRING_TOOTH_W, P.CART_SPRING_ROOT_Y
+    right = ty + tw / 2 + 0.8
+    side = P.GLASS25_SIDE
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 7.0), gridspec_kw={"width_ratios": [8.2, 6.6]})
+    fig.subplots_adjust(left=0.005, right=0.995, top=0.92, bottom=0.01, wspace=0.0)
+
+    def to_scale(ax, xlim, ylim):
+        """Like panel(), but the limits stay as given and the frame shrinks to fit them."""
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_aspect("equal", adjustable="box")
+        ax.axis("off")
+
+    # 1. from above, as it lies on the table. Across is Y of the assembly, up the page is Z: the same
+    # view as from the camera wall with the cartridge in its slot
+    ax = axes[0]
+    to_scale(ax, (-33.5, 33.5), (-24.5, 24.5))
+    c = 0.8                                                  # lead-in at the bottom end
+    ax.add_patch(Polygon([(-hw + c, z0), (hw - c, z0), (hw, z0 + c), (hw, z1), (-hw, z1), (-hw, z0 + c)],
+                         fc=PLASTIC, ec=INK, lw=1.2, zorder=1))
+    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, fc=FLOOR, ec=INK, lw=0.9, zorder=2))        # pocket and its floor
+    for s in (1, -1):                                        # cut-outs in the side walls
+        ax.add_patch(Rectangle((min(s * half, s * hw), -P.CART_GRIP_Z), hw - half, 2 * P.CART_GRIP_Z,
+                               fc=RAIL, ec=INK, lw=0.9, zorder=2))
+    ax.add_patch(Circle((0, 0), P.CART_APERTURE_D / 2, fc="white", ec=INK, lw=0.9, zorder=3))
+    ax.add_patch(Rectangle((root, half), right - root, n["window_top"] - half, fc="white", ec=INK, lw=0.9, zorder=3))
+    ax.add_patch(Rectangle((ty - tw / 2 - 0.8, n["tip"] - 0.6), right - (ty - tw / 2 - 0.8), half - n["tip"] + 0.6,
+                           fc="white", ec="none", zorder=3))
+    ax.plot([ty - tw / 2 - 0.8, ty - tw / 2 - 0.8, right, right], [half, n["tip"] - 0.6, n["tip"] - 0.6, half],
+            color=INK, lw=0.9, zorder=3)
+    # the glass, of the nominal size, standing on the bottom wall of the pocket
+    ax.add_patch(Rectangle((-side / 2, -half), side, side, fc=GLASS, ec=GLASS_EDGE, lw=1.4, alpha=0.55, zorder=4))
+    for k in range(-5, 6):                                   # the grooves run up and down
+        ax.plot([2.0 * k, 2.0 * k], [-half + 1.6, n["top"] - 1.6], color=GLASS_EDGE, lw=0.5, alpha=0.55, zorder=4)
+    # the spring, lifted by this glass: a beam held at its root and pushed at the tooth
+    push, length = n["push"], n["length"]
+    xs = [root + (ty + tw / 2 - root) * i / 60.0 for i in range(61)]
+
+    def lift(x):
+        s = x - root
+        if s <= length:
+            return push * (3 * length * s * s - s ** 3) / (2 * length ** 3)
+        return push * (1 + 1.5 * (s - length) / length)
+    beam = [(x, n["beam0"] + lift(x)) for x in xs] + [(x, n["beam1"] + lift(x)) for x in reversed(xs)]
+    ax.add_patch(Polygon(beam, fc=PLASTIC, ec=INK, lw=0.9, zorder=5))
+    # the tooth: round where it meets the glass, and no higher than the top of the beam
+    zc, top_of_beam = n["top"] + tw / 2, n["beam1"] + push
+    ang = math.acos(min(1.0, (top_of_beam - zc) / (tw / 2)))          # the round end stops at this angle from straight up
+    arc = [(ty + tw / 2 * math.sin(a), zc + tw / 2 * math.cos(a))
+           for a in [ang + (2 * math.pi - 2 * ang) * i / 60.0 for i in range(61)]]
+    ax.add_patch(Polygon(arc, closed=True, fc=PLASTIC, ec="none", zorder=5))
+    ax.plot([q[0] for q in arc], [q[1] for q in arc], color=INK, lw=0.9, zorder=6)
+    dy, dz, dd, _ = P.CART_DOT
+    ax.add_patch(Circle((dy, dz), dd / 2, fc="#9aa0a6", ec=INK, lw=0.9, zorder=3))
+    # the bright spectrum
+    ax.add_patch(FancyArrowPatch((4.0, -19.6), (hw - 1.0, -19.6), arrowstyle="-|>", mutation_scale=16, lw=1.6,
+                                 color=GROOVES, zorder=6))
+    note(ax, -hw, -19.6, "bright rainbow on this side", ha="left", colour=GROOVES, size=FONT)
+    note(ax, 0.0, -22.6, "Seen from above, as it lies on the table: pocket up, tab away from you.",
+         ha="center", colour=NOTE, size=FONT - 1)
+    # at the left
+    xl = -hw - 2.6
+    note(ax, xl, 19.0, "tab: hold the\ncartridge here", ha="right", colour=NOTE)
+    pointer(ax, (xl + 0.4, 19.0), (-8.0, 19.0), colour=NOTE)
+    note(ax, xl, 12.6, "spring: a thin bar\nthat bends", ha="right", colour=NOTE)
+    pointer(ax, (xl + 0.4, 13.2), (-6.0, n["beam0"] + lift(-6.0) + 0.5), colour=NOTE)
+    note(ax, xl, 1.2, "cut-out in each\nside wall: hold\nthe glass by these\ntwo edges only",
+         ha="right", colour=NOTE)
+    pointer(ax, (xl + 0.4, 1.2), (-(half + hw) / 2, 1.2), colour=NOTE)
+    note(ax, xl, -13.6, "the glass stands\non the bottom\nwall of the pocket", ha="right", colour=NOTE)
+    pointer(ax, (xl + 0.4, -13.0), (-7.0, -half), colour=NOTE)
+    # at the right
+    xr = hw + 2.6
+    note(ax, xr, 20.2, "dimple: the bright\nrainbow has to be\non its side", colour=NOTE)
+    pointer(ax, (xr - 0.4, 19.6), (dy, dz), colour=NOTE)
+    note(ax, xr, 10.4, "tooth of the spring:\npresses on the top\nedge of the glass\nand keeps it in", colour=NOTE)
+    pointer(ax, (xr - 0.4, 11.4), (ty + 1.0, n["top"] + 1.0), colour=NOTE)
+    note(ax, xr, -0.8, "the glass, grooved\nface up. Its grooves\nrun up and down", colour=NOTE)
+    pointer(ax, (xr - 0.4, 0.2), (9.0, 0.2), colour=NOTE)
+    note(ax, xr, -10.6, "hole for the light:\nthe only part of\nthe glass in use", colour=NOTE)
+    pointer(ax, (xr - 0.4, -9.8), (3.2, -3.2), colour=NOTE)
+
+    # 2. cut through the bottom of the pocket, with the cartridge in its slot. Across is along the
+    # optical axis, measured from the front wall of the slot
+    ax = axes[1]
+    slot, rim, floor, thick = P.CART_SLOT_W, 0.2 + P.CART_T, 0.2 + P.CART_GLASS_FLOOR, P.GLASS_GRATING_T
+    zt = -7.4
+    to_scale(ax, (-5.3, 11.9), (-20.3, -5.0))
+    ax.add_patch(Polygon([(-P.GWALL_SEPTUM, zt), (0, zt), (0, z0), (slot, z0), (slot, zt),
+                          (slot + P.GWALL_REAR_SKIN, zt), (slot + P.GWALL_REAR_SKIN, z0 - 1.3),
+                          (-P.GWALL_SEPTUM, z0 - 1.3)], fc=WALL, ec=INK, lw=1.0, zorder=1))
+    ax.add_patch(Polygon([(0.2 + c, z0), (rim - c, z0), (rim, z0 + c), (rim, -half), (floor, -half), (floor, zt),
+                          (0.2, zt), (0.2, z0 + c)], fc=PLASTIC, ec=INK, lw=1.0, zorder=2))
+    ax.add_patch(Rectangle((floor, -half), thick, zt + half, fc=GLASS, ec=GLASS_EDGE, lw=1.2, alpha=0.6, zorder=3))
+    teeth = 14                                               # the grooved face, drawn as a saw
+    saw = []
+    for k in range(teeth):
+        za = -half + (zt + half) * k / teeth
+        zb = -half + (zt + half) * (k + 1) / teeth
+        saw += [(floor + thick, za), (floor + thick - 0.16, zb)]
+    saw.append((floor + thick, zt))
+    ax.plot([q[0] for q in saw], [q[1] for q in saw], color=GROOVES, lw=1.6, zorder=4)
+    ax.plot([rim, rim], [-half, zt], color=INK, lw=0.9, ls=(0, (4, 3)), zorder=4)
+    # what the numbers are
+    zd = -8.6
+    dimension(ax, (floor + thick, zd), (rim, zd), "")
+    note(ax, rim + 2.0, zd, "%.1f mm for a %.1f mm\nglass, %.1f mm for the\nthickest that Thorlabs\nmay send, %.1f mm"
+         % (n["depth"] - thick, thick, n["depth"] - thick - P.GLASS_GRATING_TOL, thick + P.GLASS_GRATING_TOL),
+         colour=INK, size=FONT - 1)
+    pointer(ax, (rim + 1.9, zd), ((floor + thick + rim) / 2, zd), colour=INK)
+    note(ax, rim + 2.0, -11.8, "rim of the pocket\n(dashed): it meets\nthe wall first", colour=NOTE)
+    pointer(ax, (rim + 1.9, -11.8), (rim, -11.8), colour=NOTE)
+    note(ax, rim + 2.0, -14.4, "wall of the slot,\ncamera side", colour=NOTE)
+    pointer(ax, (rim + 1.9, -14.4), (slot + 0.5, -14.4), colour=NOTE)
+    note(ax, -1.5, -9.6, "floor of the\npocket, 0.4 mm:\nthe flat face\nlies on it", ha="right", colour=NOTE)
+    pointer(ax, (-1.4, -9.6), ((0.2 + floor) / 2, -9.6), colour=NOTE)
+    note(ax, -1.5, -15.2, "bottom wall\nof the pocket", ha="right", colour=NOTE)
+    pointer(ax, (-1.4, -15.2), (1.6, -15.2), colour=NOTE)
+    note(ax, floor + thick / 2, -10.6, "glass", ha="center", colour=GLASS_EDGE, weight="bold")
+    note(ax, floor + thick - 0.35, -12.0, "grooved\nface", ha="right", colour=GROOVES, size=FONT - 1)
+    for xa, text in ((-5.1, "from the lens"), (rim + 2.0, "to the camera")):
+        note(ax, xa, -5.9, text, colour=NOTE)
+    ax.add_patch(FancyArrowPatch((-1.6, -5.9), (rim + 1.6, -5.9), arrowstyle="-|>", mutation_scale=14, lw=1.2,
+                                 color=NOTE, zorder=6))
+    note(ax, 3.3, -19.6, "Cut through the bottom of the pocket, seen from the side.", ha="center", colour=NOTE, size=FONT - 1)
+
+    for ax, title in zip(axes, ("1  The glass in its cartridge", "2  Nothing reaches the grooved face")):
+        box = ax.get_position()
+        fig.text(box.x0 + 0.01, box.y1 + 0.012, title, fontsize=FONT + 3, fontweight="bold", ha="left", va="bottom")
+    fig.savefig(os.path.join(OUT, "glass_grating.png"), dpi=150, facecolor="white")
+    plt.close(fig)
+
+
+DRAWINGS = {"hall_make": hall_make, "wiring": wiring, "glass_grating": glass_grating}
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    hall_make()
-    wiring()
-    print("wrote docs/img/hall_make.png and docs/img/wiring.png")
+    wanted = sys.argv[1:] or list(DRAWINGS)
+    for name in wanted:
+        if name not in DRAWINGS:
+            sys.exit("no drawing called %s: choose from %s" % (name, ", ".join(DRAWINGS)))
+        DRAWINGS[name]()
+    print("wrote " + ", ".join("docs/img/%s.png" % name for name in wanted))

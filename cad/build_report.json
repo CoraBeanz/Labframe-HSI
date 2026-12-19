@@ -154,7 +154,7 @@
       ],
       "needed": "optional",
       "print": "In place of grating_cartridge_film.stl for a 25 mm square glass grating (Thorlabs GT25-03 or GTI25-03), together with base_300.stl and lid_300.stl. Pocket up. 0.2 mm layers, 3 walls, no supports. The thin bar with the round tooth is a spring: it has to come off the bed free, so no brim on this part.",
-      "facets": 1286
+      "facets": 1218
     },
     "grating_cartridge_glass13": {
       "volume_cm3": 3.9,
@@ -243,5 +243,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 81.2
+  "seconds": 74.8
 }
