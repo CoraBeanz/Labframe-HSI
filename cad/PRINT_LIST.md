@@ -21,7 +21,7 @@ If you printed the parts before 6 December 2026: two files are new since then, a
 
 `hall_arm.stl` changed once more in the evening of 6 December 2026. You can tell the two arms apart by the flange, the flat part with the screw hole: it is 3 mm thick on the first arm and 4 mm on this one. The trough for the three soldered joints is 8.1 mm wide where the first arm had 6.4 mm, and the tower's back is set forward under the cable tie, so that no wire stands out behind the arm. A first arm is still good if the three sleeved joints of your sensor measure 6.1 mm or less side by side. If they measure more, print the arm again. The motor plate is the same for both.
 
-The table below has them in the same order, with the settings for each. Every other file in `stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and `lid_300.stl` for a 300 lines/mm grating, and `reused/mirror_clamp.stl`. That one is the mirror clamp of the previous build, and it is needed only if the old clamp is missing or broken. It prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.
+The table below has them in the same order, with the settings for each. Every other file in `stl/` is an option and can be left alone: the rows marked optional, `base_300.stl` and `lid_300.stl` for a 300 lines/mm grating (see [With a glass grating](#with-a-glass-grating) below), and `reused/mirror_clamp.stl`. That one is the mirror clamp of the previous build, and it is needed only if the old clamp is missing or broken. It prints as the file lies, mirror pad face down, with 0.15 mm layers and 100% infill.
 
 Do the two caliper checks of [docs/measure_first.md](../docs/measure_first.md) before the long prints. A reading outside its limits changes some of these parts, and the page says which. The fit coupon depends on none of them.
 
@@ -44,11 +44,21 @@ Parts are listed in the order to print them. Sizes are as the part lies on the b
 | 11 | core block tight | [`stl/core_block_tight.stl`](stl/core_block_tight.stl) | optional | 32 x 34 x 32.1 | 25.4 | In place of core_block.stl if the coupon's first thread (one notch, 0.20 mm clearance) fits best. |
 | 12 | core block loose | [`stl/core_block_loose.stl`](stl/core_block_loose.stl) | optional | 32 x 34 x 32.1 | 25.3 | In place of core_block.stl if the coupon's third thread (three notches, 0.40 mm clearance) fits best. |
 | 13 | blade slit disc | [`stl/blade_slit_disc.stl`](stl/blade_slit_disc.stl) | optional | 25.3 x 25.3 x 2.5 | 1.1 | Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill. |
-| 14 | grating cartridge glass13 | [`stl/grating_cartridge_glass13.stl`](stl/grating_cartridge_glass13.stl) | optional | 38 x 30 x 4 | 3.9 | Only for a 12.7 mm square glass grating. Pocket up. |
-| 15 | grating cartridge glass25 | [`stl/grating_cartridge_glass25.stl`](stl/grating_cartridge_glass25.stl) | optional | 38 x 30 x 4 | 2.4 | Only for a 25 mm square glass grating. Pocket up. |
+| 14 | grating cartridge glass25 | [`stl/grating_cartridge_glass25.stl`](stl/grating_cartridge_glass25.stl) | optional | 38 x 30 x 4 | 1.7 | In place of grating_cartridge_film.stl for a 25 mm square glass grating (Thorlabs GT25-03 or GTI25-03), together with base_300.stl and lid_300.stl. Pocket up. 0.2 mm layers, 3 walls, no supports. The thin bar with the round tooth is a spring: it has to come off the bed free, so no brim on this part. |
+| 15 | grating cartridge glass13 | [`stl/grating_cartridge_glass13.stl`](stl/grating_cartridge_glass13.stl) | optional | 38 x 30 x 4 | 3.9 | Not recommended. It is the first drawing, for a 12.7 mm square glass grating of exactly 12.7 x 12.7 x 3.0 mm. Thorlabs allows 0.5 mm either way, which this pocket does not, and nothing holds the glass in it. Use the 25 mm grating and its cartridge. Pocket up. |
 
 The parts that are always needed add up to about 176 cm3 if they were solid, so the whole instrument takes about 220 g of filament at most.
 
 Every STL is already turned the way it prints. No part needs supports: the only overhangs are short bridges (the longest is 27 mm, the roof of the slit slot in the core block), 45 degree faces (the two seat ramps in the slit slot, the lead-ins of the threads and the teardrop-shaped holes) and the tops of round holes.
 
-For a 300 lines/mm grating print `stl/base_300.stl` and `stl/lid_300.stl` in place of `base.stl` and `lid.stl`. Every other part is the same.
+## With a glass grating
+
+For the Thorlabs GT25-03 (or GTI25-03), a 25 mm square glass grating of 300 lines/mm, three prints change and every other part is the same:
+
+| In place of | Print |
+|---|---|
+| `base.stl` | `base_300.stl` |
+| `lid.stl` | `lid_300.stl` |
+| `grating_cartridge_film.stl` | `grating_cartridge_glass25.stl` |
+
+The camera arm stands at 13.0 degrees for 300 lines/mm, where the film needs 21.7, and the arm is printed into the base. A base and its lid belong together. The new base takes ten M3 inserts again. [docs/glass_grating.md](../docs/glass_grating.md) has the whole change: what to buy, how the glass goes into its cartridge and which way round.

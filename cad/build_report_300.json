@@ -27,6 +27,36 @@
   },
   "checks": {
     "clashes_mm3": [],
+    "glass25_cartridge": {
+      "glass_side_mm": [
+        24.5,
+        25.5
+      ],
+      "glass_thickness_mm": [
+        2.5,
+        3.5
+      ],
+      "largest_glass_overlaps_the_frame_mm3": 0.0,
+      "grooved_face_below_the_rim_mm": [
+        0.1,
+        1.1
+      ],
+      "room_each_side_of_the_glass_mm": [
+        0.2,
+        0.7
+      ],
+      "glass_lifts_the_spring_mm": [
+        0.4,
+        1.4
+      ],
+      "free_spring_stands_in_the_smallest_and_largest_glass_mm3": [
+        1.64,
+        13.33
+      ],
+      "spring_strain_with_the_largest_glass_percent": 0.5,
+      "solid_above_the_spring_window_mm": 4.25,
+      "glass_beyond_the_opening_all_round_mm": 5.75
+    },
     "mirror_full_turn": {
       "max_overlap_mm3": 0.0,
       "min_gap_mm": 0.5,
@@ -70,5 +100,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 52.4
+  "seconds": 41.3
 }

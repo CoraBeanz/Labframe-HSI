@@ -145,6 +145,17 @@
       "print": "Only for a first look before the real slit arrives. Blade recess up. 0.1 mm layers, 100% infill.",
       "facets": 356
     },
+    "grating_cartridge_glass25": {
+      "volume_cm3": 1.7,
+      "print_size_mm": [
+        38.0,
+        30.0,
+        4.0
+      ],
+      "needed": "optional",
+      "print": "In place of grating_cartridge_film.stl for a 25 mm square glass grating (Thorlabs GT25-03 or GTI25-03), together with base_300.stl and lid_300.stl. Pocket up. 0.2 mm layers, 3 walls, no supports. The thin bar with the round tooth is a spring: it has to come off the bed free, so no brim on this part.",
+      "facets": 1286
+    },
     "grating_cartridge_glass13": {
       "volume_cm3": 3.9,
       "print_size_mm": [
@@ -153,23 +164,42 @@
         4.0
       ],
       "needed": "optional",
-      "print": "Only for a 12.7 mm square glass grating. Pocket up.",
-      "facets": 750
-    },
-    "grating_cartridge_glass25": {
-      "volume_cm3": 2.4,
-      "print_size_mm": [
-        38.0,
-        30.0,
-        4.0
-      ],
-      "needed": "optional",
-      "print": "Only for a 25 mm square glass grating. Pocket up.",
+      "print": "Not recommended. It is the first drawing, for a 12.7 mm square glass grating of exactly 12.7 x 12.7 x 3.0 mm. Thorlabs allows 0.5 mm either way, which this pocket does not, and nothing holds the glass in it. Use the 25 mm grating and its cartridge. Pocket up.",
       "facets": 750
     }
   },
   "checks": {
     "clashes_mm3": [],
+    "glass25_cartridge": {
+      "glass_side_mm": [
+        24.5,
+        25.5
+      ],
+      "glass_thickness_mm": [
+        2.5,
+        3.5
+      ],
+      "largest_glass_overlaps_the_frame_mm3": 0.0,
+      "grooved_face_below_the_rim_mm": [
+        0.1,
+        1.1
+      ],
+      "room_each_side_of_the_glass_mm": [
+        0.2,
+        0.7
+      ],
+      "glass_lifts_the_spring_mm": [
+        0.4,
+        1.4
+      ],
+      "free_spring_stands_in_the_smallest_and_largest_glass_mm3": [
+        1.64,
+        13.33
+      ],
+      "spring_strain_with_the_largest_glass_percent": 0.5,
+      "solid_above_the_spring_window_mm": 4.25,
+      "glass_beyond_the_opening_all_round_mm": 5.75
+    },
     "mirror_full_turn": {
       "max_overlap_mm3": 0.0,
       "min_gap_mm": 0.5,
@@ -213,5 +243,5 @@
     "stl_not_closed": [],
     "passed": true
   },
-  "seconds": 96.7
+  "seconds": 81.2
 }
