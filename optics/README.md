@@ -6,7 +6,7 @@ The optical design of the spectrograph as five small Python scripts. They read e
 |---|---|---|
 | [`model.py`](model.py) | Which wavelengths land where on the sensor? How sharp is the spectrum? How curved are the lines? Does all the light get through? | `summary_<pitch>.json`, `layout_<pitch>.png`, `spectrum_map_<pitch>.png`, `throughput_<pitch>.png`, `rays_<pitch>.json` |
 | [`scan_geometry.py`](scan_geometry.py) | Do the scan mirror and its window pass the whole beam at every scan angle? | `scan_geometry.json`, `scan_geometry.png` |
-| [`light_budget.py`](light_budget.py) | How many electrons per pixel for a given lamp and exposure? | `light_budget.json` |
+| [`light_budget.py`](light_budget.py) | How many electrons per pixel for a given lamp and exposure? | `light_budget.json`, and `light_budget_300.json` for the glass grating |
 | [`pupil_sensitivity.py`](pupil_sensitivity.py) | How much light is lost at the ends of the line if the estimated pupil positions of the lenses are wrong? | `pupil_sensitivity.json` |
 | [`margins.py`](margins.py) | How much room is left where the other scripts do not look: before second-order light starts at the red edge, at three openings that are not in the model, in the depth of field and in the focus travel of the two lens threads? | `margins_<pitch>.json` |
 
@@ -122,7 +122,7 @@ For the 300 lines/mm grating the 970 nm limit lies on the sensor, so the script 
 
 ### Light level
 
-`light_budget.py` prints a small table of electrons per pixel. Its assumptions (lamp power and distance, reflectance, transmission of each part, sensor sensitivity) are named numbers at the top of the file. The defaults give 10 to 30 electrons per pixel per 30 ms, or 1000 to 4000 per resolved element. See [docs/design_notes.md](../docs/design_notes.md#light-level).
+`light_budget.py` prints a small table of electrons per pixel. Its assumptions (lamp power and distance, reflectance, transmission of each part, sensor sensitivity) are named numbers at the top of the file. The defaults give 10 to 30 electrons per pixel per 30 ms, or 1000 to 4000 per resolved element. See [docs/design_notes.md](../docs/design_notes.md#light-level). With `HSI_GRATING=300` it is the estimate for the Thorlabs GT25-03 glass grating: the grating's efficiency is then taken wavelength by wavelength from the table `T_GRATING_GLASS`, read off Thorlabs' plot, and the result is 25 to 160 electrons per pixel. See [docs/glass_grating.md](../docs/glass_grating.md#what-changes).
 
 ## What the model is and is not
 

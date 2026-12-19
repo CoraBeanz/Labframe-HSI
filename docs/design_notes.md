@@ -19,7 +19,7 @@ Why the instrument is the way it is. [how_it_works.md](how_it_works.md) explains
 | 12 mm lens as the objective | Its light leaves within 6° of the axis, so it all gets through the spectrograph without a field lens. See the throughput figures in [optics/README.md](../optics/README.md). | The 16 mm lens loses 18 to 27% at the ends of the line. |
 | 16 mm lens as the camera lens, in the camera board's own holder | The holder already sets the lens squarely over the sensor. Nothing printed sits between lens and sensor. | A printed M12 holder for the sensor: one more thread to get right. |
 | The camera lens is the aperture stop | No extra stop part is needed. The spectrograph accepts f/3.2 from the slit and the f/2 objective fills that. There is plenty of room along the slit. Across it there is about 5% to spare at the red end of the spectrum, where the accepted cone leans off the axis. So a small pupil mismatch costs little. | A printed stop washer on the objective, as in the previous build. |
-| 500 lines/mm film grating | Owned. Puts 507 to 961 nm on the sensor at 0.36 nm per pixel. | A 300 lines/mm glass grating is an optional upgrade, see below. |
+| 500 lines/mm film grating | Owned. Puts 507 to 961 nm on the sensor at 0.36 nm per pixel. | A 300 lines/mm glass grating is an optional upgrade, see [glass_grating.md](glass_grating.md). |
 | GG-495 long-pass filter | Owned. As designed, it keeps second-order light off the sensor over the whole range. How much is in hand is in the tolerance section below. | |
 | Stepper-driven scan mirror, reused whole | Motor, clamp, mirror, magnet, hall sensor, the controller's parts and its firmware all exist. The firmware talks plain text over USB, so a PC can drive it. | The galvo kit: it needs a ±15 V supply and an analog drive signal, and its mirrors are small. It can come later if speed matters. |
 | Arducam B0332 (OV9281) as the sensor | Mono, global shutter, shows up on a PC as an ordinary USB camera. | The previous camera needed the Jetson. |
@@ -115,7 +115,7 @@ This is an estimate, good to a factor of two or three. The sensor's sensitivity 
 - A work light with a reflector, pointed at the scene, gives about four times more than a bare bulb.
 - The camera sends 8-bit video, so single pixels at these levels are only a few counts. Use the camera's gain, longer exposures (100 to 200 ms per line is fine for a still scene), and add pixels together. Adding the 11 × 10 pixels of one resolved element costs no detail.
 - A full 179-line scan at 100 ms per line takes about 40 seconds, because the camera runs freely and the frame that was being exposed while the mirror stepped has to be thrown away ([first_light.md](first_light.md), item E6).
-- A blazed glass grating would give two to three times more light than the film.
+- A blazed glass grating gives three to six times more signal in each pixel than the film, by the same estimate: [glass_grating.md](glass_grating.md).
 
 ## Stray light
 
@@ -151,7 +151,7 @@ Not used: the galvo kit, the two uxcell M12 holders, the Jetson and its camera.
 
 ## Options for later
 
-- **300 lines/mm glass grating** (Thorlabs GT13-03 or GTI25-03). More light, at 6.7 nm resolution instead of 4 nm. It needs `base_300.stl` and `lid_300.stl`, which are already built, and one of the glass cartridges. A blazed grating sends most of its light to one side, so if the spectrum is dim, turn the cartridge around.
+- **300 lines/mm glass grating** (Thorlabs GT25-03). Three to six times more signal per pixel, at 6.7 nm resolution instead of 4 nm. It needs `base_300.stl`, `lid_300.stl` and `grating_cartridge_glass25.stl`. A blazed grating sends most of its light to one side, so it has a right way round. [glass_grating.md](glass_grating.md) has the whole change.
 - **A narrower slit** (25 µm) halves the line thickness and doubles the spectral sharpness, for half the light. It is the same disc, so nothing printed changes.
 - **A galvo instead of the stepper** for fast scanning. Only one axis is needed. It needs its own supply and a DAC, and the mirror size has to be checked against the 6 mm beam.
 - **A wider view** needs a shorter objective that still sends its light out near the axis, or a field lens at the slit.

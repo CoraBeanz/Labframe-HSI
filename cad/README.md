@@ -14,7 +14,7 @@ The printable parts, written as Python scripts for FreeCAD. One command builds e
 | **Core block** | Holds the objective, the slit and the collimator on one bore. Printed at 0.1 mm layers, like the fit coupon | The pad (bottom), the front wall (side) and the partition (front) |
 | **Slit clamp** | A toe clamp with a 45° nose. One screw pushes the slit disc down onto two ramps and forward onto its seat | The top of the core block |
 | **Camera plate** | Carries the USB camera board. Turns ±4.5° and floats ±0.5 mm before it is clamped | The outside of the camera wall |
-| **Grating cartridge** | A tile that holds the grating film (or a glass grating) and drops into a slot | The slot in the grating wall |
+| **Grating cartridge** | A tile that holds the grating film and drops into a slot. The one for a 25 mm glass grating holds the glass by its edges, with a printed spring ([docs/glass_grating.md](../docs/glass_grating.md)) | The slot in the grating wall |
 | **Motor plate** | Carries the NEMA 8 motor with the mirror on its shaft, and closes the top of the scan chamber | Three posts in the scan chamber |
 | **Hall arm** | Carries the hall sensor under the foot of the mirror clamp. The sensor is glued into it on the bench, and the scan head goes into the base as one piece | The top of the motor plate and one corner of the notch in its back edge. One M3 screw from above holds it |
 | **Lid** | Closes the spectrograph. Holds the filter and the cartridge down, blocks light over the grating wall, and closes the slot in the partition above the objective with its key | The rim of the base |
@@ -103,7 +103,7 @@ parts/
   core_block.py    core block and slit clamp
   base.py          base
   camera_plate.py  camera plate
-  cartridge.py     grating cartridges (film, 12.7 mm glass, 25 mm glass)
+  cartridge.py     grating cartridges (film, 25 mm glass, and a first drawing for 12.7 mm glass)
   lid.py           lid
   scan_head.py     motor plate, hall arm, port plug, stand-ins for the motor, the mirror, the hall sensor and its wires
   extras.py        fit coupon and blade slit disc
